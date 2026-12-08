@@ -235,7 +235,7 @@
 +        <header id="asteroHeroTop">
 +          <div id="asteroBrandBlock">
 +            <div id="asteroBrandTitle">ASTERO</div>
-+            <p id="asteroSlogan">ASTERO — твои данные так же недосягаемы, как звёзды</p>
++            <p id="asteroSlogan">${this.asteroSlogan_}</p>
 +            <div id="asteroBadges">
 +              <span class="astero-pill">uBlock Shield</span>
 +              <span class="astero-pill">Anti-Fingerprint</span>
@@ -254,7 +254,7 @@
 +            <path d="m20 20-3.8-3.8"></path>
 +          </svg>
 +          <input id="asteroSearchInput" type="text" autocomplete="off"
-+              placeholder="Поиск или введите URL...">
++              placeholder="$i18n{searchBoxPlaceholder}">
 +        </form>
 +      </div>
        ${this.lazyRender_ ? html`
@@ -262,36 +262,39 @@
            <cr-most-visited id="mostVisited" .theme="${this.theme_?.mostVisited || null}"
 --- a/chrome/browser/resources/new_tab_page/app.ts
 +++ b/chrome/browser/resources/new_tab_page/app.ts
-@@ -181,6 +181,8 @@
+@@ -181,6 +181,9 @@
        // =======================================================================
  
        theme_: {type: Object},
 +      asteroTime_: {type: String},
 +      asteroDate_: {type: String},
++      asteroSlogan_: {type: String},
        showCustomize_: {type: Boolean},
        showCustomizeChromeText_: {type: Boolean},
        showWallpaperSearch_: {type: Boolean},
-@@ -342,6 +344,9 @@
+@@ -342,6 +345,10 @@
        loadTimeData.getBoolean('searchboxShowComposebox');
  
    protected accessor theme_: Theme|null = null;
 +  protected accessor asteroTime_: string = '';
 +  protected accessor asteroDate_: string = '';
++  protected accessor asteroSlogan_: string = '';
 +  private asteroClockTimer_: number|null = null;
    protected accessor showCustomize_: boolean = false;
    protected accessor showCustomizeChromeText_: boolean = false;
    protected accessor showWallpaperSearch_: boolean = false;
-@@ -633,6 +638,9 @@
+@@ -633,6 +640,10 @@
      }
  
      this.initializeContextMenuAnimationState_();
++    this.asteroSlogan_ = this.getAsteroSlogan_();
 +    this.updateAsteroClock_();
 +    this.asteroClockTimer_ =
 +        window.setInterval(() => this.updateAsteroClock_(), 15000);
    }
  
    override disconnectedCallback() {
-@@ -653,6 +661,10 @@
+@@ -653,6 +664,10 @@
          this.setActionChipsVisibilityListenerId_!);
      this.callbackRouter_.removeListener(this.footerVisibilityUpdatedListener_!);
      this.eventTracker_.removeAll();
@@ -302,10 +305,33 @@
    }
  
    override willUpdate(changedProperties: PropertyValues<this>) {
-@@ -1646,6 +1658,33 @@
+@@ -1646,6 +1661,56 @@
     */
    protected onUndoButtonClick_() {}
  
++  private getAsteroSlogan_(): string {
++    const lang = (navigator.language || 'en').toLowerCase().split('-')[0] || 'en';
++    const slogans: Record<string, string> = {
++      en: 'ASTERO — your data is as unreachable as the stars',
++      fi: 'ASTERO — tietosi ovat yhtä saavuttamattomia kuin tähdet',
++      ru: 'ASTERO — твои данные так же недосягаемы, как звёзды',
++      uk: 'ASTERO — твої дані такі ж недосяжні, як зірки',
++      de: 'ASTERO — deine Daten sind so unerreichbar wie die Sterne',
++      fr: 'ASTERO — vos données sont aussi inaccessibles que les étoiles',
++      es: 'ASTERO — tus datos son tan inalcanzables como las estrellas',
++      pt: 'ASTERO — seus dados são tão inalcançáveis quanto as estrelas',
++      pl: 'ASTERO — Twoje dane są tak nieosiągalne jak gwiazdy',
++      it: 'ASTERO — i tuoi dati sono irraggiungibili come le stelle',
++      nl: 'ASTERO — jouw gegevens zijn zo onbereikbaar als de sterren',
++      sv: 'ASTERO — din data är lika oåtkomlig som stjärnorna',
++      tr: 'ASTERO — verilerin yıldızlar kadar ulaşılmaz',
++      ja: 'ASTERO — あなたのデータは星のように届かない場所へ',
++      ko: 'ASTERO — 당신의 데이터는 별처럼 닿을 수 없는 곳에',
++      zh: 'ASTERO — 你的数据如星辰般不可触及',
++    };
++    return slogans[lang] ?? 'ASTERO — your data is as unreachable as the stars';
++  }
++
 +  private updateAsteroClock_() {
 +    const now = new Date();
 +    this.asteroTime_ =
