@@ -1,0 +1,6 @@
+/build
+/.gcs_entries
+__pycache__/
+*.pyc
+/resources/generated
+/helium-chromium/resources/generated

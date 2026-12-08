@@ -1,0 +1,42 @@
+name: Build ASTERO Browser (Windows x64)
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        required: false
+        description: 'GitHub Actions runner image (free default: windows-2025)'
+        default: 'windows-2025'
+      do-release:
+        required: false
+        type: boolean
+        description: 'Publish GitHub Release with ASTERO installer and portable ZIP'
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ASTERO x86_64
+    uses: ./.github/workflows/build-steps.yml
+    with:
+      arch: x86_64
+      runs-on: ${{ inputs.runner || 'windows-2025' }}
+
+  publish-release:
+    needs: build
+    if: ${{ inputs.do-release }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get release version
+        id: version
+        shell: bash
+        run: |
+          version=$(python3 helium-chromium/utils/helium_version.py --print --tree helium-chromium --platform-tree .)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/release
+        with:
+          version: ${{ steps.version.outputs.version }}

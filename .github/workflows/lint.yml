@@ -1,0 +1,21 @@
+name: Validate ASTERO C++ patch series
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Lint core Chromium patches
+        run: python3 ./helium-chromium/devutils/lint.py -t ./helium-chromium
+      - name: Lint Windows patches
+        run: python3 ./helium-chromium/devutils/lint.py -t .
+      - name: Verify ASTERO branding substitution sanity
+        run: python3 -c "import sys; sys.path.insert(0, 'helium-chromium/utils'); import name_substitution; name_substitution.replacement_sanity(); print('ASTERO name substitution OK')"

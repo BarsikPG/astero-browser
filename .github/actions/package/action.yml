@@ -1,0 +1,47 @@
+name: Package ASTERO Windows release
+description: Finish the build, create ASTERO installer and portable ZIP, and upload release packages
+inputs:
+  from_artifact:
+    description: Restore the build tree from a previous job
+    default: true
+  arch:
+    description: Target architecture (x86_64 or arm64)
+    required: true
+outputs:
+  version:
+    description: Version of the packaged ASTERO release
+    value: ${{ steps.stage3.outputs.version }}
+runs:
+  using: composite
+  steps:
+    - name: Run Stage
+      id: stage
+      uses: ./.github/actions/stage
+      with:
+        arm: ${{ inputs.arch == 'arm64' }}
+        from_artifact: ${{ inputs.from_artifact }}
+        save_artifact: false
+
+    - name: Check build completed
+      if: steps.stage.outputs.finished != 'true'
+      shell: pwsh
+      run: throw 'Build did not finish within the available stages'
+
+    - name: Package ASTERO installer and portable archive
+      id: release
+      shell: pwsh
+      working-directory: C:\helium-windows
+      run: |
+        python package.py --cpu-arch 64bit
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+        Get-ChildItem "C:\helium-windows\build\astero*" | Format-Table Name, Length
+        "artifacts=C:\helium-windows\build" >> $env:GITHUB_OUTPUT
+
+    - name: Upload artifacts
+      id: stage3
+      uses: ./.github/actions/stage
+      with:
+        upload_final: true
+        final_directory: ${{ steps.release.outputs.artifacts }}
+        arm: ${{ inputs.arch == 'arm64' }}
+        from_artifact: false

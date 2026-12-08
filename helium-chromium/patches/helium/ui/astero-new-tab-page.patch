@@ -1,0 +1,338 @@
+--- a/chrome/browser/resources/new_tab_page/app.css
++++ b/chrome/browser/resources/new_tab_page/app.css
+@@ -609,3 +609,223 @@
+ :host(:not([show-background-image_])) #rhsContent {
+   background-color: var(--color-new-tab-page-background);
+ }
++
++/* ASTERO Native Start Page (compiled directly into Chromium WebUI) */
++#rhsContent {
++  justify-content: flex-start;
++  padding: 0;
++  font-family: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont,
++      'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
++  -webkit-font-smoothing: antialiased;
++}
++
++#asteroSpaceLayer {
++  position: fixed;
++  inset: 0;
++  pointer-events: none;
++  z-index: 0;
++  background-color: #090a0e;
++  background-image:
++    radial-gradient(1.5px 1.5px at 14% 18%, rgba(255, 255, 255, 0.85), transparent),
++    radial-gradient(1px 1px at 26% 32%, rgba(255, 255, 255, 0.55), transparent),
++    radial-gradient(2px 2px at 41% 14%, rgba(255, 255, 255, 0.9), transparent),
++    radial-gradient(1px 1px at 58% 24%, rgba(255, 255, 255, 0.6), transparent),
++    radial-gradient(1.5px 1.5px at 73% 16%, rgba(255, 255, 255, 0.8), transparent),
++    radial-gradient(1px 1px at 86% 29%, rgba(255, 255, 255, 0.65), transparent),
++    radial-gradient(1.5px 1.5px at 19% 54%, rgba(255, 255, 255, 0.5), transparent),
++    radial-gradient(1px 1px at 64% 48%, rgba(255, 255, 255, 0.45), transparent),
++    radial-gradient(2px 2px at 89% 58%, rgba(255, 255, 255, 0.7), transparent),
++    radial-gradient(1px 1px at 33% 68%, rgba(255, 255, 255, 0.4), transparent),
++    radial-gradient(1200px 520px at 72% 18%, rgba(165, 178, 210, 0.14), transparent 70%),
++    radial-gradient(960px 440px at 22% 42%, rgba(130, 142, 175, 0.11), transparent 72%),
++    linear-gradient(180deg, #07080b 0%, #0d0f15 48%, #141720 82%, #090a0d 100%);
++}
++
++:host([show-background-image_]) #asteroSpaceLayer {
++  display: none;
++}
++
++@media (prefers-color-scheme: light) {
++  #asteroSpaceLayer {
++    background-color: #ffffff;
++    background-image: linear-gradient(180deg, #ffffff 0%, #f5f6f8 100%);
++  }
++}
++
++#asteroShell {
++  position: relative;
++  z-index: 2;
++  width: 100%;
++  max-width: 1180px;
++  padding: 40px 48px 12px;
++  box-sizing: border-box;
++  display: flex;
++  flex-direction: column;
++  gap: 36px;
++}
++
++#asteroHeroTop {
++  width: 100%;
++  display: flex;
++  align-items: flex-start;
++  justify-content: space-between;
++  gap: 24px;
++  flex-wrap: wrap;
++}
++
++#asteroBrandBlock {
++  display: flex;
++  flex-direction: column;
++  gap: 10px;
++}
++
++#asteroBrandTitle {
++  font-size: 32px;
++  font-weight: 760;
++  letter-spacing: 0.08em;
++  line-height: 1.05;
++  color: #f5f6f8;
++}
++
++#asteroSlogan {
++  margin: 0;
++  font-size: 13.5px;
++  font-weight: 520;
++  letter-spacing: -0.01em;
++  color: rgba(245, 246, 248, 0.72);
++}
++
++#asteroBadges {
++  display: flex;
++  align-items: center;
++  gap: 8px;
++  flex-wrap: wrap;
++  margin-top: 4px;
++}
++
++.astero-pill {
++  font-size: 11.5px;
++  font-weight: 560;
++  padding: 4px 10px;
++  border-radius: 999px;
++  color: rgba(245, 246, 248, 0.88);
++  background: rgba(255, 255, 255, 0.08);
++  border: 0.5px solid rgba(255, 255, 255, 0.16);
++  backdrop-filter: blur(12px);
++}
++
++#asteroClockBlock {
++  text-align: right;
++  margin-left: auto;
++}
++
++#asteroClock {
++  font-size: clamp(52px, 5.4vw, 76px);
++  font-weight: 740;
++  letter-spacing: -0.04em;
++  line-height: 0.94;
++  font-variant-numeric: tabular-nums;
++  color: #ffffff;
++  text-shadow: 0 3px 22px rgba(0, 0, 0, 0.35);
++}
++
++#asteroDate {
++  margin-top: 8px;
++  font-size: 14px;
++  font-weight: 560;
++  color: rgba(245, 246, 248, 0.78);
++  text-transform: capitalize;
++}
++
++#asteroSearchForm {
++  width: min(580px, 100%);
++  height: 48px;
++  margin: 18px auto 0;
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  padding: 0 16px;
++  border-radius: 13px;
++  background: rgba(22, 24, 30, 0.72);
++  border: 0.5px solid rgba(255, 255, 255, 0.22);
++  backdrop-filter: saturate(180%) blur(18px);
++  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.26);
++  box-sizing: border-box;
++  transition: border-color 140ms ease, background-color 140ms ease;
++}
++
++#asteroSearchForm:focus-within {
++  border-color: rgba(255, 255, 255, 0.52);
++  background: rgba(26, 28, 36, 0.86);
++}
++
++#asteroSearchIcon {
++  width: 17px;
++  height: 17px;
++  flex-shrink: 0;
++  color: rgba(245, 246, 248, 0.72);
++}
++
++#asteroSearchInput {
++  flex: 1;
++  border: none;
++  outline: none;
++  background: transparent;
++  color: #ffffff;
++  font-family: inherit;
++  font-size: 15px;
++  font-weight: 520;
++  letter-spacing: -0.01em;
++}
++
++#asteroSearchInput::placeholder {
++  color: rgba(245, 246, 248, 0.52);
++}
++
++cr-most-visited {
++  position: relative;
++  z-index: 2;
++  margin-top: 22px;
++}
++
++@media (prefers-color-scheme: light) {
++  :host(:not([show-background-image_])) #asteroBrandTitle,
++  :host(:not([show-background-image_])) #asteroClock {
++    color: #111215;
++    text-shadow: none;
++  }
++
++  :host(:not([show-background-image_])) #asteroSlogan,
++  :host(:not([show-background-image_])) #asteroDate {
++    color: #60646e;
++  }
++
++  :host(:not([show-background-image_])) .astero-pill {
++    color: #181a1f;
++    background: rgba(0, 0, 0, 0.05);
++    border-color: rgba(0, 0, 0, 0.12);
++  }
++
++  :host(:not([show-background-image_])) #asteroSearchForm {
++    background: #f3f4f6;
++    border-color: rgba(0, 0, 0, 0.12);
++    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
++  }
++
++  :host(:not([show-background-image_])) #asteroSearchForm:focus-within {
++    border-color: rgba(0, 0, 0, 0.32);
++    background: #ffffff;
++  }
++
++  :host(:not([show-background-image_])) #asteroSearchIcon {
++    color: #60646e;
++  }
++
++  :host(:not([show-background-image_])) #asteroSearchInput {
++    color: #111215;
++  }
++
++  :host(:not([show-background-image_])) #asteroSearchInput::placeholder {
++    color: #7b808a;
++  }
++}
+--- a/chrome/browser/resources/new_tab_page/app.html
++++ b/chrome/browser/resources/new_tab_page/app.html
+@@ -5,6 +5,33 @@
+       <slot name="backgroundImage"></slot>
+     </div>
+     <div id="rhsContent" @scroll="${this.onRhsContentScroll_}">
++      <div id="asteroSpaceLayer" aria-hidden="true"></div>
++      <div id="asteroShell">
++        <header id="asteroHeroTop">
++          <div id="asteroBrandBlock">
++            <div id="asteroBrandTitle">ASTERO</div>
++            <p id="asteroSlogan">ASTERO — твои данные так же недосягаемы, как звёзды</p>
++            <div id="asteroBadges">
++              <span class="astero-pill">uBlock Shield</span>
++              <span class="astero-pill">Anti-Fingerprint</span>
++              <span class="astero-pill">Hyper-Sleep RAM</span>
++            </div>
++          </div>
++          <div id="asteroClockBlock">
++            <div id="asteroClock">${this.asteroTime_}</div>
++            <div id="asteroDate">${this.asteroDate_}</div>
++          </div>
++        </header>
++        <form id="asteroSearchForm" @submit="${this.onAsteroSearchSubmit_}">
++          <svg id="asteroSearchIcon" viewBox="0 0 24 24" fill="none"
++              stroke="currentColor" stroke-width="2" stroke-linecap="round">
++            <circle cx="11" cy="11" r="7.5"></circle>
++            <path d="m20 20-3.8-3.8"></path>
++          </svg>
++          <input id="asteroSearchInput" type="text" autocomplete="off"
++              placeholder="Поиск или введите URL...">
++        </form>
++      </div>
+       ${this.lazyRender_ ? html`
+         ${this.shortcutsEnabled_ ? html`
+           <cr-most-visited id="mostVisited" .theme="${this.theme_?.mostVisited || null}"
+--- a/chrome/browser/resources/new_tab_page/app.ts
++++ b/chrome/browser/resources/new_tab_page/app.ts
+@@ -181,6 +181,8 @@
+       // =======================================================================
+ 
+       theme_: {type: Object},
++      asteroTime_: {type: String},
++      asteroDate_: {type: String},
+       showCustomize_: {type: Boolean},
+       showCustomizeChromeText_: {type: Boolean},
+       showWallpaperSearch_: {type: Boolean},
+@@ -342,6 +344,9 @@
+       loadTimeData.getBoolean('searchboxShowComposebox');
+ 
+   protected accessor theme_: Theme|null = null;
++  protected accessor asteroTime_: string = '';
++  protected accessor asteroDate_: string = '';
++  private asteroClockTimer_: number|null = null;
+   protected accessor showCustomize_: boolean = false;
+   protected accessor showCustomizeChromeText_: boolean = false;
+   protected accessor showWallpaperSearch_: boolean = false;
+@@ -633,6 +638,9 @@
+     }
+ 
+     this.initializeContextMenuAnimationState_();
++    this.updateAsteroClock_();
++    this.asteroClockTimer_ =
++        window.setInterval(() => this.updateAsteroClock_(), 15000);
+   }
+ 
+   override disconnectedCallback() {
+@@ -653,6 +661,10 @@
+         this.setActionChipsVisibilityListenerId_!);
+     this.callbackRouter_.removeListener(this.footerVisibilityUpdatedListener_!);
+     this.eventTracker_.removeAll();
++    if (this.asteroClockTimer_ !== null) {
++      window.clearInterval(this.asteroClockTimer_);
++      this.asteroClockTimer_ = null;
++    }
+   }
+ 
+   override willUpdate(changedProperties: PropertyValues<this>) {
+@@ -1646,6 +1658,33 @@
+    */
+   protected onUndoButtonClick_() {}
+ 
++  private updateAsteroClock_() {
++    const now = new Date();
++    this.asteroTime_ =
++        now.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
++    this.asteroDate_ = now.toLocaleDateString(
++        [], {weekday: 'long', day: 'numeric', month: 'long'});
++  }
++
++  protected onAsteroSearchSubmit_(e: Event) {
++    e.preventDefault();
++    const input =
++        this.shadowRoot.querySelector<HTMLInputElement>('#asteroSearchInput');
++    const raw = input?.value.trim() ?? '';
++    if (!raw) {
++      return;
++    }
++    let target: string;
++    if (/^https?:\/\//i.test(raw)) {
++      target = raw;
++    } else if (!/\s/.test(raw) && /^([a-z0-9-]+\.)+[a-z]{2,}(\/.*)?$/i.test(raw)) {
++      target = `https://${raw}`;
++    } else {
++      target = `https://www.google.com/search?q=${encodeURIComponent(raw)}`;
++    }
++    WindowProxy.getInstance().navigate(target);
++  }
++
+   private onShowComposeboxChange_() {
+     const notSelector = (this.composeboxOutsideClickEnabled_ ?
+                              [...COMPOSEBOX_INERT_ALLOWLIST, '#scrim'] :

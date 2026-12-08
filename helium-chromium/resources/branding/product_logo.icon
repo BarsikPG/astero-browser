@@ -1,0 +1,22 @@
+// Copyright 2026 ASTERO Authors
+// Licensed under the GPL-3.0 license.
+
+CANVAS_DIMENSIONS, 56,
+FILL_RULE_NONZERO,
+MOVE_TO, 28, 6,
+ARC_TO, 22, 22, 0, 1, 0, 28, 50,
+ARC_TO, 22, 22, 0, 1, 0, 28, 6,
+CLOSE,
+MOVE_TO, 28, 10,
+ARC_TO, 18, 18, 0, 1, 1, 28, 46,
+ARC_TO, 18, 18, 0, 1, 1, 28, 10,
+CLOSE,
+MOVE_TO, 28, 12,
+LINE_TO, 32.5f, 23.5f,
+LINE_TO, 44, 28,
+LINE_TO, 32.5f, 32.5f,
+LINE_TO, 28, 44,
+LINE_TO, 23.5f, 32.5f,
+LINE_TO, 12, 28,
+LINE_TO, 23.5f, 23.5f,
+CLOSE

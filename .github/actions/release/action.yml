@@ -1,0 +1,33 @@
+name: Publish ASTERO Windows release
+description: Download packaged ASTERO Windows x64 binaries and publish a GitHub Release
+inputs:
+  version:
+    description: Version to use for the release and tag
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Download ASTERO x64 package
+      uses: actions/download-artifact@v4
+      with:
+        name: astero-x86_64
+        path: release-artifacts
+
+    - name: Create GitHub Release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        TAG="v${{ inputs.version }}"
+        GH_RUN_HREF="https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+        {
+          printf '## ASTERO Browser %s (Windows x64)\n\n' "$TAG"
+          printf 'Native C++ Chromium 159 fork — zero extension popups, zero Google telemetry, built-in uBlock Origin, anti-fingerprinting noise, Hyper-Sleep RAM saver, and native ASTERO Start Page.\n\n'
+          printf -- '- `astero_*_x64-installer.exe` — Windows installer (Start Menu, Windows Search, Default Browser registration).\n'
+          printf -- '- `astero_*_x64-windows.zip` — Portable Windows x64 archive.\n\n'
+          printf 'Build log: %s\n' "$GH_RUN_HREF"
+        } > ./release_notes.md
+        gh release delete "$TAG" --yes 2>/dev/null || true
+        gh release create "$TAG" release-artifacts/astero* \
+          --title "ASTERO ${TAG}" \
+          --notes-file ./release_notes.md
