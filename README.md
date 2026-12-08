@@ -1,23 +1,30 @@
-# ASTERO Browser (Native C++ Chromium 159 Fork)
+# ASTERO Browser
 
-**«ASTERO — твои данные так же недосягаемы, как звёзды»**
+**"ASTERO — your data is as unreachable as the stars."**
 
-Настоящий нативный C++ форк **Chromium 159** для Windows x64 — без сторонних расширений для стартовой страницы, без «Настроить Chromium», без всплывающих окон «Вернуться к Google?» и без телеметрии Google.
+A fast, minimalist, privacy-first native C++ fork of **Chromium 159** for Windows x64 — built cleanly from source with zero extension hacks, zero Google telemetry, native OS language detection, and a crisp monochrome interface.
 
-## Что вшито напрямую в C++ ядро ASTERO
-- **100% нативный брендинг ASTERO:** протокол `astero://`, название окна и приложения **ASTERO**, собственные монохромные векторные и растровые иконки, уникальные Windows GUID / ProgID (`AsteroHTM`, `AsteroPDF`), собственный установщик `astero_*_x64-installer.exe` (автоматическая регистрация в меню «Пуск», поиске Windows и «Приложениях по умолчанию»).
-- **Нативная стартовая страница (`astero://newtab`):** скомпилирована прямо внутрь WebUI Chromium — космический фон (0 мс, работает офлайн), крупные жирные часы в стиле Safari, чистая строка поиска и быстрые плитки, 0 расширений.
-- **Плавная история (`astero://history`, `Ctrl + H`):** скруглённые карточки и плавные переходы в стиле Safari/Brave.
-- **Приватность и блокировка рекламы из коробки:** встроенный компонент **uBlock Origin**, защита от фингерпринтинга (Canvas/Audio Noise), вырезанная телеметрия Google.
-- **Гиперсон ОЗУ:** агрессивное усыпление фоновых вкладок и ленивое восстановление сессии встроены в C++.
-- **Полная совместимость с вебом:** нативный вход в Google и YouTube, H.264/HEVC/AAC кодеки и Widevine DRM.
+## Highlights
+- **True Native C++ Branding:** Built directly into Chromium (`ASTERO` product identity, `astero://` internal protocol, custom monochrome vector and raster icons, unique Windows AppID / ProgIDs `AsteroHTM` & `AsteroPDF`, and a native Windows NSIS installer with Start Menu, Windows Search, and Default Browser registration).
+- **Automatic OS Language Detection:** Automatically matches your operating system language across all menus, settings, history, tabs, date/time formatting, and the native New Tab Page (70+ languages supported out of the box).
+- **Native Start Page (`astero://newtab`):** Compiled directly into Chromium WebUI — instant offline deep-space backdrop (auto-adapting to dark/light mode), bold Safari-inspired clock, clean frosted search bar, native Quick-Dial shortcuts, and zero "Customize Chromium" footer nags.
+- **Smooth History (`astero://history`, `Ctrl+H`):** Refined rounded cards, clean typography, and smooth hover transitions.
+- **Privacy & Performance Built In:**
+  - Native built-in **uBlock Origin** component
+  - Canvas & audio anti-fingerprinting noise protection
+  - Aggressive tab freezing (**Hyper-Sleep RAM Saver**) & lazy session restore
+  - Bookmarks bar enabled by default
+  - Full web compatibility: native Google & YouTube sign-in, H.264/HEVC/AAC codecs, and Widevine DRM
 
-## Облачная сборка (бесплатно в GitHub Actions, 0 ГБ на ПК)
-1. Запушь этот репозиторий в публичный репозиторий на GitHub.
-2. Дождись зелёного чека **Validate ASTERO C++ patch series** (~30 секунд).
-3. Открой вкладку **Actions → Build ASTERO Browser (Windows x64) → Run workflow**.
-4. GitHub Actions автоматически скачает исходники Chromium 159, наложит патчи ASTERO, скомпилирует браузер в несколько этапов и опубликует готовые `astero_*_x64-installer.exe` и `astero_*_x64-windows.zip` в разделе **Releases** и **Artifacts**.
+## Cloud Build via GitHub Actions
+1. Push changes to `main` — **Validate ASTERO C++ patch series** automatically verifies patch integrity in ~15 seconds.
+2. Open **Actions → Build ASTERO Browser (Windows x64) → Run workflow** (`windows-2025`, multi-stage auto-resume build).
+3. Finished binaries are automatically published to **Releases** and **Workflow Artifacts**:
+   - `astero_*_x64-installer.exe` — Standard Windows installer
+   - `astero_*_x64-mini-installer.exe` — Silent Chromium installer
+   - `astero_*_x64-windows.zip` — Portable Windows x64 archive
 
-## Лицензия и благодарности
-Распространяется под лицензией **GPL-3.0** (см. [LICENSE](LICENSE)).
-Сборочная инфраструктура и базовые патчи приватности основаны на проектах с открытым исходным кодом: [Chromium](https://chromium.googlesource.com/chromium/src), [ungoogled-chromium](https://github.com/ungoogled-software/ungoogled-chromium), [Helium](https://github.com/imputnet/helium-windows) и [uBlock Origin](https://github.com/gorhill/uBlock).
+## License & Credits
+Licensed under **GPL-3.0** (see [LICENSE](LICENSE)).
+
+Built on top of open-source work from [Chromium](https://chromium.googlesource.com/chromium/src), [ungoogled-chromium](https://github.com/ungoogled-software/ungoogled-chromium), [Helium](https://github.com/imputnet/helium-windows), and [uBlock Origin](https://github.com/gorhill/uBlock).
