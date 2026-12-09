@@ -13,14 +13,15 @@ Helium build script for Windows
 """
 
 import argparse
+import shutil
 import time
 
 from scripts import DOWNLOAD_CACHE, OUT_DIR, SOURCE_TREE, gn, remoteexec, source
 from scripts.toolchain import make_tmp_paths
 from _common import USE_REGISTRY, ExtractorEnum
 
-# CI jobs are stopped after 6 hours. Leave time to save the build tree.
-_CI_STAGE_SECONDS = 5.5 * 60 * 60
+# CI jobs are stopped after 6 hours. Leave 60 min for archiving & uploading the build tree.
+_CI_STAGE_SECONDS = 5.0 * 60 * 60
 
 
 def parse_args():
@@ -87,6 +88,8 @@ def prepare_source(args):
         ExtractorEnum.SEVENZIP: args.sevenz_path,
         ExtractorEnum.WINRAR: args.winrar_path,
     })
+    if args.ci:
+        shutil.rmtree(DOWNLOAD_CACHE, ignore_errors=True)
     source.prune()
 
     if args.dev:

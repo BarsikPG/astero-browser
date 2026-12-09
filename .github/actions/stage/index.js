@@ -4,6 +4,7 @@ const exec = require('@actions/exec');
 const {DefaultArtifactClient} = require('@actions/artifact');
 const glob = require('@actions/glob');
 
+const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
@@ -94,12 +95,22 @@ async function run() {
     core.setOutput('finished', retCode === 0);
 
     const package_here = retCode === 0 && core.getBooleanInput('package_here') &&
-        Date.now() / 1000 - started_at < 5 * 60 * 60;
+        Date.now() / 1000 - started_at < 5.2 * 60 * 60;
     core.setOutput('package_here', package_here);
 
     if (!package_here && core.getBooleanInput('save_artifact')) {
-        await exec.exec('7z', ['a', '-tzip', 'C:\\helium-windows\\artifacts.zip',
-            'C:\\helium-windows\\build\\src', '-mx=3', '-mtc=on'], {ignoreReturnCode: true});
+        await io.rmRF('C:\\helium-windows\\build\\download_cache');
+        const zipPath = 'C:\\helium-windows\\artifacts.zip';
+        await io.rmRF(zipPath);
+        // 7z exits 0 (ok) or 1 (non-fatal warnings like broken test symlinks); exit >= 2 is fatal (e.g. disk full)
+        const zipCode = await exec.exec('7z', ['a', '-tzip', zipPath,
+            'C:\\helium-windows\\build\\src', '-mx=1', '-mtc=on'], {ignoreReturnCode: true});
+        if (zipCode >= 2 || !fs.existsSync(zipPath)) {
+            throw new Error(`Failed to create checkpoint archive (7z exit code ${zipCode})`);
+        }
+        const stat = fs.statSync(zipPath);
+        console.log(`Created checkpoint archive: ${(stat.size / (1024 ** 3)).toFixed(2)} GB`);
+        let uploaded = false;
         for (let i = 0; i < 5; ++i) {
             try {
                 await artifact.deleteArtifact(artifactName);
@@ -107,14 +118,18 @@ async function run() {
                 // ignored
             }
             try {
-                await artifact.uploadArtifact(artifactName, ['C:\\helium-windows\\artifacts.zip'],
+                await artifact.uploadArtifact(artifactName, [zipPath],
                     'C:\\helium-windows', { retentionDays: 4, compressionLevel: 0 });
+                uploaded = true;
                 break;
             } catch (e) {
-                console.error(`Upload artifact failed: ${e}`);
+                console.error(`Upload artifact failed (attempt ${i + 1}/5): ${e}`);
                 // Wait 10 seconds between the attempts
                 await new Promise(r => setTimeout(r, 10000));
             }
+        }
+        if (!uploaded) {
+            throw new Error(`Failed to upload checkpoint artifact ${artifactName} after 5 attempts`);
         }
     }
 }

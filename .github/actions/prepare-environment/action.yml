@@ -1,5 +1,5 @@
 name: Prepare Windows build environment
-description: Free disk space on hosted runners, set up Python, Windows SDK, and build directory
+description: Maximize free disk space on hosted runners, set up Python, Windows SDK, and build directory
 runs:
   using: composite
   steps:
@@ -7,28 +7,51 @@ runs:
       shell: pwsh
       run: '"HELIUM_JOB_STARTED_AT=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())" >> $env:GITHUB_ENV'
 
-    - name: Free disk space and exclude build directory from Defender
+    - name: Maximize free disk space and exclude build directory from Defender
       if: runner.environment == 'github-hosted'
       shell: pwsh
       run: |
-        Write-Host "Free disk before cleanup: $([math]::Round((Get-PSDrive C).Free / 1GB, 1)) GB"
+        Write-Host "Free disk before cleanup: C=$([math]::Round((Get-PSDrive C).Free / 1GB, 1)) GB, D=$(if (Test-Path D:\) { [math]::Round((Get-PSDrive D).Free / 1GB, 1) } else { 0 }) GB"
         try { Add-MpPreference -ExclusionPath 'C:\helium-windows' -ErrorAction SilentlyContinue } catch {}
         $toRemove = @(
           'C:\Android',
+          'C:\Program Files (x86)\Android',
+          'C:\ProgramData\Microsoft\AndroidNDK',
           'C:\ghcup',
           'C:\SeleniumWebDrivers',
           'C:\Strawberry',
           'C:\rtools44',
           'C:\msys64',
+          'C:\vcpkg',
+          'C:\Miniconda',
+          'C:\tools',
+          'C:\Program Files\dotnet',
+          'C:\Program Files\LLVM',
+          'C:\Program Files\PostgreSQL',
+          'C:\mysql',
+          'C:\MongoDB',
+          'C:\Program Files\Java',
+          'C:\Program Files\Google',
+          'C:\Program Files (x86)\Google',
+          'C:\Program Files\Mozilla Firefox',
+          'C:\Users\runneradmin\.rustup',
+          'C:\Users\runneradmin\.cargo',
           'C:\hostedtoolcache\windows\CodeQL',
-          'C:\ProgramData\Microsoft\AndroidNDK'
+          'C:\hostedtoolcache\windows\go',
+          'C:\hostedtoolcache\windows\Ruby',
+          'C:\hostedtoolcache\windows\PyPy',
+          'C:\hostedtoolcache\windows\boost',
+          'C:\hostedtoolcache\windows\Kotlin'
         )
+        # Also remove preinstalled JDKs and Java toolcache folders
+        Get-ChildItem 'C:\Program Files\Microsoft' -Directory -Filter 'jdk-*' -ErrorAction SilentlyContinue | ForEach-Object { $toRemove += $_.FullName }
+        Get-ChildItem 'C:\hostedtoolcache\windows' -Directory -Filter 'Java_*' -ErrorAction SilentlyContinue | ForEach-Object { $toRemove += $_.FullName }
         foreach ($p in $toRemove) {
           if (Test-Path $p) {
             Remove-Item -Path $p -Recurse -Force -ErrorAction SilentlyContinue
           }
         }
-        Write-Host "Free disk after cleanup: $([math]::Round((Get-PSDrive C).Free / 1GB, 1)) GB"
+        Write-Host "Free disk after cleanup: C=$([math]::Round((Get-PSDrive C).Free / 1GB, 1)) GB, D=$(if (Test-Path D:\) { [math]::Round((Get-PSDrive D).Free / 1GB, 1) } else { 0 }) GB"
 
     - name: Set up Python 3.12
       uses: actions/setup-python@v5
@@ -42,6 +65,7 @@ runs:
         Invoke-WebRequest 'https://go.microsoft.com/fwlink/?linkid=2370315' -OutFile "$env:RUNNER_TEMP\winsdksetup.exe"
         $installer = Start-Process "$env:RUNNER_TEMP\winsdksetup.exe" -ArgumentList '/quiet', '/norestart', '/features', '+' -Wait -PassThru
         if ($installer.ExitCode -notin @(0, 3010)) { throw "Windows SDK installation failed: $($installer.ExitCode)" }
+        Remove-Item "$env:RUNNER_TEMP\winsdksetup.exe" -Force -ErrorAction SilentlyContinue
 
     - name: Init
       shell: pwsh
