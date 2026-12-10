@@ -11,6 +11,10 @@ on:
       from-artifact:
         required: true
         type: boolean
+      resume-from-run:
+        required: false
+        type: string
+        default: ''
     outputs:
       finished:
         value: ${{ jobs.build.outputs.finished }}
@@ -18,6 +22,7 @@ on:
         value: ${{ jobs.build.outputs.version }}
 permissions:
   contents: read
+  actions: read
 env:
   HELIUM_BUILD_JOBS: ${{ vars.HELIUM_BUILD_JOBS }}
 jobs:
@@ -31,9 +36,12 @@ jobs:
       - uses: ./.github/actions/prepare-environment
       - uses: ./.github/actions/stage
         id: stage
+        env:
+          GH_TOKEN: ${{ github.token }}
         with:
           arm: ${{ inputs.arch == 'arm64' }}
           from_artifact: ${{ inputs.from-artifact }}
+          resume_from_run: ${{ inputs.resume-from-run }}
           package_here: true
       - uses: ./.github/actions/package
         id: package

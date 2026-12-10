@@ -14,14 +14,39 @@ async function run() {
     process.on('SIGINT', function() {
     })
     const from_artifact = core.getBooleanInput('from_artifact', {required: true});
+    const resume_from_run = (core.getInput('resume_from_run', {required: false}) || '').trim();
     const upload_final = core.getBooleanInput('upload_final', {required: false});
 
     const arm = core.getBooleanInput('arm', {required: false})
-    console.log(`artifact: ${from_artifact}, upload_final: ${upload_final}`);
+    console.log(`artifact: ${from_artifact}, resume_from_run: ${resume_from_run || 'none'}, upload_final: ${upload_final}`);
 
     const artifact = new DefaultArtifactClient();
     const artifactName = arm ? 'build-artifact-arm64' : 'build-artifact-x86_64';
-    if (from_artifact && !upload_final) {
+    if (resume_from_run && !from_artifact && !upload_final) {
+        const buildDir = 'C:\\helium-windows\\build';
+        await io.mkdirP(buildDir);
+        console.log(`Downloading checkpoint artifact '${artifactName}' from run ${resume_from_run}...`);
+        await exec.exec('gh', [
+            'run', 'download', resume_from_run,
+            '--repo', process.env.GITHUB_REPOSITORY,
+            '--name', artifactName,
+            '--dir', buildDir
+        ]);
+        let zipFile = path.join(buildDir, 'artifacts.zip');
+        if (!fs.existsSync(zipFile)) {
+            const nested = path.join(buildDir, artifactName, 'artifacts.zip');
+            if (fs.existsSync(nested)) {
+                zipFile = nested;
+            } else {
+                throw new Error(`Artifact '${artifactName}' from run ${resume_from_run} did not contain artifacts.zip`);
+            }
+        }
+        await exec.exec('7z', ['x', zipFile, `-o${buildDir}`, '-y']);
+        await io.rmRF(zipFile);
+        await exec.exec('python', ['scripts\\refresh_resumed_ui.py'], {
+            cwd: 'C:\\helium-windows'
+        });
+    } else if (from_artifact && !upload_final) {
         const artifactInfo = await artifact.getArtifact(artifactName);
         await artifact.downloadArtifact(artifactInfo.artifact.id, {path: 'C:\\helium-windows\\build'});
         await exec.exec('7z', ['x', 'C:\\helium-windows\\build\\artifacts.zip',

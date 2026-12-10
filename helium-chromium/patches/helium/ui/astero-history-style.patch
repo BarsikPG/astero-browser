@@ -1,34 +1,59 @@
 --- a/chrome/browser/resources/history/shared_vars.css
 +++ b/chrome/browser/resources/history/shared_vars.css
-@@ -74,3 +74,9 @@
-   }
- }
- </if>
-+
-+/* ASTERO Safari/Brave smooth History spacing vars */
-+html {
-+  --card-border-radius: 14px;
+@@ -14,7 +14,7 @@
+   --first-card-padding-top: 24px;
+   --history-item-time-color: #646464;
+   --interactive-color: var(--google-blue-500);
+-  --item-height: 36px;
 +  --item-height: 44px;
-+}
+   --separator-color: rgba(0, 0, 0, 0.08);
+   --side-bar-width: 256px;
+   --sidebar-footer-text-color: var(--google-grey-700);
+@@ -23,6 +23,7 @@
+   --card-max-width: 960px;
+   --card-min-width: 550px;
+   --card-padding-side: 24px;
++  --cr-card-border-radius: 14px;
+ </if>
+ <if expr="is_android">
+   --card-max-width: 600px;
 --- a/chrome/browser/resources/history/history_item.css
 +++ b/chrome/browser/resources/history/history_item.css
-@@ -509,3 +509,19 @@
-   outline: none;
- }
- </if>
-+
-+/* ASTERO Safari/Brave smooth History typography and row transitions */
-+:host {
+@@ -12,8 +12,11 @@
+ 
+ :host {
+   display: block;
 +  font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont,
 +      'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+   outline: none;
+   pointer-events: none;
 +  -webkit-font-smoothing: antialiased;
-+}
-+
-+#item-container {
+ 
+   --title-domain-padding-start: 5px;
+   --actor-icon-size: 16px;
+@@ -88,10 +91,12 @@
+ 
+ #item-container {
+   align-items: flex-start;
 +  border-radius: 10px;
+   display: flex;
+   min-height: var(--item-height);
+   padding-inline-start: var(--item-container-padding-start);
+   pointer-events: auto;
 +  transition: background-color 140ms ease, transform 140ms ease;
-+}
-+
+ <if expr="is_android">
+   padding-block: 12px;
+ </if>
+@@ -482,6 +487,12 @@
+   position: fixed;
+ }
+ 
++<if expr="not is_android">
 +#item-container:hover {
 +  background-color: var(--cr-hover-background-color);
 +}
++</if>
++
+ <if expr="is_android">
+ /* 2px page-colored row divider; fallback preserves row height pre-load. */
+ :host(:not([is-card-start])) #date-accessed + [role=row] {

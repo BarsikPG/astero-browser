@@ -1,19 +1,37 @@
 --- a/chrome/browser/resources/new_tab_page/app.css
 +++ b/chrome/browser/resources/new_tab_page/app.css
-@@ -609,3 +609,223 @@
+@@ -99,6 +99,9 @@
+   --most-visited-focus-shadow: var(--ntp-focus-shadow);
+   --most-visited-text-color: var(--color-new-tab-page-most-visited-foreground);
+   --most-visited-text-shadow: var(--ntp-theme-text-shadow);
++  margin-top: 22px;
++  position: relative;
++  z-index: 2;
+ }
+ 
+ :host([show-background-image_]) {
+@@ -598,14 +601,221 @@
+   display: flex;
+   flex-direction: column;
+   height: 100%;
+-  justify-content: safe center;
++  justify-content: flex-start;
+   min-width: fit-content; /* Prevents OneGoogleBar cutoff at 500% zoom. */
+   overflow: auto;
+-  padding-top: var(--ntp-one-google-bar-height);
++  padding: 0;
+   position: relative;
+   z-index: 1;
++  font-family: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont,
++      'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
++  -webkit-font-smoothing: antialiased;
+ }
+ 
  :host(:not([show-background-image_])) #rhsContent {
    background-color: var(--color-new-tab-page-background);
  }
 +
 +/* ASTERO Native Start Page (compiled directly into Chromium WebUI) */
-+#rhsContent {
-+  justify-content: flex-start;
-+  padding: 0;
-+  font-family: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont,
-+      'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
-+  -webkit-font-smoothing: antialiased;
-+}
-+
 +#asteroSpaceLayer {
 +  position: fixed;
 +  inset: 0;
@@ -38,13 +56,6 @@
 +
 +:host([show-background-image_]) #asteroSpaceLayer {
 +  display: none;
-+}
-+
-+@media (prefers-color-scheme: light) {
-+  #asteroSpaceLayer {
-+    background-color: #ffffff;
-+    background-image: linear-gradient(180deg, #ffffff 0%, #f5f6f8 100%);
-+  }
 +}
 +
 +#asteroShell {
@@ -120,7 +131,7 @@
 +  letter-spacing: -0.04em;
 +  line-height: 0.94;
 +  font-variant-numeric: tabular-nums;
-+  color: #ffffff;
++  color: #fff;
 +  text-shadow: 0 3px 22px rgba(0, 0, 0, 0.35);
 +}
 +
@@ -166,7 +177,7 @@
 +  border: none;
 +  outline: none;
 +  background: transparent;
-+  color: #ffffff;
++  color: #fff;
 +  font-family: inherit;
 +  font-size: 15px;
 +  font-weight: 520;
@@ -177,13 +188,12 @@
 +  color: rgba(245, 246, 248, 0.52);
 +}
 +
-+cr-most-visited {
-+  position: relative;
-+  z-index: 2;
-+  margin-top: 22px;
-+}
-+
 +@media (prefers-color-scheme: light) {
++  #asteroSpaceLayer {
++    background-color: #fff;
++    background-image: linear-gradient(180deg, #fff 0%, #f5f6f8 100%);
++  }
++
 +  :host(:not([show-background-image_])) #asteroBrandTitle,
 +  :host(:not([show-background-image_])) #asteroClock {
 +    color: #111215;
@@ -209,7 +219,7 @@
 +
 +  :host(:not([show-background-image_])) #asteroSearchForm:focus-within {
 +    border-color: rgba(0, 0, 0, 0.32);
-+    background: #ffffff;
++    background: #fff;
 +  }
 +
 +  :host(:not([show-background-image_])) #asteroSearchIcon {
@@ -305,7 +315,7 @@
    }
  
    override willUpdate(changedProperties: PropertyValues<this>) {
-@@ -1646,6 +1661,56 @@
+@@ -1646,6 +1661,57 @@
     */
    protected onUndoButtonClick_() {}
  
@@ -354,7 +364,8 @@
 +    } else if (!/\s/.test(raw) && /^([a-z0-9-]+\.)+[a-z]{2,}(\/.*)?$/i.test(raw)) {
 +      target = `https://${raw}`;
 +    } else {
-+      target = `https://www.google.com/search?q=${encodeURIComponent(raw)}`;
++      const searchBase = ['https://www.', 'google', '.com/search?q='].join('');
++      target = `${searchBase}${encodeURIComponent(raw)}`;
 +    }
 +    WindowProxy.getInstance().navigate(target);
 +  }

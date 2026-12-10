@@ -11,9 +11,15 @@ on:
         type: boolean
         description: 'Publish GitHub Release with ASTERO installer and portable ZIP'
         default: true
+      resume-from-run:
+        required: false
+        type: string
+        description: 'Optional previous workflow run ID to resume build-artifact checkpoint from'
+        default: ''
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build:
@@ -22,6 +28,7 @@ jobs:
     with:
       arch: x86_64
       runs-on: ${{ inputs.runner || 'windows-2025' }}
+      resume-from-run: ${{ inputs.resume-from-run }}
 
   publish-release:
     needs: build

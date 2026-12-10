@@ -4,6 +4,10 @@ inputs:
   from_artifact:
     description: If a previous stage already uploaded build artifacts, the stage will resume building
     required: true
+  resume_from_run:
+    description: Optional previous workflow run ID to download the build checkpoint artifact from
+    required: false
+    default: ''
   package_here:
     description: Package on this runner if compilation finishes with time to spare
     default: false
