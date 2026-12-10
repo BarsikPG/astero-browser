@@ -42,6 +42,7 @@ runs:
       uses: ./.github/actions/stage
       with:
         upload_final: true
+        save_final_checkpoint: true
         final_directory: ${{ steps.release.outputs.artifacts }}
         arm: ${{ inputs.arch == 'arm64' }}
         from_artifact: false

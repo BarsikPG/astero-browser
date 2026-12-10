@@ -14,8 +14,8 @@ on:
       resume-from-run:
         required: false
         type: string
-        description: 'Optional previous workflow run ID to resume build-artifact checkpoint from'
-        default: ''
+        description: 'Workflow run ID to resume from, "auto" for latest warm checkpoint, or "none" for fresh build'
+        default: 'auto'
 
 permissions:
   contents: read
