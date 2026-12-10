@@ -379,7 +379,7 @@
  #endif  // CHROME_BROWSER_UI_VIEWS_FRAME_CONTENTS_WEB_VIEW_H_
 --- a/chrome/browser/ui/views/frame/contents_web_view.cc
 +++ b/chrome/browser/ui/views/frame/contents_web_view.cc
-@@ -4,8 +4,34 @@
+@@ -4,8 +4,35 @@
  
  #include "chrome/browser/ui/views/frame/contents_web_view.h"
  
@@ -400,6 +400,7 @@
 +#include "ui/base/page_transition_types.h"
 +#include "ui/base/window_open_disposition.h"
 +#include "ui/color/color_id.h"
++#include "ui/compositor/layer.h"
 +#include "ui/gfx/animation/tween.h"
 +#include "ui/gfx/geometry/insets.h"
 +#include "ui/gfx/geometry/size.h"
@@ -415,7 +416,7 @@
  #include "chrome/browser/ui/color/chrome_color_id.h"
  #include "chrome/browser/ui/views/animations/common_animation_values.h"
  #include "chrome/browser/ui/views/frame/safe_invoke/safe_invoke.h"
-@@ -46,11 +72,16 @@
+@@ -46,11 +73,16 @@
    SetPaintToLayer(ui::LAYER_SOLID_COLOR);
    SetProperty(views::kElementIdentifierKey, kContentsWebViewElementId);
    status_bubble_ = std::make_unique<StatusBubbleViews>(this);
@@ -433,7 +434,7 @@
  
  StatusBubbleViews* ContentsWebView::GetStatusBubble() const {
    if (status_bubble_) {
-@@ -159,6 +190,7 @@
+@@ -159,6 +191,7 @@
  void ContentsWebView::SetWebContents(content::WebContents* web_contents) {
    views::WebView::SetWebContents(web_contents);
    if (web_contents == nullptr) {
@@ -441,7 +442,7 @@
      status_bubble_.reset();
      holder()->SetProperty(views::kIsBlockedByModalKey, false);
      // Early exit: Without web contents, views dependent on ContentsWebView's
-@@ -171,6 +203,9 @@
+@@ -171,6 +204,9 @@
  
    if (!status_bubble_) {
      status_bubble_ = std::make_unique<StatusBubbleViews>(this);
@@ -451,7 +452,7 @@
      status_bubble_->Reposition();
    }
  
-@@ -296,3 +331,173 @@
+@@ -296,3 +332,173 @@
  
  BEGIN_METADATA(ContentsWebView)
  END_METADATA
@@ -548,7 +549,7 @@
 +              self->web_contents()->OpenURL(
 +                  content::OpenURLParams(
 +                      target_url, content::Referrer(),
-+                      WindowOpenDisposition::NEW_FOREGROUND_TAB,
++                      WindowOpenDisposition::kNewForegroundTab,
 +                      ui::PAGE_TRANSITION_LINK,
 +                      /*is_renderer_initiated=*/false),
 +                  /*navigation_handle_callback=*/{});
