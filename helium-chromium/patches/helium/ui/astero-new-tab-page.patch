@@ -37,7 +37,7 @@
 +  inset: 0;
 +  pointer-events: none;
 +  z-index: 0;
-+  background-color: #090a0e;
++  background-color: #07090f;
 +  background-image:
 +    radial-gradient(1.5px 1.5px at 14% 18%, rgba(255, 255, 255, 0.85), transparent),
 +    radial-gradient(1px 1px at 26% 32%, rgba(255, 255, 255, 0.55), transparent),
@@ -49,9 +49,9 @@
 +    radial-gradient(1px 1px at 64% 48%, rgba(255, 255, 255, 0.45), transparent),
 +    radial-gradient(2px 2px at 89% 58%, rgba(255, 255, 255, 0.7), transparent),
 +    radial-gradient(1px 1px at 33% 68%, rgba(255, 255, 255, 0.4), transparent),
-+    radial-gradient(1200px 520px at 72% 18%, rgba(165, 178, 210, 0.14), transparent 70%),
-+    radial-gradient(960px 440px at 22% 42%, rgba(130, 142, 175, 0.11), transparent 72%),
-+    linear-gradient(180deg, #07080b 0%, #0d0f15 48%, #141720 82%, #090a0d 100%);
++    radial-gradient(1200px 520px at 72% 18%, rgba(118, 142, 214, 0.11), transparent 70%),
++    radial-gradient(960px 440px at 22% 42%, rgba(150, 170, 224, 0.07), transparent 72%),
++    linear-gradient(180deg, #0b0d15 0%, #070910 38%, #0d111e 76%, #06080d 100%);
 +}
 +
 +:host([show-background-image_]) #asteroSpaceLayer {
@@ -115,8 +115,8 @@
 +  padding: 4px 10px;
 +  border-radius: 999px;
 +  color: rgba(245, 246, 248, 0.88);
-+  background: rgba(255, 255, 255, 0.08);
-+  border: 0.5px solid rgba(255, 255, 255, 0.16);
++  background: rgba(215, 228, 255, 0.06);
++  border: 0.5px solid rgba(215, 228, 255, 0.14);
 +  backdrop-filter: blur(12px);
 +}
 +
@@ -152,17 +152,17 @@
 +  gap: 10px;
 +  padding: 0 16px;
 +  border-radius: 13px;
-+  background: rgba(22, 24, 30, 0.72);
-+  border: 0.5px solid rgba(255, 255, 255, 0.22);
++  background: rgba(16, 20, 32, 0.80);
++  border: 0.5px solid rgba(215, 228, 255, 0.16);
 +  backdrop-filter: saturate(180%) blur(18px);
-+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.26);
++  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42);
 +  box-sizing: border-box;
 +  transition: border-color 140ms ease, background-color 140ms ease;
 +}
 +
 +#asteroSearchForm:focus-within {
-+  border-color: rgba(255, 255, 255, 0.52);
-+  background: rgba(26, 28, 36, 0.86);
++  border-color: rgba(186, 195, 255, 0.42);
++  background: rgba(20, 25, 40, 0.90);
 +}
 +
 +#asteroSearchIcon {

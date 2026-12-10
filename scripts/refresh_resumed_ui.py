@@ -49,6 +49,16 @@ V023_SENTINELS = {
         'link_peek_widget_',
     'chrome/browser/ui/views/frame/contents_web_view.cc':
         'ContentsWebView::ShowLinkPeek',
+    'chrome/browser/themes/theme_service.h':
+        'BrowserColorScheme::kDark;',
+    'chrome/browser/themes/theme_service.cc':
+        'ThemeService::BrowserColorScheme::kDark',
+    'ui/color/ref_color_mixer.cc':
+        'SkColorSetRGB(0x0B, 0x0D, 0x15)',
+    'ui/color/sys_color_mixer.cc':
+        'mixer[kColorSysHeader] = {dark_mode ? kColorRefNeutral8',
+    'chrome/browser/ui/color/material_new_tab_page_color_mixer.cc':
+        'ui::kColorRefNeutral15',
 }
 
 SHIELD_ICON_MAPPINGS = (
@@ -108,8 +118,8 @@ def refresh_app_css(src_tree: pathlib.Path, ntp_patches: dict) -> None:
     rel = 'chrome/browser/resources/new_tab_page/app.css'
     target = src_tree / rel
     text = target.read_text(encoding='utf-8')
-    if ('padding-top: var(--ntp-one-google-bar-height);' not in text
-            and '#ffffff' not in text
+    if ('background-color: #07090f;' in text
+            and 'padding-top: var(--ntp-one-google-bar-height);' not in text
             and 'justify-content: flex-start;' in text):
         print(f'[refresh] {rel}: already up-to-date')
         return
@@ -119,8 +129,18 @@ def refresh_app_css(src_tree: pathlib.Path, ntp_patches: dict) -> None:
     if idx == -1:
         raise RuntimeError(f'Could not find previous ASTERO block marker in {rel}')
 
-    base_text = text[:idx]
-    updated = apply_unidiff_file(base_text, ntp_patches[rel])
+    if ('justify-content: flex-start;' in text
+            and 'padding-top: var(--ntp-one-google-bar-height);' not in text):
+        patched_file = ntp_patches[rel]
+        added_lines = [line.value for hunk in patched_file for line in hunk if line.is_added]
+        full_added = ''.join(added_lines)
+        m_idx = full_added.find('/* ASTERO Native Start Page')
+        if m_idx == -1:
+            raise RuntimeError(f'Could not find ASTERO block inside patch for {rel}')
+        updated = text[:idx + 1] + full_added[m_idx:]
+    else:
+        base_text = text[:idx]
+        updated = apply_unidiff_file(base_text, ntp_patches[rel])
     target.write_text(updated, encoding='utf-8', newline='\n')
     print(f'[refresh] {rel}: updated cleanly ({len(updated)} bytes)')
 
