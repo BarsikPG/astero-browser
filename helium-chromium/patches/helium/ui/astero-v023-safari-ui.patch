@@ -1,0 +1,627 @@
+--- a/chrome/browser/ui/browser_ui_prefs.cc
++++ b/chrome/browser/ui/browser_ui_prefs.cc
+@@ -97,7 +97,7 @@
+                              base::Time());
+   registry->RegisterBooleanPref(prefs::kHeliumDefaultBrowserRejected, false);
+   registry->RegisterIntegerPref(prefs::kHeliumUiDensity,
+-                                std::to_underlying(HeliumUiDensity::kDefault));
++                                std::to_underlying(HeliumUiDensity::kSpacious));
+ 
+ #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
+   registry->RegisterTimePref(prefs::kPdfInfoBarLastShown, base::Time());
+@@ -142,7 +142,7 @@
+ 
+   registry->RegisterBooleanPref(prefs::kHeliumNativeFrameMaterials, false);
+ 
+-  registry->RegisterBooleanPref(prefs::kHeliumCenteredLocationBar, false);
++  registry->RegisterBooleanPref(prefs::kHeliumCenteredLocationBar, true);
+ 
+   registry->RegisterBooleanPref(prefs::kHeliumMinimalLocationBar, false);
+ 
+@@ -268,7 +268,7 @@
+ #endif
+ 
+   {
+-    registry->RegisterIntegerPref(prefs::kHeliumSchemaVersion, 0);
++    registry->RegisterIntegerPref(prefs::kHeliumSchemaVersion, 1);
+     registry->RegisterBooleanPref(prefs::kHeliumDisableSchemaAlerts, false);
+     registry->RegisterBooleanPref(prefs::kHeliumServicesEnabled, true);
+     registry->RegisterBooleanPref(prefs::kHeliumBangsEnabled, true);
+@@ -276,7 +276,7 @@
+     registry->RegisterBooleanPref(prefs::kHeliumSpellcheckEnabled, true);
+     registry->RegisterStringPref(prefs::kHeliumServicesOrigin, "");
+     registry->RegisterBooleanPref(prefs::kHeliumDidOnboarding, true);
+-    registry->RegisterBooleanPref(prefs::kHeliumServicesConsented, false);
++    registry->RegisterBooleanPref(prefs::kHeliumServicesConsented, true);
+     registry->RegisterBooleanPref(prefs::kHeliumUpdateFetchingEnabled, true);
+     registry->RegisterBooleanPref(prefs::kHeliumUBlockAssetsEnabled, true);
+     registry->RegisterBooleanPref(prefs::kHeliumWebPushEnabled, true);
+--- a/chrome/browser/ui/layout_constants.cc
++++ b/chrome/browser/ui/layout_constants.cc
+@@ -28,10 +28,10 @@
+     PrefService* local_state =
+         g_browser_process ? g_browser_process->local_state() : nullptr;
+     if (local_state && local_state->GetInteger(prefs::kHeliumUiDensity) ==
+-                           std::to_underlying(HeliumUiDensity::kSpacious)) {
+-      return HeliumUiDensity::kSpacious;
++                           std::to_underlying(HeliumUiDensity::kDefault)) {
++      return HeliumUiDensity::kDefault;
+     }
+-    return HeliumUiDensity::kDefault;
++    return HeliumUiDensity::kSpacious;
+   }();
+   return density;
+ }
+@@ -41,7 +41,7 @@
+   const bool spacious = IsSpaciousUiDensity();
+   switch (constant) {
+     case LayoutConstant::kHeliumBasePadding:
+-      return spacious ? 4 : 3;
++      return spacious ? 5 : 3;
+     case LayoutConstant::kAppMenuProfileRowAvatarIconSize:
+       return 24;
+     case LayoutConstant::kAppMenuMaximumCharacterLength:
+@@ -77,7 +77,7 @@
+     case LayoutConstant::kLocationBarChildInternalSpacing:
+       return touch_ui ? 10 : (spacious ? 4 : 7);
+     case LayoutConstant::kLocationBarChildCornerRadius:
+-      return 6;
++      return spacious ? 8 : 6;
+     case LayoutConstant::kLocationBarChipIconSize:
+       return 16;
+     case LayoutConstant::kLocationBarChipPadding:
+@@ -113,7 +113,7 @@
+     case LayoutConstant::kLocationBarTrailingDecorationInnerPadding:
+       return touch_ui ? 3 : 8;
+     case LayoutConstant::kLocationBarHeight:
+-      return touch_ui ? 36 : (spacious ? 32 : 28);
++      return touch_ui ? 36 : (spacious ? 36 : 28);
+     // LINT.IfChange(LocationBarIconSize)
+     case LayoutConstant::kLocationBarIconSize:
+       return touch_ui ? 20 : 16;
+@@ -137,7 +137,9 @@
+     case LayoutConstant::kTabAlertIndicatorIconWidth:
+       return touch_ui ? 12 : 16;
+     case LayoutConstant::kTabCloseButtonSize:
+-      return touch_ui ? 24 : (features::IsRoundedIconsEnabled() ? 14 : 16);
++      return touch_ui ? 24
++                      : (spacious ? 16
++                                  : (features::IsRoundedIconsEnabled() ? 14 : 16));
+     case LayoutConstant::kTabHeight:
+       // The visible part of the tab matches the location bar height.
+       return GetLayoutConstant(LayoutConstant::kLocationBarHeight) +
+@@ -163,7 +165,7 @@
+     case LayoutConstant::kTabstripToolbarOverlap:
+       return 0;
+     case LayoutConstant::kToolbarButtonHeight:
+-      return touch_ui ? 48 : (spacious ? 32 : 28);
++      return touch_ui ? 48 : (spacious ? 36 : 28);
+     case LayoutConstant::kToolbarButtonIconSize:
+       return touch_ui ? kDefaultTouchableIconSize
+                       : kDefaultIconSizeChromeRefresh;
+--- a/chrome/browser/ui/tabs/tab_style.cc
++++ b/chrome/browser/ui/tabs/tab_style.cc
+@@ -28,7 +28,7 @@
+ constexpr int kTabWidth = 190;
+ 
+ // Spacious density uses the upstream tab width.
+-constexpr int kSpaciousTabWidth = 232;
++constexpr int kSpaciousTabWidth = 256;
+ 
+ // Split tabs need more space to be readable.
+ constexpr int kSplitTabWidth = 250;
+@@ -116,11 +116,11 @@
+ }
+ 
+ int TabStyle::GetTopCornerRadius() const {
+-  return 8;
++  return IsSpaciousUiDensity() ? 10 : 8;
+ }
+ 
+ int TabStyle::GetBottomCornerRadius() const {
+-  return 8;
++  return IsSpaciousUiDensity() ? 10 : 8;
+ }
+ 
+ int TabStyle::GetBottomExtensionWidth() const {
+--- a/chrome/browser/ui/views/tabs/common/tab_view.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_view.cc
+@@ -974,11 +974,12 @@
+     }
+     // Stop shrinking unpinned tabs while their close button still fits, the
+     // tab strip scrolls instead.
+-    const int min_width = std::max(
++    const int min_width = std::max({
+         active_ ? tab_styling()->tab_style()->GetMinimumActiveWidth(split_)
+                 : tab_styling()->tab_style()->GetMinimumInactiveWidth(),
+         TabViewHorizontalLayout::kMinimumContentsWidthForCloseButtons +
+-            tab_styling()->tab_style()->GetContentsInsets().width());
++            tab_styling()->tab_style()->GetContentsInsets().width(),
++        IsSpaciousUiDensity() ? 136 : 0});
+     return gfx::Size(min_width,
+                      tab_styling()->tab_style()->GetStandardHeight());
+   }
+--- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
++++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
+@@ -617,8 +617,10 @@
+ 
+ // static
+ int LocationBarView::ComputeBorderRadius(gfx::Size size) {
+-  return ChromeLayoutProvider::Get()->GetCornerRadiusMetric(
+-      views::Emphasis::kHigh, size);
++  return IsSpaciousUiDensity()
++             ? 10
++             : ChromeLayoutProvider::Get()->GetCornerRadiusMetric(
++                   views::Emphasis::kHigh, size);
+ }
+ 
+ // static
+--- a/ui/views/layout/layout_provider.cc
++++ b/ui/views/layout/layout_provider.cc
+@@ -207,12 +207,12 @@
+   static constexpr auto shape_token_map =
+       base::MakeFixedFlatMap<ShapeContextTokens, ShapeSysTokens>({
+           {ShapeContextTokens::kBadgeRadius, ShapeSysTokens::kXSmall},
+-          {ShapeContextTokens::kButtonRadius, ShapeSysTokens::kMSmall},
++          {ShapeContextTokens::kButtonRadius, ShapeSysTokens::kSmall},
+           {ShapeContextTokens::kComboboxRadius, ShapeSysTokens::kSmall},
+-          {ShapeContextTokens::kDialogRadius, ShapeSysTokens::kSmall},
+-          {ShapeContextTokens::kMenuRadius, ShapeSysTokens::kSmall},
+-          {ShapeContextTokens::kMenuAuxRadius, ShapeSysTokens::kSmall},
+-          {ShapeContextTokens::kMenuTouchRadius, ShapeSysTokens::kSmall},
++          {ShapeContextTokens::kDialogRadius, ShapeSysTokens::kMediumSmall},
++          {ShapeContextTokens::kMenuRadius, ShapeSysTokens::kMediumSmall},
++          {ShapeContextTokens::kMenuAuxRadius, ShapeSysTokens::kMediumSmall},
++          {ShapeContextTokens::kMenuTouchRadius, ShapeSysTokens::kMediumSmall},
+           {ShapeContextTokens::kTextfieldRadius, ShapeSysTokens::kSmall},
+           {ShapeContextTokens::kContentSeparatorRadius, ShapeSysTokens::kSmall},
+       });
+--- a/ui/views/controls/menu/menu_config.cc
++++ b/ui/views/controls/menu/menu_config.cc
+@@ -85,13 +85,18 @@
+   context_menu_font_list = font_list = TypographyProvider::Get().GetFont(
+       style::CONTEXT_MENU, style::STYLE_BODY_3);
+   reserve_dedicated_arrow_column = false;
+-  menu_horizontal_border_size = 0;
++  menu_horizontal_border_size = 6;
++  rounded_menu_vertical_border_size = 8;
+   submenu_horizontal_overlap = 0;
+-  item_vertical_margin = 6;
+-  item_horizontal_border_padding = 12;
++  item_vertical_margin = 7;
++  item_horizontal_border_padding = 10;
++  item_corner_radius = 8;
++  between_item_vertical_padding = 2;
+   arrow_size = 16;
+-  separator_height = 17;
++  separator_height = 13;
+   separator_spacing_height = 4;
++  separator_horizontal_border_padding = 10;
++  bubble_menu_shadow_elevation = 16;
+   use_outer_border = false;
+ }
+ 
+--- a/chrome/browser/ui/toolbar/app_menu_model.cc
++++ b/chrome/browser/ui/toolbar/app_menu_model.cc
+@@ -1911,6 +1911,9 @@
+   // Build (and, by extension, Init) should only be called once.
+   CHECK_EQ(0u, GetItemCount(), base::NotFatalUntil::M162);
+ 
++  AddTitle(u"ASTERO");
++  AddSeparator(ui::SPACING_SEPARATOR);
++
+   if (AddGlobalErrorMenuItems() || AddDefaultBrowserMenuItems() ||
+       AddUpgradeMenuItem()) {
+     AddSeparator(ui::NORMAL_SEPARATOR);
+@@ -2134,19 +2137,6 @@
+ 
+   CreateFindAndEditSubMenu();
+ 
+-  sub_menus_.push_back(
+-      std::make_unique<SaveAndShareSubMenuModel>(this, browser_));
+-  int string_id = media_router::MediaRouterEnabled(browser()->GetProfile())
+-                      ? IDS_CAST_SAVE_AND_SHARE_MENU
+-                      : IDS_SAVE_AND_SHARE_MENU;
+-  AddSubMenuWithStringIdAndVectorIcon(
+-      this, kSaveAndShareMenuPlaceholder, string_id, sub_menus_.back().get(),
+-      features::IsRoundedIconsEnabled() ? kFileSaveIcon
+-                                        : kFileSaveChromeRefreshOldIcon);
+-  SetElementIdentifierAt(
+-      GetIndexOfCommandId(kSaveAndShareMenuPlaceholder).value(),
+-      kSaveAndShareMenuItem);
+-
+ #if BUILDFLAG(IS_CHROMEOS)
+   // Always show this option if we're in tablet mode on Chrome OS.
+   if (display::Screen::Get()->InTabletMode()) {
+@@ -2162,7 +2152,24 @@
+   }
+ #endif
+ 
+-  sub_menus_.push_back(std::make_unique<ToolsMenuModel>(this, browser_));
++  sub_menus_.push_back(
++      std::make_unique<SaveAndShareSubMenuModel>(this, browser_));
++  ui::SimpleMenuModel* save_and_share_menu = sub_menus_.back().get();
++  int string_id = media_router::MediaRouterEnabled(browser()->GetProfile())
++                      ? IDS_CAST_SAVE_AND_SHARE_MENU
++                      : IDS_SAVE_AND_SHARE_MENU;
++
++  auto tools_menu = std::make_unique<ToolsMenuModel>(this, browser_);
++  AddSubMenuWithStringIdAndVectorIcon(
++      tools_menu.get(), kSaveAndShareMenuPlaceholder, string_id,
++      save_and_share_menu,
++      features::IsRoundedIconsEnabled() ? kFileSaveIcon
++                                        : kFileSaveChromeRefreshOldIcon);
++  tools_menu->SetElementIdentifierAt(
++      tools_menu->GetIndexOfCommandId(kSaveAndShareMenuPlaceholder).value(),
++      kSaveAndShareMenuItem);
++
++  sub_menus_.push_back(std::move(tools_menu));
+   AddSubMenuWithStringIdAndVectorIcon(
+       this, kMoreToolsMenuPlaceholder, IDS_MORE_TOOLS_MENU,
+       sub_menus_.back().get(),
+--- a/chrome/browser/ui/views/toolbar/app_menu.cc
++++ b/chrome/browser/ui/views/toolbar/app_menu.cc
+@@ -312,7 +312,7 @@
+       constexpr int kBackgroundCornerRadius = 2;
+       menu_item.corner_radius = kBackgroundCornerRadius;
+     } else if (shape_ == ButtonShape::kCircular) {
+-      constexpr int kCircularButtonSize = 28;
++      constexpr int kCircularButtonSize = 30;
+       bounds_rect.ClampToCenteredSize(
+           gfx::Size(kCircularButtonSize, kCircularButtonSize));
+       menu_item.corner_radius = 8;
+--- a/chrome/browser/ui/views/tabs/common/tab_collection_animating_layout_manager.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_collection_animating_layout_manager.cc
+@@ -140,8 +140,8 @@
+     views::View& view)
+     : views::AnimationDelegateViews(&view) {
+   animation_.SetSlideDuration(
+-      gfx::Animation::RichAnimationDuration(base::Milliseconds(200)));
+-  animation_.SetTweenType(gfx::Tween::EASE_IN_OUT);
++      gfx::Animation::RichAnimationDuration(base::Milliseconds(230)));
++  animation_.SetTweenType(gfx::Tween::FAST_OUT_SLOW_IN);
+ }
+ 
+ TabCollectionAnimatingLayoutManager::AnimationCoordinator::
+--- a/chrome/browser/ui/views/status_bubble_views.h
++++ b/chrome/browser/ui/views/status_bubble_views.h
+@@ -8,6 +8,7 @@
+ #include <memory>
+ #include <string>
+ 
++#include "base/functional/callback.h"
+ #include "base/memory/raw_ptr.h"
+ #include "base/memory/scoped_refptr.h"
+ #include "base/memory/weak_ptr.h"
+@@ -73,6 +74,9 @@
+   void Hide() override;
+   void MouseMoved(bool left_content) override;
+ 
++  void SetUrlChangedCallback(
++      base::RepeatingCallback<void(const GURL&)> callback);
++
+  protected:
+   views::Widget* popup() { return popup_.get(); }
+ 
+@@ -130,6 +134,7 @@
+ 
+   // The original, non-elided URL.
+   GURL url_;
++  base::RepeatingCallback<void(const GURL&)> url_changed_callback_;
+ 
+   // Position relative to the base_view_.
+   gfx::Point original_position_;
+--- a/chrome/browser/ui/views/status_bubble_views.cc
++++ b/chrome/browser/ui/views/status_bubble_views.cc
+@@ -781,8 +781,16 @@
+   }
+ }
+ 
++void StatusBubbleViews::SetUrlChangedCallback(
++    base::RepeatingCallback<void(const GURL&)> callback) {
++  url_changed_callback_ = std::move(callback);
++}
++
+ void StatusBubbleViews::SetURL(const GURL& url) {
+   url_ = url;
++  if (url_changed_callback_) {
++    url_changed_callback_.Run(url);
++  }
+   if (size_.IsEmpty()) {
+     return;  // We have no bounds, don't attempt to show the popup.
+   }
+--- a/chrome/browser/ui/views/frame/contents_web_view.h
++++ b/chrome/browser/ui/views/frame/contents_web_view.h
+@@ -8,7 +8,11 @@
+ #include <memory>
+ 
+ #include "base/memory/raw_ptr.h"
++#include "base/memory/weak_ptr.h"
++#include "base/timer/timer.h"
+ #include "build/build_config.h"
++#include "ui/views/widget/widget.h"
++#include "url/gurl.h"
+ #include "chrome/browser/ui/views/frame/web_contents_close_handler_delegate.h"
+ #include "chrome/common/buildflags.h"
+ #include "ui/base/interaction/element_identifier.h"
+@@ -22,6 +26,9 @@
+ namespace ui {
+ class LayerTreeOwner;
+ }  // namespace ui
++namespace views {
++class BubbleDialogDelegate;
++}  // namespace views
+ 
+ // ContentsWebView is used to present the WebContents of the active tab.
+ class ContentsWebView : public views::WebView,
+@@ -76,6 +83,10 @@
+ 
+  private:
+   void UpdateBackgroundColor();
++  void OnHoveredUrlChanged(const GURL& url);
++  void ShowLinkPeek();
++  void CloseLinkPeek();
++  void OnLinkPeekClosed(views::Widget::ClosedReason reason);
+   std::unique_ptr<StatusBubbleViews> status_bubble_;
+   std::unique_ptr<WebContentsCloseHandler> web_contents_close_handler_;
+ 
+@@ -84,6 +95,11 @@
+   const bool use_default_deadline_when_animating_;
+ 
+   std::unique_ptr<ui::LayerTreeOwner> cloned_layer_tree_;
++  base::OneShotTimer link_peek_timer_;
++  GURL pending_peek_url_;
++  std::unique_ptr<views::BubbleDialogDelegate> link_peek_delegate_;
++  std::unique_ptr<views::Widget> link_peek_widget_;
++  base::WeakPtrFactory<ContentsWebView> weak_factory_{this};
+ };
+ 
+ #endif  // CHROME_BROWSER_UI_VIEWS_FRAME_CONTENTS_WEB_VIEW_H_
+--- a/chrome/browser/ui/views/frame/contents_web_view.cc
++++ b/chrome/browser/ui/views/frame/contents_web_view.cc
+@@ -4,8 +4,34 @@
+ 
+ #include "chrome/browser/ui/views/frame/contents_web_view.h"
+ 
++#include <algorithm>
++
++#include "build/build_config.h"
++
++#if BUILDFLAG(IS_WIN)
++#include <windows.h>
++#endif
++
+ #include "base/debug/dump_without_crashing.h"
+-#include "build/build_config.h"
++#include "base/functional/bind.h"
++#include "base/strings/utf_string_conversions.h"
++#include "content/public/browser/page_navigator.h"
++#include "ui/base/mojom/dialog_button.mojom.h"
++#include "ui/base/page_transition_types.h"
++#include "ui/base/window_open_disposition.h"
++#include "ui/color/color_id.h"
++#include "ui/gfx/animation/tween.h"
++#include "ui/gfx/geometry/insets.h"
++#include "ui/gfx/geometry/size.h"
++#include "ui/gfx/geometry/transform.h"
++#include "ui/views/animation/animation_builder.h"
++#include "ui/views/border.h"
++#include "ui/views/bubble/bubble_border.h"
++#include "ui/views/bubble/bubble_dialog_delegate_view.h"
++#include "ui/views/controls/button/md_text_button.h"
++#include "ui/views/controls/label.h"
++#include "ui/views/layout/flex_layout.h"
++#include "ui/views/style/typography.h"
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+ #include "chrome/browser/ui/views/animations/common_animation_values.h"
+ #include "chrome/browser/ui/views/frame/safe_invoke/safe_invoke.h"
+@@ -46,11 +72,16 @@
+   SetPaintToLayer(ui::LAYER_SOLID_COLOR);
+   SetProperty(views::kElementIdentifierKey, kContentsWebViewElementId);
+   status_bubble_ = std::make_unique<StatusBubbleViews>(this);
++  status_bubble_->SetUrlChangedCallback(
++      base::BindRepeating(&ContentsWebView::OnHoveredUrlChanged,
++                          weak_factory_.GetWeakPtr()));
+   status_bubble_->Reposition();
+   web_contents_close_handler_ = std::make_unique<WebContentsCloseHandler>(this);
+ }
+ 
+-ContentsWebView::~ContentsWebView() = default;
++ContentsWebView::~ContentsWebView() {
++  CloseLinkPeek();
++}
+ 
+ StatusBubbleViews* ContentsWebView::GetStatusBubble() const {
+   if (status_bubble_) {
+@@ -159,6 +190,7 @@
+ void ContentsWebView::SetWebContents(content::WebContents* web_contents) {
+   views::WebView::SetWebContents(web_contents);
+   if (web_contents == nullptr) {
++    CloseLinkPeek();
+     status_bubble_.reset();
+     holder()->SetProperty(views::kIsBlockedByModalKey, false);
+     // Early exit: Without web contents, views dependent on ContentsWebView's
+@@ -171,6 +203,9 @@
+ 
+   if (!status_bubble_) {
+     status_bubble_ = std::make_unique<StatusBubbleViews>(this);
++    status_bubble_->SetUrlChangedCallback(
++        base::BindRepeating(&ContentsWebView::OnHoveredUrlChanged,
++                            weak_factory_.GetWeakPtr()));
+     status_bubble_->Reposition();
+   }
+ 
+@@ -296,3 +331,173 @@
+ 
+ BEGIN_METADATA(ContentsWebView)
+ END_METADATA
++
++namespace {
++
++bool IsShiftKeyPressed() {
++#if BUILDFLAG(IS_WIN)
++  return (::GetKeyState(VK_SHIFT) & 0x8000) != 0;
++#else
++  return false;
++#endif
++}
++
++}  // namespace
++
++void ContentsWebView::OnHoveredUrlChanged(const GURL& url) {
++  if (!url.is_valid() || !url.SchemeIsHTTPOrHTTPS() || !IsShiftKeyPressed()) {
++    link_peek_timer_.Stop();
++    pending_peek_url_ = GURL();
++    return;
++  }
++
++  if (link_peek_widget_ && pending_peek_url_ == url) {
++    return;
++  }
++
++  pending_peek_url_ = url;
++  link_peek_timer_.Start(FROM_HERE, base::Milliseconds(260), this,
++                         &ContentsWebView::ShowLinkPeek);
++}
++
++void ContentsWebView::ShowLinkPeek() {
++  if (!IsShiftKeyPressed() || !pending_peek_url_.is_valid() ||
++      !pending_peek_url_.SchemeIsHTTPOrHTTPS() || !GetWidget() ||
++      !GetBrowserContext()) {
++    return;
++  }
++
++  const GURL url = pending_peek_url_;
++  CloseLinkPeek();
++
++  auto bubble = std::make_unique<views::BubbleDialogDelegate>(
++      views::BubbleAnchor(this), views::BubbleBorder::FLOAT);
++  bubble->set_corner_radius(14);
++  bubble->set_margins(gfx::Insets());
++  bubble->SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
++  bubble->SetShowTitle(false);
++  bubble->SetShowCloseButton(false);
++  bubble->set_close_on_deactivate(true);
++
++  const int container_w =
++      std::clamp(static_cast<int>(width() * 0.62), 420, 760);
++  const int container_h =
++      std::clamp(static_cast<int>(height() * 0.68), 320, 560);
++  constexpr int kHeaderHeight = 38;
++
++  auto container = std::make_unique<views::View>();
++  container->SetLayoutManager(std::make_unique<views::FlexLayout>())
++      ->SetOrientation(views::LayoutOrientation::kVertical);
++  container->SetPreferredSize(gfx::Size(container_w, container_h));
++
++  auto header = std::make_unique<views::View>();
++  header->SetLayoutManager(std::make_unique<views::FlexLayout>())
++      ->SetOrientation(views::LayoutOrientation::kHorizontal)
++      .SetCrossAxisAlignment(views::LayoutAlignment::kCenter)
++      .SetInteriorMargin(gfx::Insets::VH(4, 12));
++  header->SetPreferredSize(gfx::Size(container_w, kHeaderHeight));
++  header->SetBorder(views::CreateSolidSidedBorder(
++      gfx::Insets::TLBR(0, 0, 1, 0), ui::kColorSeparator));
++
++  std::string label_utf8 = url.GetHost();
++  if (url.path().size() > 1) {
++    label_utf8 += url.path();
++  }
++  auto url_label = std::make_unique<views::Label>(
++      base::UTF8ToUTF16(label_utf8), views::style::CONTEXT_LABEL,
++      views::style::STYLE_SECONDARY);
++  url_label->SetHorizontalAlignment(gfx::ALIGN_LEFT);
++  url_label->SetElideBehavior(gfx::ELIDE_TAIL);
++  url_label->SetProperty(
++      views::kFlexBehaviorKey,
++      views::FlexSpecification(views::MinimumFlexSizeRule::kScaleToZero,
++                               views::MaximumFlexSizeRule::kUnbounded));
++  header->AddChildView(std::move(url_label));
++
++  auto open_btn = std::make_unique<views::MdTextButton>(
++      base::BindRepeating(
++          [](base::WeakPtr<ContentsWebView> self, GURL target_url) {
++            if (!self) {
++              return;
++            }
++            if (self->web_contents()) {
++              self->web_contents()->OpenURL(
++                  content::OpenURLParams(
++                      target_url, content::Referrer(),
++                      WindowOpenDisposition::NEW_FOREGROUND_TAB,
++                      ui::PAGE_TRANSITION_LINK,
++                      /*is_renderer_initiated=*/false),
++                  /*navigation_handle_callback=*/{});
++            }
++            self->CloseLinkPeek();
++          },
++          weak_factory_.GetWeakPtr(), url),
++      u"\u2197");
++  open_btn->SetStyle(ui::ButtonStyle::kText);
++  open_btn->SetCornerRadius(6.0f);
++  open_btn->SetProperty(views::kMarginsKey, gfx::Insets::TLBR(0, 8, 0, 4));
++  header->AddChildView(std::move(open_btn));
++
++  auto close_btn = std::make_unique<views::MdTextButton>(
++      base::BindRepeating(&ContentsWebView::CloseLinkPeek,
++                          weak_factory_.GetWeakPtr()),
++      u"\u00D7");
++  close_btn->SetStyle(ui::ButtonStyle::kText);
++  close_btn->SetCornerRadius(6.0f);
++  header->AddChildView(std::move(close_btn));
++
++  container->AddChildView(std::move(header));
++
++  auto preview = std::make_unique<views::WebView>(GetBrowserContext());
++  preview->SetPreferredSize(
++      gfx::Size(container_w, container_h - kHeaderHeight));
++  preview->SetProperty(
++      views::kFlexBehaviorKey,
++      views::FlexSpecification(views::MinimumFlexSizeRule::kScaleToZero,
++                               views::MaximumFlexSizeRule::kUnbounded));
++  preview->LoadInitialURL(url);
++  container->AddChildView(std::move(preview));
++
++  bubble->SetContentsView(std::move(container));
++  link_peek_delegate_ = std::move(bubble);
++  link_peek_widget_ = views::BubbleDialogDelegate::CreateBubble(
++      link_peek_delegate_.get(),
++      base::BindOnce(&ContentsWebView::OnLinkPeekClosed,
++                     weak_factory_.GetWeakPtr()));
++  link_peek_widget_->Show();
++
++  if (ui::Layer* layer = link_peek_widget_->GetLayer()) {
++    layer->SetOpacity(0.0f);
++    gfx::Transform start_transform;
++    start_transform.Translate(0.0f, 18.0f);
++    layer->SetTransform(start_transform);
++    views::AnimationBuilder()
++        .Once()
++        .SetDuration(base::Milliseconds(200))
++        .SetOpacity(layer, 1.0f, gfx::Tween::FAST_OUT_SLOW_IN)
++        .SetTransform(layer, gfx::Transform(), gfx::Tween::FAST_OUT_SLOW_IN);
++  }
++}
++
++void ContentsWebView::CloseLinkPeek() {
++  link_peek_timer_.Stop();
++  pending_peek_url_ = GURL();
++  std::unique_ptr<views::Widget> widget = std::move(link_peek_widget_);
++  std::unique_ptr<views::BubbleDialogDelegate> delegate =
++      std::move(link_peek_delegate_);
++  if (widget) {
++    widget->CloseWithReason(views::Widget::ClosedReason::kUnspecified);
++    widget.reset();
++  }
++  delegate.reset();
++}
++
++void ContentsWebView::OnLinkPeekClosed(views::Widget::ClosedReason /*reason*/) {
++  link_peek_timer_.Stop();
++  pending_peek_url_ = GURL();
++  std::unique_ptr<views::Widget> widget = std::move(link_peek_widget_);
++  std::unique_ptr<views::BubbleDialogDelegate> delegate =
++      std::move(link_peek_delegate_);
++  widget.reset();
++  delegate.reset();
++}

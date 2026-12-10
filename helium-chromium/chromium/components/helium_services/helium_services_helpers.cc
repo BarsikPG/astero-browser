@@ -198,7 +198,7 @@ GURL GetUBlockAssetsURL(const PrefService& prefs) {
         return GetDummyURL();
     }
 
-    return GetServicesBaseURL(prefs).Resolve("/ubo/assets.json");
+    return GURL("https://cdn.jsdelivr.net/gh/gorhill/uBlock@master/assets/assets.json");
 }
 
 GURL GetPushServiceURL(const PrefService& prefs) {

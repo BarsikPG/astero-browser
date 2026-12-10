@@ -3,12 +3,11 @@
 
 # Copyright 2026 ASTERO Browser Authors
 # Licensed under the terms of the GPL-3.0 license found in the LICENSE file.
-"""Refresh ASTERO WebUI patches inside a resumed Chromium build checkpoint.
+"""Refresh ASTERO UI/core updates inside a resumed Chromium build checkpoint.
 
 When resuming from a previous workflow run's build checkpoint, this script
-updates only the four ASTERO WebUI source files (NTP CSS/TS and History CSS)
-in-place so Ninja/Siso re-runs only WebUI lint/TS targets without invalidating
-tens of thousands of already-compiled C++ object files.
+updates only modified ASTERO source/resource files in-place so Ninja/Siso
+recompiles only affected targets without invalidating earlier object files.
 """
 
 import pathlib
@@ -21,12 +20,52 @@ DEFAULT_SOURCE_TREE = ROOT_DIR / 'build' / 'src'
 sys.path.insert(0, str(HELIUM_REPO / 'devutils'))
 from third_party import unidiff  # noqa: E402
 
+V023_SENTINELS = {
+    'chrome/browser/ui/browser_ui_prefs.cc':
+        'std::to_underlying(HeliumUiDensity::kSpacious)',
+    'chrome/browser/ui/layout_constants.cc':
+        'return touch_ui ? 36 : (spacious ? 36 : 28);',
+    'chrome/browser/ui/tabs/tab_style.cc':
+        'constexpr int kSpaciousTabWidth = 256;',
+    'chrome/browser/ui/views/tabs/common/tab_view.cc':
+        'IsSpaciousUiDensity() ? 136 : 0',
+    'chrome/browser/ui/views/location_bar/location_bar_view.cc':
+        'return IsSpaciousUiDensity()',
+    'ui/views/layout/layout_provider.cc':
+        '{ShapeContextTokens::kMenuRadius, ShapeSysTokens::kMediumSmall}',
+    'ui/views/controls/menu/menu_config.cc':
+        'item_corner_radius = 8;',
+    'chrome/browser/ui/toolbar/app_menu_model.cc':
+        'AddTitle(u"ASTERO");',
+    'chrome/browser/ui/views/toolbar/app_menu.cc':
+        'constexpr int kCircularButtonSize = 30;',
+    'chrome/browser/ui/views/tabs/common/tab_collection_animating_layout_manager.cc':
+        'base::Milliseconds(230)',
+    'chrome/browser/ui/views/status_bubble_views.h':
+        'SetUrlChangedCallback',
+    'chrome/browser/ui/views/status_bubble_views.cc':
+        'StatusBubbleViews::SetUrlChangedCallback',
+    'chrome/browser/ui/views/frame/contents_web_view.h':
+        'link_peek_widget_',
+    'chrome/browser/ui/views/frame/contents_web_view.cc':
+        'ContentsWebView::ShowLinkPeek',
+}
+
+SHIELD_ICON_MAPPINGS = (
+    ('shield_16.png', 'third_party/ublock/img/icon_16.png'),
+    ('shield_32.png', 'third_party/ublock/img/icon_32.png'),
+    ('shield_64.png', 'third_party/ublock/img/icon_64.png'),
+    ('shield_128.png', 'third_party/ublock/img/icon_128.png'),
+    ('shield_16_off.png', 'third_party/ublock/img/icon_16-off.png'),
+    ('shield_32_off.png', 'third_party/ublock/img/icon_32-off.png'),
+    ('shield_64_off.png', 'third_party/ublock/img/icon_64-off.png'),
+)
+
 
 def apply_unidiff_file(original_text: str, patched_file) -> str:
-    """Apply a single unidiff PatchedFile cleanly to text (exact context match)."""
+    """Apply a single unidiff PatchedFile cleanly to text."""
     lines = original_text.splitlines(keepends=True)
     for hunk in reversed(patched_file):
-        start_idx = hunk.source_start - 1
         src_lines = []
         dst_lines = []
         for line in hunk:
@@ -37,14 +76,26 @@ def apply_unidiff_file(original_text: str, patched_file) -> str:
                 src_lines.append(line.value)
             elif line.is_added:
                 dst_lines.append(line.value)
-        actual = lines[start_idx:start_idx + len(src_lines)]
-        if actual != src_lines:
+
+        start_idx = hunk.source_start - 1
+        found_idx = None
+        if lines[start_idx:start_idx + len(src_lines)] == src_lines:
+            found_idx = start_idx
+        else:
+            matches = [
+                i for i in range(0, len(lines) - len(src_lines) + 1)
+                if lines[i:i + len(src_lines)] == src_lines
+            ]
+            if matches:
+                found_idx = min(matches, key=lambda i: abs(i - start_idx))
+
+        if found_idx is None:
             raise RuntimeError(
                 f'Hunk mismatch in {patched_file.path} at line {hunk.source_start}:\n'
                 f'Expected: {src_lines[:4]!r}\n'
-                f'Actual:   {actual[:4]!r}'
+                f'Actual:   {lines[start_idx:start_idx + 4]!r}'
             )
-        lines[start_idx:start_idx + len(src_lines)] = dst_lines
+        lines[found_idx:found_idx + len(src_lines)] = dst_lines
     return ''.join(lines)
 
 
@@ -128,6 +179,54 @@ def refresh_history_css(src_tree: pathlib.Path, hist_patches: dict) -> None:
         print(f'[refresh] {rel}: updated cleanly ({len(updated)} bytes)')
 
 
+def refresh_v023_safari_ui(src_tree: pathlib.Path, ui_patches: dict) -> None:
+    for rel, sentinel in V023_SENTINELS.items():
+        if rel not in ui_patches:
+            raise RuntimeError(f'Missing {rel} in astero-v023-safari-ui.patch')
+        target = src_tree / rel
+        text = target.read_text(encoding='utf-8')
+        if sentinel in text:
+            print(f'[refresh] {rel}: already up-to-date')
+            continue
+        updated = apply_unidiff_file(text, ui_patches[rel])
+        target.write_text(updated, encoding='utf-8', newline='\n')
+        print(f'[refresh] {rel}: updated cleanly ({len(updated)} bytes)')
+
+
+def copy_if_changed(src_path: pathlib.Path, dst_path: pathlib.Path, label: str) -> None:
+    if not src_path.is_file():
+        raise RuntimeError(f'Missing source asset: {src_path}')
+    src_bytes = src_path.read_bytes()
+    if dst_path.is_file() and dst_path.read_bytes() == src_bytes:
+        print(f'[refresh] {label}: already up-to-date')
+        return
+    dst_path.parent.mkdir(parents=True, exist_ok=True)
+    dst_path.write_bytes(src_bytes)
+    print(f'[refresh] {label}: copied cleanly ({len(src_bytes)} bytes)')
+
+
+def refresh_version(src_tree: pathlib.Path) -> None:
+    revision = (ROOT_DIR / 'revision.txt').read_text(encoding='utf-8').strip()
+    version_path = src_tree / 'chrome' / 'VERSION'
+    text = version_path.read_text(encoding='utf-8')
+    target_line = f'HELIUM_PLATFORM={revision}'
+    if target_line in text.splitlines():
+        print(f'[refresh] chrome/VERSION: already at {target_line}')
+        return
+    lines = text.splitlines(keepends=True)
+    replaced = False
+    for idx, line in enumerate(lines):
+        if line.startswith('HELIUM_PLATFORM='):
+            ending = '\n' if line.endswith('\n') else ''
+            lines[idx] = target_line + ending
+            replaced = True
+            break
+    if not replaced:
+        lines.append(target_line + '\n')
+    version_path.write_text(''.join(lines), encoding='utf-8', newline='\n')
+    print(f'[refresh] chrome/VERSION: bumped to {target_line}')
+
+
 def main() -> None:
     src_tree = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_SOURCE_TREE
     if not (src_tree / 'BUILD.gn').exists():
@@ -137,11 +236,28 @@ def main() -> None:
         HELIUM_REPO / 'patches' / 'helium' / 'ui' / 'astero-new-tab-page.patch')
     hist_patches = load_patch_map(
         HELIUM_REPO / 'patches' / 'helium' / 'ui' / 'astero-history-style.patch')
+    v023_patches = load_patch_map(
+        HELIUM_REPO / 'patches' / 'helium' / 'ui' / 'astero-v023-safari-ui.patch')
 
     refresh_app_css(src_tree, ntp_patches)
     refresh_app_ts(src_tree)
     refresh_history_css(src_tree, hist_patches)
-    print('[refresh] All ASTERO WebUI files verified and refreshed.')
+    refresh_v023_safari_ui(src_tree, v023_patches)
+
+    copy_if_changed(
+        HELIUM_REPO / 'chromium' / 'components' / 'helium_services' / 'helium_services_helpers.cc',
+        src_tree / 'components' / 'helium_services' / 'helium_services_helpers.cc',
+        'components/helium_services/helium_services_helpers.cc',
+    )
+    for src_name, dst_rel in SHIELD_ICON_MAPPINGS:
+        copy_if_changed(
+            HELIUM_REPO / 'resources' / 'shield' / src_name,
+            src_tree / dst_rel,
+            dst_rel,
+        )
+
+    refresh_version(src_tree)
+    print('[refresh] All ASTERO v0.23.0.2 files verified and refreshed.')
 
 
 if __name__ == '__main__':
