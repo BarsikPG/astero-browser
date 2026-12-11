@@ -152,7 +152,7 @@ def refresh_app_css(src_tree: pathlib.Path, ntp_patches: dict) -> None:
             and '#asteroQuickDock' in text
             and '.astero-dock-update' in text
             and '#asteroAiDrawer' in text
-            and 'data-theme="nebula"' in text
+            and "data-theme='nebula'" in text
             and 'padding-top: var(--ntp-one-google-bar-height);' not in text
             and 'justify-content: flex-start;' in text):
         print(f'[refresh] {rel}: already up-to-date')

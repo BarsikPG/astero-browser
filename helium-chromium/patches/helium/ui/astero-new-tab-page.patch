@@ -200,7 +200,7 @@
 +  background: rgba(20, 25, 40, 0.90);
 +}
 +
-+#asteroSpaceLayer[data-theme="nebula"] {
++#asteroSpaceLayer[data-theme='nebula'] {
 +  background-color: #0b0716;
 +  background-image:
 +    radial-gradient(1.5px 1.5px at 14% 18%, rgba(255, 255, 255, 0.85), transparent),
@@ -211,7 +211,7 @@
 +    linear-gradient(180deg, #12091e 0%, #090612 42%, #170d29 82%, #07050d 100%);
 +}
 +
-+#asteroSpaceLayer[data-theme="obsidian"] {
++#asteroSpaceLayer[data-theme='obsidian'] {
 +  background-color: #030407;
 +  background-image:
 +    radial-gradient(1.5px 1.5px at 14% 18%, rgba(255, 255, 255, 0.65), transparent),
@@ -220,7 +220,7 @@
 +    linear-gradient(180deg, #050609 0%, #020305 100%);
 +}
 +
-+#asteroSpaceLayer[data-theme="aurora"] {
++#asteroSpaceLayer[data-theme='aurora'] {
 +  background-color: #050d0c;
 +  background-image:
 +    radial-gradient(1.5px 1.5px at 18% 22%, rgba(255, 255, 255, 0.8), transparent),
@@ -271,19 +271,19 @@
 +  transform: scale(1.18);
 +}
 +
-+.astero-theme-dot[data-theme="space"] {
++.astero-theme-dot[data-theme='space'] {
 +  background: radial-gradient(circle at 30% 30%, #4b6cb7, #0b0d15);
 +}
 +
-+.astero-theme-dot[data-theme="nebula"] {
++.astero-theme-dot[data-theme='nebula'] {
 +  background: radial-gradient(circle at 30% 30%, #a855f7, #12091e);
 +}
 +
-+.astero-theme-dot[data-theme="obsidian"] {
++.astero-theme-dot[data-theme='obsidian'] {
 +  background: #050609;
 +}
 +
-+.astero-theme-dot[data-theme="aurora"] {
++.astero-theme-dot[data-theme='aurora'] {
 +  background: radial-gradient(circle at 30% 30%, #10b981, #071316);
 +}
 +
@@ -440,14 +440,14 @@
 +  word-break: break-word;
 +}
 +
-+.astero-ai-msg[data-role="user"] {
++.astero-ai-msg[data-role='user'] {
 +  align-self: flex-end;
 +  max-width: 86%;
 +  background: rgba(114, 146, 255, 0.22);
 +  border: 0.5px solid rgba(164, 186, 255, 0.30);
 +}
 +
-+.astero-ai-msg[data-role="assistant"] {
++.astero-ai-msg[data-role='assistant'] {
 +  align-self: flex-start;
 +  max-width: 94%;
 +  background: rgba(255, 255, 255, 0.06);
@@ -598,12 +598,12 @@
 +    border-color: rgba(68, 108, 242, 0.25);
 +  }
 +
-+  :host(:not([show-background-image_])) .astero-ai-msg[data-role="assistant"] {
++  :host(:not([show-background-image_])) .astero-ai-msg[data-role='assistant'] {
 +    background: rgba(0, 0, 0, 0.05);
 +    border-color: rgba(0, 0, 0, 0.10);
 +  }
 +
-+  :host(:not([show-background-image_])) .astero-ai-msg[data-role="user"] {
++  :host(:not([show-background-image_])) .astero-ai-msg[data-role='user'] {
 +    background: rgba(68, 108, 242, 0.12);
 +    border-color: rgba(68, 108, 242, 0.25);
 +  }
