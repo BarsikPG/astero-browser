@@ -2,29 +2,34 @@
 
 **"ASTERO — your data is as unreachable as the stars."**
 
-A fast, minimalist, privacy-first native C++ fork of **Chromium 159** for Windows x64 — built cleanly from source with zero extension hacks, zero Google telemetry, native OS language detection, and a crisp monochrome interface.
+A fast, minimalist, privacy-first native C++ fork of **Chromium 159** for Windows x64 — built cleanly from public source with zero extension hacks, zero Google telemetry, vertical sidebar tabs, and an offline cosmic workspace.
 
-## Highlights
-- **True Native C++ Branding:** Built directly into Chromium (`ASTERO` product identity, `astero://` internal protocol, custom monochrome vector and raster icons, unique Windows AppID / ProgIDs `AsteroHTM` & `AsteroPDF`, and a native Windows NSIS installer with Start Menu, Windows Search, and Default Browser registration).
-- **Automatic OS Language Detection:** Automatically matches your operating system language across all menus, settings, history, tabs, date/time formatting, and the native New Tab Page (70+ languages supported out of the box).
-- **Native Start Page (`astero://newtab`):** Compiled directly into Chromium WebUI — instant offline deep-space backdrop (auto-adapting to dark/light mode), bold Safari-inspired clock, clean frosted search bar, native Quick-Dial shortcuts, and zero "Customize Chromium" footer nags.
-- **Smooth History (`astero://history`, `Ctrl+H`):** Refined rounded cards, clean typography, and smooth hover transitions.
-- **Privacy & Performance Built In:**
-  - Native built-in **uBlock Origin** component
-  - Canvas & audio anti-fingerprinting noise protection
-  - Aggressive tab freezing (**Hyper-Sleep RAM Saver**) & lazy session restore
-  - Bookmarks bar enabled by default
-  - Full web compatibility: native Google & YouTube sign-in, H.264/HEVC/AAC codecs, and Widevine DRM
+## Highlights (`v0.23.0.4`)
+- **Non-Chrome Native UX:** Vertical collapsible sidebar tabs (`236px` spacious default), centered domain-only URL pill (`kHeliumMinimalLocationBar`), frosted macOS/Safari-inspired deep-space Settings UI (`chrome://settings`), and smooth Safari-style tab & history transitions.
+- **Native In-Browser Auto-Updates:** Integrated **WinSparkle** updater with **Ed25519**-signed `appcast.xml` feeds (`Settings → About ASTERO`, top-right Update pill chip, and 1-click **Update ASTERO** Start Page dock shortcut).
+- **ASTERO AI Navigator (`Alt+A`):** Optional frosted slide-over assistant on `astero://newtab` supporting **Ollama (Local)** by default plus user-supplied API keys (**Gemini**, **OpenAI**, **OpenRouter**), quick prompt chips, and **1-click disable** (zero network requests and zero RAM when turned off).
+- **Cosmic Space Start Page:** Live OS-locale clock with `24h / 12h` toggle, 4 space themes (**Deep Space**, **Nebula**, **Obsidian**, **Aurora**), quick navigation dock, and adaptive light/dark styling.
+- **Built-in ASTERO Shield & Privacy Defaults:** Component **uBlock Origin** with cookie-banner removal (`fanboy-cookiemonster`, `ublock-cookies-easylist`), annoyance & URL-tracking protection (`ublock-annoyances`, `adguard-spyware-url`, `RUS-0`), **Global Privacy Control (`Sec-GPC: 1`)** and **DNT** enabled by default, plus canvas/audio anti-fingerprinting noise and Hyper-Sleep RAM saving.
+- **Full Compatibility & OS Language Matching:** Native Google & YouTube sign-in, H.264/HEVC/AAC codecs, Widevine DRM, and automatic UI matching for 70+ OS languages.
 
 ## Cloud Build via GitHub Actions
-1. Push changes to `main` — **Validate ASTERO C++ patch series** automatically verifies patch integrity in ~15 seconds.
-2. Open **Actions → Build ASTERO Browser (Windows x64) → Run workflow** (`windows-2025`, multi-stage auto-resume build).
-3. Finished binaries are automatically published to **Releases** and **Workflow Artifacts**:
-   - `astero_*_x64-installer.exe` — Standard Windows installer
-   - `astero_*_x64-mini-installer.exe` — Silent Chromium installer
-   - `astero_*_x64-windows.zip` — Portable Windows x64 archive
+1. Push changes to `main` — **Validate ASTERO C++ patch series** automatically checks patch and domain-substitution sanity in ~15 seconds.
+2. Run **Actions → Build ASTERO Browser (Windows x64)** (`windows-2025`, multi-stage auto-resume from warm checkpoints).
+3. Finished binaries and the Ed25519-signed `appcast.xml` are published directly to **Releases**:
+   - `astero_*_x64-installer.exe` — Standard Windows installer (Start Menu, Windows Search, Default Browser, WinSparkle registration).
+   - `astero_*_x64-mini-installer.exe` — Silent Chromium installer used by in-browser auto-updates.
+   - `astero_*_x64-windows.zip` — Portable Windows x64 archive.
+
+## Code Signing Policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) *(application in preparation — release installers are currently Ed25519-signed for in-browser updates while Authenticode signing onboarding is completed)*.
+
+- **Committers & Reviewers:** Project Maintainer (`BarsikPG`).
+- **Build Provenance:** All official Windows binaries are built solely from public commits on `main` via GitHub Actions (`.github/workflows/main.yml`) — never uploaded from developer workstations.
+- **Update Verification:** Every `appcast.xml` enclosure is verified by `WinSparkle` and `helium_update_helper` against the Ed25519 public key in `flags.windows.gn`.
+- **Privacy Policy:** ASTERO Browser collects zero telemetry, zero analytics, and zero crash uploads.
 
 ## License & Credits
-Licensed under **GPL-3.0** (see [LICENSE](LICENSE)).
+Licensed under **GPL-3.0** (see [LICENSE](LICENSE)). For vulnerability reporting and security practices, see [SECURITY.md](SECURITY.md).
 
 Built on top of open-source work from [Chromium](https://chromium.googlesource.com/chromium/src), [ungoogled-chromium](https://github.com/ungoogled-software/ungoogled-chromium), [Helium](https://github.com/imputnet/helium-windows), and [uBlock Origin](https://github.com/gorhill/uBlock).

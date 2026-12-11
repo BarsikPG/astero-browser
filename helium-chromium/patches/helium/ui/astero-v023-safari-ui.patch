@@ -22,6 +22,19 @@
  
    registry->RegisterBooleanPref(prefs::kHeliumShowProgressBar, true);
  
+@@ -190,9 +190,9 @@
+   registry->RegisterDictionaryPref(prefs::kBrowserWindowPlacementPopup);
+   registry->RegisterDictionaryPref(prefs::kAppWindowPlacement);
+   registry->RegisterBooleanPref(
+-      prefs::kEnableDoNotTrack, false,
+-      user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
+-  registry->RegisterBooleanPref(prefs::kHeliumGlobalPrivacyControl, false);
++      prefs::kEnableDoNotTrack, true,
++      user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
++  registry->RegisterBooleanPref(prefs::kHeliumGlobalPrivacyControl, true);
+ #if !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_ANDROID)
+   registry->RegisterBooleanPref(prefs::kPrintPreviewUseSystemDefaultPrinter,
+                                 false);
 @@ -268,7 +268,7 @@
  #endif
  
@@ -912,3 +925,38 @@
    return std::nullopt;
  }
  
+--- a/extensions/browser/api/storage/storage_frontend.cc
++++ b/extensions/browser/api/storage/storage_frontend.cc
+@@ -297,6 +297,18 @@
+         adminSettings->Set("assetsBootstrapLocation",
+           base::Value(helium::GetUBlockAssetsURL(*profile_->GetPrefs()).spec()));
+       }
++
++      if (!adminSettings->Find("toAdd")) {
++        base::ListValue extra_lists;
++        extra_lists.Append("fanboy-cookiemonster");
++        extra_lists.Append("ublock-cookies-easylist");
++        extra_lists.Append("ublock-annoyances");
++        extra_lists.Append("adguard-spyware-url");
++        extra_lists.Append("RUS-0");
++        base::DictValue to_add;
++        to_add.Set("selectedFilterLists", std::move(extra_lists));
++        adminSettings->Set("toAdd", std::move(to_add));
++      }
+     }
+   }
+ 
+--- a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
++++ b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
+@@ -138,6 +138,11 @@
+       network::mojom::CSPDirectiveName::TrustedTypes,
+       base::StrCat(
+           {webui::kDefaultTrustedTypesPolicies, " composebox-input;"}));
++  source->OverrideContentSecurityPolicy(
++      network::mojom::CSPDirectiveName::ConnectSrc,
++      "connect-src 'self' http://127.0.0.1:* http://localhost:* "
++      "https://api.openai.com https://generativelanguage.goo"
++      "gleapis.com https://openrouter.ai;");
+ 
+   return source;
+ }

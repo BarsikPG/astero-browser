@@ -22,7 +22,7 @@ from third_party import unidiff  # noqa: E402
 
 V023_SENTINELS = {
     'chrome/browser/ui/browser_ui_prefs.cc':
-        'registry->RegisterBooleanPref(prefs::kHeliumMinimalLocationBar, true);',
+        'registry->RegisterBooleanPref(prefs::kHeliumGlobalPrivacyControl, true);',
     'chrome/browser/ui/layout_constants.cc':
         'return IsSpaciousUiDensity() ? 236 : 200;',
     'chrome/browser/ui/tabs/tab_style.cc':
@@ -63,6 +63,10 @@ V023_SENTINELS = {
         'std::to_underlying(HeliumLayoutType::kVertical)',
     'chrome/browser/ui/views/toolbar/browser_app_menu_button.cc':
         'AppMenuIconController::IconType::kUpgradeNotification',
+    'extensions/browser/api/storage/storage_frontend.cc':
+        '"adguard-spyware-url"',
+    'chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc':
+        'network::mojom::CSPDirectiveName::ConnectSrc',
 }
 
 SETTINGS_CSS_SENTINELS = (
@@ -147,6 +151,8 @@ def refresh_app_css(src_tree: pathlib.Path, ntp_patches: dict) -> None:
     if ('background-color: #07090f;' in text
             and '#asteroQuickDock' in text
             and '.astero-dock-update' in text
+            and '#asteroAiDrawer' in text
+            and 'data-theme="nebula"' in text
             and 'padding-top: var(--ntp-one-google-bar-height);' not in text
             and 'justify-content: flex-start;' in text):
         print(f'[refresh] {rel}: already up-to-date')
@@ -174,28 +180,19 @@ def refresh_app_html(src_tree: pathlib.Path, ntp_patches: dict) -> None:
     rel = 'chrome/browser/resources/new_tab_page/app.html'
     target = src_tree / rel
     text = target.read_text(encoding='utf-8')
-    if 'id="asteroQuickDock"' in text:
+    if 'id="asteroAiDrawer"' in text:
         print(f'[refresh] {rel}: already up-to-date')
         return
 
-    old_badges = (
-        '            <div id="asteroBadges">\n'
-        '              <span class="astero-pill">uBlock Shield</span>\n'
-        '              <span class="astero-pill">Anti-Fingerprint</span>\n'
-        '              <span class="astero-pill">Hyper-Sleep RAM</span>\n'
-        '            </div>\n'
-    )
-    if 'id="asteroBadges"' in text:
+    if 'id="asteroSpaceLayer"' in text:
+        s_start = text.find('      <div id="asteroSpaceLayer"')
+        s_end = text.find('      ${this.lazyRender_ ? html`', s_start)
+        if s_start == -1 or s_end == -1:
+            raise RuntimeError(f'Could not locate existing ASTERO block in {rel}')
         added = ''.join(
             line.value for hunk in ntp_patches[rel] for line in hunk if line.is_added
         )
-        nav_start = added.find('            <nav id="asteroQuickDock">\n')
-        nav_end_marker = '            </nav>\n'
-        nav_end = added.find(nav_end_marker, nav_start)
-        if nav_start == -1 or nav_end == -1:
-            raise RuntimeError(f'Could not extract <nav id="asteroQuickDock"> from {rel}')
-        new_nav = added[nav_start:nav_end + len(nav_end_marker)]
-        updated = replace_exact_once(text, old_badges, new_nav, f'{rel}:asteroQuickDock')
+        updated = text[:s_start] + added + text[s_end:]
     else:
         updated = apply_unidiff_file(text, ntp_patches[rel])
 
@@ -211,69 +208,41 @@ def refresh_app_ts(src_tree: pathlib.Path, ntp_patches: dict) -> None:
         "      const searchBase = ['https://www.', 'google', '.com/search?q='].join('');\n"
         "      target = `${searchBase}${encodeURIComponent(raw)}`;\n"
     )
-    if 'onAsteroDockClick_' in text and search_replacement in text:
+    if 'onAsteroAiSend_' in text and search_replacement in text:
         print(f'[refresh] {rel}: already up-to-date')
         return
 
     if 'asteroSlogan_:' in text:
         updated = text
-        for old_line in (
-            "      target = `https://www.9oo91e.qjz9zk/search?q=${encodeURIComponent(raw)}`;\n",
-            "      target = `https://www.google.com/search?q=${encodeURIComponent(raw)}`;\n",
-        ):
-            if old_line in updated:
-                updated = updated.replace(old_line, search_replacement, 1)
+        p_start = updated.find('      asteroTime_: {type: String},\n')
+        p_end = updated.find('      showCustomize_: {type: Boolean},', p_start)
+        if p_start != -1 and p_end != -1:
+            updated = updated[:p_start] + updated[p_end:]
 
-        if 'asteroDockHistory_:' not in updated:
-            updated = replace_exact_once(
-                updated,
-                "      asteroSlogan_: {type: String},\n",
-                "      asteroSlogan_: {type: String},\n"
-                "      asteroDockHistory_: {type: String},\n"
-                "      asteroDockDownloads_: {type: String},\n"
-                "      asteroDockExtensions_: {type: String},\n"
-                "      asteroDockSettings_: {type: String},\n"
-                "      asteroDockUpdate_: {type: String},\n",
-                f'{rel}:properties',
-            )
-            updated = replace_exact_once(
-                updated,
-                "  protected accessor asteroSlogan_: string = '';\n",
-                "  protected accessor asteroSlogan_: string = '';\n"
-                "  protected accessor asteroDockHistory_: string = '';\n"
-                "  protected accessor asteroDockDownloads_: string = '';\n"
-                "  protected accessor asteroDockExtensions_: string = '';\n"
-                "  protected accessor asteroDockSettings_: string = '';\n"
-                "  protected accessor asteroDockUpdate_: string = '';\n",
-                f'{rel}:fields',
-            )
-            updated = replace_exact_once(
-                updated,
-                "    this.asteroSlogan_ = this.getAsteroSlogan_();\n",
-                "    const asteroUi = this.getAsteroStrings_();\n"
-                "    this.asteroSlogan_ = asteroUi[0];\n"
-                "    this.asteroDockHistory_ = asteroUi[1];\n"
-                "    this.asteroDockDownloads_ = asteroUi[2];\n"
-                "    this.asteroDockExtensions_ = asteroUi[3];\n"
-                "    this.asteroDockSettings_ = asteroUi[4];\n"
-                "    this.asteroDockUpdate_ = asteroUi[5];\n",
-                f'{rel}:connectedCallback',
-            )
-            old_methods_marker = "  private getAsteroSlogan_(): string {\n"
-            end_methods_marker = "  protected onAsteroSearchSubmit_(e: Event) {\n"
-            m_start = updated.find(old_methods_marker)
-            m_end = updated.find(end_methods_marker)
-            if m_start == -1 or m_end == -1:
-                raise RuntimeError(f'Could not locate v0.23.0.2 ASTERO methods in {rel}')
+        f_start = updated.find("  protected accessor asteroTime_: string = '';\n")
+        f_end = updated.find('  protected accessor showCustomize_: boolean = false;', f_start)
+        if f_start != -1 and f_end != -1:
+            updated = updated[:f_start] + updated[f_end:]
 
-            added = ''.join(
-                line.value for hunk in ntp_patches[rel] for line in hunk if line.is_added
-            )
-            new_start = added.find("  private getAsteroStrings_(): [string, string, string, string, string, string] {\n")
-            new_end = added.find(end_methods_marker, new_start)
-            if new_start == -1 or new_end == -1:
-                raise RuntimeError(f'Could not extract new ASTERO methods from patch for {rel}')
-            updated = updated[:m_start] + added[new_start:new_end] + updated[m_end:]
+        c_anchor = '    this.initializeContextMenuAnimationState_();\n'
+        c_start = updated.find(c_anchor)
+        c_end = updated.find('  override disconnectedCallback() {', c_start)
+        if c_start != -1 and c_end != -1:
+            updated = updated[:c_start + len(c_anchor)] + '  }\n\n' + updated[c_end:]
+
+        d_anchor = '    this.eventTracker_.removeAll();\n'
+        d_start = updated.find(d_anchor)
+        d_end = updated.find('  override willUpdate(', d_start)
+        if d_start != -1 and d_end != -1:
+            updated = updated[:d_start + len(d_anchor)] + '  }\n\n' + updated[d_end:]
+
+        m_anchor = '  protected onUndoButtonClick_() {}\n\n'
+        m_start = updated.find(m_anchor)
+        m_end = updated.find('  private onShowComposeboxChange_() {', m_start)
+        if m_start != -1 and m_end != -1:
+            updated = updated[:m_start + len(m_anchor)] + updated[m_end:]
+
+        updated = apply_unidiff_file(updated, ntp_patches[rel])
     else:
         updated = apply_unidiff_file(text, ntp_patches[rel])
 
@@ -334,11 +303,30 @@ def refresh_v023_safari_ui(src_tree: pathlib.Path, ui_patches: dict) -> None:
             continue
         if (rel == 'chrome/browser/ui/browser_ui_prefs.cc'
                 and 'std::to_underlying(HeliumUiDensity::kSpacious)' in text):
+            updated = text
+            if 'prefs::kHeliumMinimalLocationBar, false' in updated:
+                updated = replace_exact_once(
+                    updated,
+                    '  registry->RegisterBooleanPref(prefs::kHeliumMinimalLocationBar, false);',
+                    '  registry->RegisterBooleanPref(prefs::kHeliumMinimalLocationBar, true);',
+                    f'{rel}:kHeliumMinimalLocationBar',
+                )
+            if 'prefs::kEnableDoNotTrack, false' in updated:
+                updated = replace_exact_once(
+                    updated,
+                    '  registry->RegisterBooleanPref(\n'
+                    '      prefs::kEnableDoNotTrack, false,\n'
+                    '      user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);',
+                    '  registry->RegisterBooleanPref(\n'
+                    '      prefs::kEnableDoNotTrack, true,\n'
+                    '      user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);',
+                    f'{rel}:kEnableDoNotTrack',
+                )
             updated = replace_exact_once(
-                text,
-                '  registry->RegisterBooleanPref(prefs::kHeliumMinimalLocationBar, false);',
-                '  registry->RegisterBooleanPref(prefs::kHeliumMinimalLocationBar, true);',
-                f'{rel}:kHeliumMinimalLocationBar',
+                updated,
+                '  registry->RegisterBooleanPref(prefs::kHeliumGlobalPrivacyControl, false);',
+                '  registry->RegisterBooleanPref(prefs::kHeliumGlobalPrivacyControl, true);',
+                f'{rel}:kHeliumGlobalPrivacyControl',
             )
         elif (rel == 'chrome/browser/ui/layout_constants.cc'
                 and 'return touch_ui ? 36 : (spacious ? 36 : 28);' in text):
@@ -480,7 +468,7 @@ def main() -> None:
 
     refresh_gn_args(src_tree)
     refresh_version(src_tree)
-    print('[refresh] All ASTERO v0.23.0.3 files verified and refreshed.')
+    print('[refresh] All ASTERO v0.23.0.4 files verified and refreshed.')
 
 
 if __name__ == '__main__':

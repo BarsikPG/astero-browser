@@ -10,7 +10,7 @@
  }
  
  :host([show-background-image_]) {
-@@ -598,14 +601,268 @@
+@@ -598,14 +601,618 @@
    display: flex;
    flex-direction: column;
    height: 100%;
@@ -200,6 +200,308 @@
 +  background: rgba(20, 25, 40, 0.90);
 +}
 +
++#asteroSpaceLayer[data-theme="nebula"] {
++  background-color: #0b0716;
++  background-image:
++    radial-gradient(1.5px 1.5px at 14% 18%, rgba(255, 255, 255, 0.85), transparent),
++    radial-gradient(2px 2px at 41% 14%, rgba(255, 232, 255, 0.9), transparent),
++    radial-gradient(1.5px 1.5px at 73% 16%, rgba(235, 210, 255, 0.85), transparent),
++    radial-gradient(1100px 520px at 78% 15%, rgba(168, 92, 246, 0.16), transparent 70%),
++    radial-gradient(960px 440px at 20% 48%, rgba(236, 72, 153, 0.10), transparent 72%),
++    linear-gradient(180deg, #12091e 0%, #090612 42%, #170d29 82%, #07050d 100%);
++}
++
++#asteroSpaceLayer[data-theme="obsidian"] {
++  background-color: #030407;
++  background-image:
++    radial-gradient(1.5px 1.5px at 14% 18%, rgba(255, 255, 255, 0.65), transparent),
++    radial-gradient(1px 1px at 46% 24%, rgba(255, 255, 255, 0.45), transparent),
++    radial-gradient(1.5px 1.5px at 78% 20%, rgba(255, 255, 255, 0.55), transparent),
++    linear-gradient(180deg, #050609 0%, #020305 100%);
++}
++
++#asteroSpaceLayer[data-theme="aurora"] {
++  background-color: #050d0c;
++  background-image:
++    radial-gradient(1.5px 1.5px at 18% 22%, rgba(255, 255, 255, 0.8), transparent),
++    radial-gradient(2px 2px at 66% 18%, rgba(220, 255, 245, 0.85), transparent),
++    radial-gradient(1150px 500px at 68% 18%, rgba(34, 211, 238, 0.12), transparent 70%),
++    radial-gradient(960px 460px at 28% 45%, rgba(16, 185, 129, 0.11), transparent 72%),
++    linear-gradient(180deg, #071316 0%, #050b0e 42%, #091d1b 80%, #040909 100%);
++}
++
++.astero-dock-ai {
++  color: #f3e8ff;
++  background: linear-gradient(135deg, rgba(162, 107, 255, 0.25),
++      rgba(86, 152, 255, 0.22));
++  border-color: rgba(196, 158, 255, 0.42);
++  box-shadow: 0 2px 14px rgba(140, 102, 255, 0.22);
++}
++
++.astero-dock-ai:hover {
++  background: linear-gradient(135deg, rgba(162, 107, 255, 0.36),
++      rgba(86, 152, 255, 0.32));
++  border-color: rgba(214, 184, 255, 0.60);
++}
++
++#asteroThemeRow {
++  margin-top: 10px;
++  display: flex;
++  align-items: center;
++  justify-content: flex-end;
++  gap: 7px;
++}
++
++.astero-theme-dot {
++  width: 14px;
++  height: 14px;
++  padding: 0;
++  border-radius: 50%;
++  border: 1.5px solid rgba(255, 255, 255, 0.35);
++  cursor: pointer;
++  transition: transform 120ms ease, border-color 120ms ease;
++}
++
++.astero-theme-dot:hover {
++  transform: scale(1.16);
++}
++
++.astero-theme-dot[active] {
++  border-color: #fff;
++  transform: scale(1.18);
++}
++
++.astero-theme-dot[data-theme="space"] {
++  background: radial-gradient(circle at 30% 30%, #4b6cb7, #0b0d15);
++}
++
++.astero-theme-dot[data-theme="nebula"] {
++  background: radial-gradient(circle at 30% 30%, #a855f7, #12091e);
++}
++
++.astero-theme-dot[data-theme="obsidian"] {
++  background: #050609;
++}
++
++.astero-theme-dot[data-theme="aurora"] {
++  background: radial-gradient(circle at 30% 30%, #10b981, #071316);
++}
++
++.astero-clock-toggle {
++  font-family: inherit;
++  font-size: 11px;
++  font-weight: 600;
++  padding: 3px 8px;
++  border-radius: 999px;
++  cursor: pointer;
++  color: rgba(245, 246, 248, 0.80);
++  background: rgba(215, 228, 255, 0.08);
++  border: 0.5px solid rgba(215, 228, 255, 0.16);
++}
++
++.astero-clock-toggle:hover {
++  background: rgba(215, 228, 255, 0.16);
++}
++
++#asteroAiDrawer {
++  position: fixed;
++  inset: 0 0 0 auto;
++  width: min(420px, 92vw);
++  z-index: 30;
++  display: flex;
++  flex-direction: column;
++  background: rgba(12, 16, 28, 0.90);
++  border-left: 1px solid rgba(215, 228, 255, 0.14);
++  backdrop-filter: saturate(180%) blur(26px);
++  box-shadow: -16px 0 48px rgba(0, 0, 0, 0.52);
++  transform: translateX(100%);
++  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
++  color: #f5f6f8;
++  box-sizing: border-box;
++}
++
++#asteroAiDrawer[open] {
++  transform: translateX(0);
++}
++
++#asteroAiHeader {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 8px;
++  padding: 16px 18px 12px;
++  border-bottom: 1px solid rgba(215, 228, 255, 0.10);
++}
++
++#asteroAiTitle {
++  font-size: 15px;
++  font-weight: 700;
++  letter-spacing: -0.01em;
++}
++
++#asteroAiHeaderActions {
++  display: flex;
++  align-items: center;
++  gap: 6px;
++}
++
++.astero-ai-mini-btn {
++  font-family: inherit;
++  font-size: 11px;
++  font-weight: 560;
++  padding: 4px 9px;
++  border-radius: 8px;
++  cursor: pointer;
++  color: rgba(245, 246, 248, 0.84);
++  background: rgba(215, 228, 255, 0.08);
++  border: 0.5px solid rgba(215, 228, 255, 0.16);
++}
++
++.astero-ai-mini-btn:hover {
++  background: rgba(215, 228, 255, 0.16);
++}
++
++.astero-ai-off-btn {
++  color: #fda4af;
++  border-color: rgba(251, 113, 133, 0.28);
++}
++
++#asteroAiConfig {
++  padding: 12px 18px;
++  display: flex;
++  flex-direction: column;
++  gap: 8px;
++  border-bottom: 1px solid rgba(215, 228, 255, 0.08);
++}
++
++.astero-ai-config-row {
++  display: flex;
++  gap: 8px;
++}
++
++.astero-ai-field {
++  flex: 1;
++  min-width: 0;
++  font-family: inherit;
++  font-size: 12px;
++  padding: 7px 10px;
++  border-radius: 9px;
++  color: #f5f6f8;
++  background: rgba(255, 255, 255, 0.06);
++  border: 0.5px solid rgba(215, 228, 255, 0.16);
++  outline: none;
++  box-sizing: border-box;
++}
++
++.astero-ai-field option {
++  background: #101420;
++  color: #f5f6f8;
++}
++
++#asteroAiChips {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 6px;
++  padding: 10px 18px;
++  border-bottom: 1px solid rgba(215, 228, 255, 0.08);
++}
++
++.astero-ai-chip {
++  font-family: inherit;
++  font-size: 11.5px;
++  font-weight: 540;
++  padding: 5px 10px;
++  border-radius: 999px;
++  cursor: pointer;
++  color: #dbe4ff;
++  background: rgba(114, 146, 255, 0.12);
++  border: 0.5px solid rgba(164, 186, 255, 0.25);
++}
++
++.astero-ai-chip:hover {
++  background: rgba(114, 146, 255, 0.22);
++}
++
++#asteroAiMessages {
++  flex: 1;
++  overflow-y: auto;
++  padding: 14px 18px;
++  display: flex;
++  flex-direction: column;
++  gap: 10px;
++}
++
++.astero-ai-msg {
++  padding: 10px 12px;
++  border-radius: 12px;
++  font-size: 13px;
++  line-height: 1.48;
++  white-space: pre-wrap;
++  word-break: break-word;
++}
++
++.astero-ai-msg[data-role="user"] {
++  align-self: flex-end;
++  max-width: 86%;
++  background: rgba(114, 146, 255, 0.22);
++  border: 0.5px solid rgba(164, 186, 255, 0.30);
++}
++
++.astero-ai-msg[data-role="assistant"] {
++  align-self: flex-start;
++  max-width: 94%;
++  background: rgba(255, 255, 255, 0.06);
++  border: 0.5px solid rgba(215, 228, 255, 0.12);
++}
++
++.astero-ai-msg-actions {
++  margin-top: 6px;
++  display: flex;
++  justify-content: flex-end;
++}
++
++#asteroAiForm {
++  display: flex;
++  gap: 8px;
++  align-items: flex-end;
++  padding: 12px 18px 16px;
++  border-top: 1px solid rgba(215, 228, 255, 0.10);
++}
++
++#asteroAiInput {
++  flex: 1;
++  min-height: 40px;
++  max-height: 120px;
++  resize: none;
++  font-family: inherit;
++  font-size: 13px;
++  padding: 9px 12px;
++  border-radius: 11px;
++  color: #fff;
++  background: rgba(255, 255, 255, 0.07);
++  border: 0.5px solid rgba(215, 228, 255, 0.18);
++  outline: none;
++  box-sizing: border-box;
++}
++
++#asteroAiSendBtn {
++  font-family: inherit;
++  font-size: 12.5px;
++  font-weight: 600;
++  height: 40px;
++  padding: 0 14px;
++  border-radius: 11px;
++  border: none;
++  cursor: pointer;
++  color: #fff;
++  background: linear-gradient(135deg, #5d7dff, #9266ff);
++}
++
++#asteroAiSendBtn:disabled {
++  opacity: 0.55;
++  cursor: default;
++}
++
 +#asteroSearchIcon {
 +  width: 17px;
 +  height: 17px;
@@ -258,6 +560,54 @@
 +    box-shadow: none;
 +  }
 +
++  :host(:not([show-background-image_])) .astero-dock-ai {
++    color: #5b21b6;
++    background: rgba(139, 92, 246, 0.12);
++    border-color: rgba(139, 92, 246, 0.30);
++    box-shadow: none;
++  }
++
++  :host(:not([show-background-image_])) .astero-clock-toggle {
++    color: #1f2430;
++    background: rgba(0, 0, 0, 0.06);
++    border-color: rgba(0, 0, 0, 0.14);
++  }
++
++  :host(:not([show-background-image_])) #asteroAiDrawer {
++    background: rgba(248, 249, 252, 0.94);
++    color: #111215;
++    border-left-color: rgba(0, 0, 0, 0.10);
++  }
++
++  :host(:not([show-background-image_])) .astero-ai-field,
++  :host(:not([show-background-image_])) #asteroAiInput {
++    color: #111215;
++    background: rgba(0, 0, 0, 0.05);
++    border-color: rgba(0, 0, 0, 0.14);
++  }
++
++  :host(:not([show-background-image_])) .astero-ai-mini-btn {
++    color: #1f2430;
++    background: rgba(0, 0, 0, 0.05);
++    border-color: rgba(0, 0, 0, 0.12);
++  }
++
++  :host(:not([show-background-image_])) .astero-ai-chip {
++    color: #1f3b8f;
++    background: rgba(68, 108, 242, 0.10);
++    border-color: rgba(68, 108, 242, 0.25);
++  }
++
++  :host(:not([show-background-image_])) .astero-ai-msg[data-role="assistant"] {
++    background: rgba(0, 0, 0, 0.05);
++    border-color: rgba(0, 0, 0, 0.10);
++  }
++
++  :host(:not([show-background-image_])) .astero-ai-msg[data-role="user"] {
++    background: rgba(68, 108, 242, 0.12);
++    border-color: rgba(68, 108, 242, 0.25);
++  }
++
 +  :host(:not([show-background-image_])) #asteroSearchForm {
 +    background: #f3f4f6;
 +    border-color: rgba(0, 0, 0, 0.12);
@@ -283,11 +633,11 @@
 +}
 --- a/chrome/browser/resources/new_tab_page/app.html
 +++ b/chrome/browser/resources/new_tab_page/app.html
-@@ -5,6 +5,78 @@
+@@ -5,6 +5,176 @@
        <slot name="backgroundImage"></slot>
      </div>
      <div id="rhsContent" @scroll="${this.onRhsContentScroll_}">
-+      <div id="asteroSpaceLayer" aria-hidden="true"></div>
++      <div id="asteroSpaceLayer" data-theme="${this.asteroTheme_}" aria-hidden="true"></div>
 +      <div id="asteroShell">
 +        <header id="asteroHeroTop">
 +          <div id="asteroBrandBlock">
@@ -342,11 +692,43 @@
 +                </svg>
 +                <span>${this.asteroDockUpdate_}</span>
 +              </button>
++              ${!this.asteroAiDisabled_ ? html`
++                <button type="button" class="astero-dock-btn astero-dock-ai"
++                    @click="${this.onAsteroAiToggle_}">
++                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
++                      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                    <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"></path>
++                  </svg>
++                  <span>${this.asteroDockAi_}</span>
++                </button>
++              ` : ''}
 +            </nav>
 +          </div>
 +          <div id="asteroClockBlock">
 +            <div id="asteroClock">${this.asteroTime_}</div>
 +            <div id="asteroDate">${this.asteroDate_}</div>
++            <div id="asteroThemeRow">
++              <button type="button" class="astero-theme-dot" data-theme="space"
++                  ?active="${this.asteroTheme_ === 'space'}"
++                  @click="${this.onAsteroThemeClick_}" title="Deep Space"></button>
++              <button type="button" class="astero-theme-dot" data-theme="nebula"
++                  ?active="${this.asteroTheme_ === 'nebula'}"
++                  @click="${this.onAsteroThemeClick_}" title="Nebula"></button>
++              <button type="button" class="astero-theme-dot" data-theme="obsidian"
++                  ?active="${this.asteroTheme_ === 'obsidian'}"
++                  @click="${this.onAsteroThemeClick_}" title="Obsidian"></button>
++              <button type="button" class="astero-theme-dot" data-theme="aurora"
++                  ?active="${this.asteroTheme_ === 'aurora'}"
++                  @click="${this.onAsteroThemeClick_}" title="Aurora"></button>
++              <button type="button" class="astero-clock-toggle"
++                  @click="${this.onAsteroClockFormatClick_}">
++                ${this.asteroClock12h_ ? '12h' : '24h'}
++              </button>
++              ${this.asteroAiDisabled_ ? html`
++                <button type="button" class="astero-clock-toggle"
++                    @click="${this.onAsteroAiEnable_}">+ ${this.asteroDockAi_}</button>
++              ` : ''}
++            </div>
 +          </div>
 +        </header>
 +        <form id="asteroSearchForm" @submit="${this.onAsteroSearchSubmit_}">
@@ -358,13 +740,79 @@
 +          <input id="asteroSearchInput" type="text" autocomplete="off"
 +              placeholder="$i18n{searchBoxPlaceholder}">
 +        </form>
++        ${!this.asteroAiDisabled_ ? html`
++          <aside id="asteroAiDrawer" ?open="${this.asteroAiOpen_}">
++            <div id="asteroAiHeader">
++              <span id="asteroAiTitle">${this.asteroAiTitle_}</span>
++              <div id="asteroAiHeaderActions">
++                <button type="button" class="astero-ai-mini-btn"
++                    @click="${this.onAsteroAiClear_}">${this.asteroAiClear_}</button>
++                <button type="button" class="astero-ai-mini-btn astero-ai-off-btn"
++                    @click="${this.onAsteroAiDisable_}">${this.asteroAiDisable_}</button>
++                <button type="button" class="astero-ai-mini-btn"
++                    @click="${this.onAsteroAiToggle_}">×</button>
++              </div>
++            </div>
++            <div id="asteroAiConfig">
++              <div class="astero-ai-config-row">
++                <select class="astero-ai-field" .value="${this.asteroAiProvider_}"
++                    @change="${this.onAsteroAiProviderChange_}">
++                  <option value="ollama">Ollama (Local)</option>
++                  <option value="gemini">Gemini API</option>
++                  <option value="openai">OpenAI API</option>
++                  <option value="openrouter">OpenRouter API</option>
++                </select>
++                <input type="text" class="astero-ai-field"
++                    .value="${this.asteroAiModel_}"
++                    @input="${this.onAsteroAiModelInput_}"
++                    placeholder="Model">
++              </div>
++              ${this.asteroAiProvider_ !== 'ollama' ? html`
++                <input type="password" class="astero-ai-field"
++                    .value="${this.asteroAiKey_}"
++                    @input="${this.onAsteroAiKeyInput_}"
++                    placeholder="API Key">
++              ` : ''}
++            </div>
++            <div id="asteroAiChips">
++              ${this.asteroAiChips_.map(chip => html`
++                <button type="button" class="astero-ai-chip" data-prompt="${chip}"
++                    @click="${this.onAsteroAiChipClick_}">${chip}</button>
++              `)}
++            </div>
++            <div id="asteroAiMessages">
++              ${this.asteroAiMessages_.map((msg, idx) => html`
++                <div class="astero-ai-msg" data-role="${msg.role}">
++                  <div>${msg.text}</div>
++                  ${msg.role === 'assistant' ? html`
++                    <div class="astero-ai-msg-actions">
++                      <button type="button" class="astero-ai-mini-btn" data-idx="${idx}"
++                          @click="${this.onAsteroAiCopy_}">
++                        ${this.asteroAiCopiedIdx_ === idx ? this.asteroAiCopied_ : this.asteroAiCopy_}
++                      </button>
++                    </div>
++                  ` : ''}
++                </div>
++              `)}
++            </div>
++            <form id="asteroAiForm" @submit="${this.onAsteroAiSend_}">
++              <textarea id="asteroAiInput" rows="1"
++                  .value="${this.asteroAiDraft_}"
++                  @input="${this.onAsteroAiDraftInput_}"
++                  @keydown="${this.onAsteroAiInputKeydown_}"
++                  placeholder="${this.asteroAiPlaceholder_}"></textarea>
++              <button id="asteroAiSendBtn" type="submit"
++                  ?disabled="${this.asteroAiLoading_}">${this.asteroAiSend_}</button>
++            </form>
++          </aside>
++        ` : ''}
 +      </div>
        ${this.lazyRender_ ? html`
          ${this.shortcutsEnabled_ ? html`
            <cr-most-visited id="mostVisited" .theme="${this.theme_?.mostVisited || null}"
 --- a/chrome/browser/resources/new_tab_page/app.ts
 +++ b/chrome/browser/resources/new_tab_page/app.ts
-@@ -181,6 +181,14 @@
+@@ -181,6 +181,34 @@
        // =======================================================================
  
        theme_: {type: Object},
@@ -376,10 +824,30 @@
 +      asteroDockExtensions_: {type: String},
 +      asteroDockSettings_: {type: String},
 +      asteroDockUpdate_: {type: String},
++      asteroDockAi_: {type: String},
++      asteroTheme_: {type: String},
++      asteroClock12h_: {type: Boolean},
++      asteroAiDisabled_: {type: Boolean},
++      asteroAiOpen_: {type: Boolean},
++      asteroAiProvider_: {type: String},
++      asteroAiModel_: {type: String},
++      asteroAiKey_: {type: String},
++      asteroAiDraft_: {type: String},
++      asteroAiLoading_: {type: Boolean},
++      asteroAiMessages_: {type: Array},
++      asteroAiChips_: {type: Array},
++      asteroAiTitle_: {type: String},
++      asteroAiClear_: {type: String},
++      asteroAiDisable_: {type: String},
++      asteroAiPlaceholder_: {type: String},
++      asteroAiSend_: {type: String},
++      asteroAiCopy_: {type: String},
++      asteroAiCopied_: {type: String},
++      asteroAiCopiedIdx_: {type: Number},
        showCustomize_: {type: Boolean},
        showCustomizeChromeText_: {type: Boolean},
        showWallpaperSearch_: {type: Boolean},
-@@ -342,6 +350,15 @@
+@@ -342,6 +370,38 @@
        loadTimeData.getBoolean('searchboxShowComposebox');
  
    protected accessor theme_: Theme|null = null;
@@ -391,31 +859,68 @@
 +  protected accessor asteroDockExtensions_: string = '';
 +  protected accessor asteroDockSettings_: string = '';
 +  protected accessor asteroDockUpdate_: string = '';
++  protected accessor asteroDockAi_: string = '';
++  protected accessor asteroTheme_: string = 'space';
++  protected accessor asteroClock12h_: boolean = false;
++  protected accessor asteroAiDisabled_: boolean = false;
++  protected accessor asteroAiOpen_: boolean = false;
++  protected accessor asteroAiProvider_: string = 'ollama';
++  protected accessor asteroAiModel_: string = 'llama3.2';
++  protected accessor asteroAiKey_: string = '';
++  protected accessor asteroAiDraft_: string = '';
++  protected accessor asteroAiLoading_: boolean = false;
++  protected accessor asteroAiMessages_: Array<{role: string, text: string}> = [];
++  protected accessor asteroAiChips_: string[] = [];
++  protected accessor asteroAiTitle_: string = '';
++  protected accessor asteroAiClear_: string = '';
++  protected accessor asteroAiDisable_: string = '';
++  protected accessor asteroAiPlaceholder_: string = '';
++  protected accessor asteroAiSend_: string = '';
++  protected accessor asteroAiCopy_: string = '';
++  protected accessor asteroAiCopied_: string = '';
++  protected accessor asteroAiCopiedIdx_: number = -1;
++  private asteroAiNeedKeyMsg_: string = '';
++  private asteroAiErrPrefix_: string = '';
++  private asteroKeydownHandler_ = (e: KeyboardEvent) => this.onAsteroKeydown_(e);
 +  private asteroClockTimer_: number|null = null;
    protected accessor showCustomize_: boolean = false;
    protected accessor showCustomizeChromeText_: boolean = false;
    protected accessor showWallpaperSearch_: boolean = false;
-@@ -633,6 +650,16 @@
+@@ -633,6 +693,29 @@
      }
  
      this.initializeContextMenuAnimationState_();
 +    const asteroUi = this.getAsteroStrings_();
-+    this.asteroSlogan_ = asteroUi[0];
-+    this.asteroDockHistory_ = asteroUi[1];
-+    this.asteroDockDownloads_ = asteroUi[2];
-+    this.asteroDockExtensions_ = asteroUi[3];
-+    this.asteroDockSettings_ = asteroUi[4];
-+    this.asteroDockUpdate_ = asteroUi[5];
++    this.asteroSlogan_ = asteroUi.slogan;
++    this.asteroDockHistory_ = asteroUi.hist;
++    this.asteroDockDownloads_ = asteroUi.dl;
++    this.asteroDockExtensions_ = asteroUi.ext;
++    this.asteroDockSettings_ = asteroUi.set;
++    this.asteroDockUpdate_ = asteroUi.upd;
++    this.asteroDockAi_ = asteroUi.ai;
++    this.asteroAiTitle_ = asteroUi.aiTitle;
++    this.asteroAiClear_ = asteroUi.aiClear;
++    this.asteroAiDisable_ = asteroUi.aiOff;
++    this.asteroAiPlaceholder_ = asteroUi.aiPh;
++    this.asteroAiSend_ = asteroUi.aiSend;
++    this.asteroAiCopy_ = asteroUi.aiCopy;
++    this.asteroAiCopied_ = asteroUi.aiCopied;
++    this.asteroAiNeedKeyMsg_ = asteroUi.aiKey;
++    this.asteroAiErrPrefix_ = asteroUi.aiErr;
++    this.asteroAiChips_ = asteroUi.chips;
++    this.loadAsteroPrefs_();
 +    this.updateAsteroClock_();
++    window.addEventListener('keydown', this.asteroKeydownHandler_);
 +    this.asteroClockTimer_ =
 +        window.setInterval(() => this.updateAsteroClock_(), 15000);
    }
  
    override disconnectedCallback() {
-@@ -653,6 +680,10 @@
+@@ -653,6 +736,11 @@
          this.setActionChipsVisibilityListenerId_!);
      this.callbackRouter_.removeListener(this.footerVisibilityUpdatedListener_!);
      this.eventTracker_.removeAll();
++    window.removeEventListener('keydown', this.asteroKeydownHandler_);
 +    if (this.asteroClockTimer_ !== null) {
 +      window.clearInterval(this.asteroClockTimer_);
 +      this.asteroClockTimer_ = null;
@@ -423,41 +928,325 @@
    }
  
    override willUpdate(changedProperties: PropertyValues<this>) {
-@@ -1646,6 +1677,67 @@
+@@ -1646,6 +1734,351 @@
     */
    protected onUndoButtonClick_() {}
  
-+  private getAsteroStrings_(): [string, string, string, string, string, string] {
++  private getAsteroStrings_() {
 +    const lang = (navigator.language || 'en').toLowerCase().split('-')[0] || 'en';
-+    const fallback: [string, string, string, string, string, string] =
-+        ['ASTERO — your data is as unreachable as the stars', 'History', 'Downloads', 'Extensions', 'Settings', 'Update ASTERO'];
-+    const table: Record<string, [string, string, string, string, string, string]> = {
-+      en: fallback,
-+      fi: ['ASTERO — tietosi ovat yhtä saavuttamattomia kuin tähdet', 'Historia', 'Lataukset', 'Laajennukset', 'Asetukset', 'Päivitä ASTERO'],
-+      ru: ['ASTERO — твои данные так же недосягаемы, как звёзды', 'История', 'Загрузки', 'Расширения', 'Настройки', 'Обновить ASTERO'],
-+      uk: ['ASTERO — твої дані такі ж недосяжні, як зірки', 'Історія', 'Завантаження', 'Розширення', 'Налаштування', 'Оновити ASTERO'],
-+      de: ['ASTERO — deine Daten sind so unerreichbar wie die Sterne', 'Verlauf', 'Downloads', 'Erweiterungen', 'Einstellungen', 'ASTERO aktualisieren'],
-+      fr: ['ASTERO — vos données sont aussi inaccessibles que les étoiles', 'Historique', 'Téléchargements', 'Extensions', 'Paramètres', 'Mettre à jour'],
-+      es: ['ASTERO — tus datos son tan inalcanzables como las estrellas', 'Historial', 'Descargas', 'Extensiones', 'Configuración', 'Actualizar ASTERO'],
-+      pt: ['ASTERO — seus dados são tão inalcançáveis quanto as estrelas', 'Histórico', 'Downloads', 'Extensões', 'Configurações', 'Atualizar ASTERO'],
-+      pl: ['ASTERO — Twoje dane są tak nieosiągalne jak gwiazdy', 'Historia', 'Pobrane', 'Rozszerzenia', 'Ustawienia', 'Aktualizuj ASTERO'],
-+      it: ['ASTERO — i tuoi dati sono irraggiungibili come le stelle', 'Cronologia', 'Download', 'Estensioni', 'Impostazioni', 'Aggiorna ASTERO'],
-+      nl: ['ASTERO — jouw gegevens zijn zo onbereikbaar als de sterren', 'Geschiedenis', 'Downloads', 'Extensies', 'Instellingen', 'ASTERO bijwerken'],
-+      sv: ['ASTERO — din data är lika oåtkomlig som stjärnorna', 'Historik', 'Nedladdningar', 'Tillägg', 'Inställningar', 'Uppdatera ASTERO'],
-+      tr: ['ASTERO — verilerin yıldızlar kadar ulaşılmaz', 'Geçmiş', 'İndirilenler', 'Uzantılar', 'Ayarlar', 'ASTERO Güncelle'],
-+      ja: ['ASTERO — あなたのデータは星のように届かない場所へ', '履歴', 'ダウンロード', '拡張機能', '設定', 'ASTEROを更新'],
-+      ko: ['ASTERO — 당신의 데이터는 별처럼 닿을 수 없는 곳에', '방문 기록', '다운로드', '확장 프로그램', '설정', 'ASTERO 업데이트'],
-+      zh: ['ASTERO — 你的数据如星辰般不可触及', '历史记录', '下载内容', '扩展程序', '设置', '更新 ASTERO'],
++    const fb = {
++      slogan: 'ASTERO — your data is as unreachable as the stars',
++      hist: 'History', dl: 'Downloads', ext: 'Extensions',
++      set: 'Settings', upd: 'Update ASTERO', ai: 'AI Navigator',
++      aiTitle: 'ASTERO AI Navigator', aiClear: 'Clear',
++      aiOff: 'Turn Off', aiPh: 'Ask anything or paste text... (Enter to send)',
++      aiSend: 'Send', aiCopy: 'Copy', aiCopied: 'Copied',
++      aiKey: 'Enter your API key above or switch provider to Ollama (Local).',
++      aiErr: 'Error: ',
++      chips: ['Summarize: ', 'Translate to Russian: ', 'Draft reply: ', 'Explain simply: '],
 +    };
-+    return table[lang] ?? fallback;
++    const t: Record<string, typeof fb> = {
++      en: fb,
++      ru: {
++        slogan: 'ASTERO — твои данные так же недосягаемы, как звёзды',
++        hist: 'История', dl: 'Загрузки', ext: 'Расширения',
++        set: 'Настройки', upd: 'Обновить ASTERO', ai: 'ИИ-штурман',
++        aiTitle: 'ASTERO ИИ-штурман', aiClear: 'Очистить',
++        aiOff: 'Выключить', aiPh: 'Спросите или вставьте текст... (Enter — отправить)',
++        aiSend: 'Отправить', aiCopy: 'Копировать', aiCopied: 'Скопировано',
++        aiKey: 'Укажите API-ключ выше или выберите Ollama (Локально).',
++        aiErr: 'Ошибка: ',
++        chips: ['Кратко перескажи: ', 'Переведи на английский: ', 'Напиши ответ: ', 'Объясни просто: '],
++      },
++      uk: {
++        slogan: 'ASTERO — твої дані такі ж недосяжні, як зірки',
++        hist: 'Історія', dl: 'Завантаження', ext: 'Розширення',
++        set: 'Налаштування', upd: 'Оновити ASTERO', ai: 'ШІ-штурман',
++        aiTitle: 'ASTERO ШІ-штурман', aiClear: 'Очистити',
++        aiOff: 'Вимкнути', aiPh: 'Запитайте або вставте текст... (Enter — надіслати)',
++        aiSend: 'Надіслати', aiCopy: 'Копіювати', aiCopied: 'Скопійовано',
++        aiKey: 'Вкажіть API-ключ вище або оберіть Ollama (Локально).',
++        aiErr: 'Помилка: ',
++        chips: ['Стисло перекажи: ', 'Переклади англійською: ', 'Напиши відповідь: ', 'Поясни просто: '],
++      },
++      fi: {
++        slogan: 'ASTERO — tietosi ovat yhtä saavuttamattomia kuin tähdet',
++        hist: 'Historia', dl: 'Lataukset', ext: 'Laajennukset',
++        set: 'Asetukset', upd: 'Päivitä ASTERO', ai: 'Tekoälyluotsi',
++        aiTitle: 'ASTERO Tekoälyluotsi', aiClear: 'Tyhjennä',
++        aiOff: 'Poista käytöstä', aiPh: 'Kysy tai liitä teksti... (Enter lähettää)',
++        aiSend: 'Lähetä', aiCopy: 'Kopioi', aiCopied: 'Kopioitu',
++        aiKey: 'Syötä API-avain yllä tai valitse Ollama (Paikallinen).',
++        aiErr: 'Virhe: ',
++        chips: ['Tiivistä: ', 'Käännä englanniksi: ', 'Kirjoita vastaus: ', 'Selitä lyhyesti: '],
++      },
++      de: {...fb, slogan: 'ASTERO — deine Daten sind so unerreichbar wie die Sterne', hist: 'Verlauf', ext: 'Erweiterungen', set: 'Einstellungen', upd: 'ASTERO aktualisieren', ai: 'KI-Navigator', aiTitle: 'ASTERO KI-Navigator', aiClear: 'Leeren', aiOff: 'Deaktivieren', aiSend: 'Senden', aiCopy: 'Kopieren', aiCopied: 'Kopiert'},
++      fr: {...fb, slogan: 'ASTERO — vos données sont aussi inaccessibles que les étoiles', hist: 'Historique', dl: 'Téléchargements', set: 'Paramètres', upd: 'Mettre à jour', ai: 'Navigateur IA', aiTitle: 'ASTERO Navigateur IA', aiClear: 'Effacer', aiOff: 'Désactiver', aiSend: 'Envoyer', aiCopy: 'Copier', aiCopied: 'Copié'},
++      es: {...fb, slogan: 'ASTERO — tus datos son tan inalcanzables como las estrellas', hist: 'Historial', dl: 'Descargas', ext: 'Extensiones', set: 'Configuración', upd: 'Actualizar ASTERO', ai: 'Navegador IA', aiClear: 'Limpiar', aiOff: 'Desactivar', aiSend: 'Enviar', aiCopy: 'Copiar', aiCopied: 'Copiado'},
++      pt: {...fb, slogan: 'ASTERO — seus dados são tão inalcançáveis quanto as estrelas', hist: 'Histórico', ext: 'Extensões', set: 'Configurações', upd: 'Atualizar ASTERO', ai: 'Navegador IA', aiClear: 'Limpar', aiOff: 'Desativar', aiSend: 'Enviar', aiCopy: 'Copiar', aiCopied: 'Copiado'},
++      pl: {...fb, slogan: 'ASTERO — Twoje dane są tak nieosiągalne jak gwiazdy', dl: 'Pobrane', ext: 'Rozszerzenia', set: 'Ustawienia', upd: 'Aktualizuj ASTERO', ai: 'Nawigator AI', aiClear: 'Wyczyść', aiOff: 'Wyłącz', aiSend: 'Wyślij', aiCopy: 'Kopiuj', aiCopied: 'Skopiowano'},
++      it: {...fb, slogan: 'ASTERO — i tuoi dati sono irraggiungibili come le stelle', hist: 'Cronologia', dl: 'Download', ext: 'Estensioni', set: 'Impostazioni', upd: 'Aggiorna ASTERO', ai: 'Navigatore IA', aiClear: 'Pulisci', aiOff: 'Disattiva', aiSend: 'Invia', aiCopy: 'Copia', aiCopied: 'Copiato'},
++      nl: {...fb, slogan: 'ASTERO — jouw gegevens zijn zo onbereikbaar als de sterren', hist: 'Geschiedenis', ext: 'Extensies', set: 'Instellingen', upd: 'ASTERO bijwerken', ai: 'AI-navigator', aiClear: 'Wissen', aiOff: 'Uitschakelen', aiSend: 'Versturen'},
++      sv: {...fb, slogan: 'ASTERO — din data är lika oåtkomlig som stjärnorna', hist: 'Historik', dl: 'Nedladdningar', ext: 'Tillägg', set: 'Inställningar', upd: 'Uppdatera ASTERO', ai: 'AI-navigatör', aiClear: 'Rensa', aiOff: 'Stäng av', aiSend: 'Skicka'},
++      tr: {...fb, slogan: 'ASTERO — verilerin yıldızlar kadar ulaşılmaz', hist: 'Geçmiş', dl: 'İndirilenler', ext: 'Uzantılar', set: 'Ayarlar', upd: 'ASTERO Güncelle', ai: 'Yapay Zeka', aiClear: 'Temizle', aiOff: 'Kapat', aiSend: 'Gönder'},
++      ja: {...fb, slogan: 'ASTERO — あなたのデータは星のように届かない場所へ', hist: '履歴', dl: 'ダウンロード', ext: '拡張機能', set: '設定', upd: 'ASTEROを更新', ai: 'AIナビ', aiClear: 'クリア', aiOff: '無効化', aiSend: '送信'},
++      ko: {...fb, slogan: 'ASTERO — 당신의 데이터는 별처럼 닿을 수 없는 곳에', hist: '방문 기록', dl: '다운로드', ext: '확장 프로그램', set: '설정', upd: 'ASTERO 업데이트', ai: 'AI 내비게이터', aiClear: '지우기', aiOff: '끄기', aiSend: '보내기'},
++      zh: {...fb, slogan: 'ASTERO — 你的数据如星辰般不可触及', hist: '历史记录', dl: '下载内容', ext: '扩展程序', set: '设置', upd: '更新 ASTERO', ai: 'AI 导航', aiClear: '清空', aiOff: '关闭', aiSend: '发送'},
++    };
++    return t[lang] ?? fb;
++  }
++
++  private asteroDefaultModel_(provider: string): string {
++    if (provider === 'gemini') {
++      return 'gemini-2.5-flash';
++    }
++    if (provider === 'openrouter') {
++      return 'openai/gpt-4o-mini';
++    }
++    if (provider === 'openai') {
++      return 'gpt-4o-mini';
++    }
++    return 'llama3.2';
++  }
++
++  private loadAsteroPrefs_() {
++    try {
++      const theme = localStorage.getItem('astero_theme');
++      if (theme === 'space' || theme === 'nebula' || theme === 'obsidian' || theme === 'aurora') {
++        this.asteroTheme_ = theme;
++      }
++      this.asteroClock12h_ = localStorage.getItem('astero_clock_12h') === '1';
++      this.asteroAiDisabled_ = localStorage.getItem('astero_ai_disabled') === '1';
++      const p = localStorage.getItem('astero_ai_provider');
++      if (p === 'ollama' || p === 'gemini' || p === 'openai' || p === 'openrouter') {
++        this.asteroAiProvider_ = p;
++      }
++      this.asteroAiModel_ = localStorage.getItem(`astero_ai_model_${this.asteroAiProvider_}`) ||
++          this.asteroDefaultModel_(this.asteroAiProvider_);
++      this.asteroAiKey_ = localStorage.getItem(`astero_ai_key_${this.asteroAiProvider_}`) || '';
++    } catch {
++    }
 +  }
 +
 +  private updateAsteroClock_() {
 +    const now = new Date();
-+    this.asteroTime_ =
-+        now.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
++    this.asteroTime_ = now.toLocaleTimeString(
++        [], {hour: '2-digit', minute: '2-digit', hour12: this.asteroClock12h_});
 +    this.asteroDate_ = now.toLocaleDateString(
 +        [], {weekday: 'long', day: 'numeric', month: 'long'});
++  }
++
++  protected onAsteroThemeClick_(e: Event) {
++    const btn = e.currentTarget as HTMLElement|null;
++    const theme = btn?.dataset['theme'];
++    if (theme === 'space' || theme === 'nebula' || theme === 'obsidian' || theme === 'aurora') {
++      this.asteroTheme_ = theme;
++      try {
++        localStorage.setItem('astero_theme', theme);
++      } catch {}
++    }
++  }
++
++  protected onAsteroClockFormatClick_() {
++    this.asteroClock12h_ = !this.asteroClock12h_;
++    this.updateAsteroClock_();
++    try {
++      localStorage.setItem('astero_clock_12h', this.asteroClock12h_ ? '1' : '0');
++    } catch {}
++  }
++
++  protected onAsteroAiToggle_() {
++    if (!this.asteroAiDisabled_) {
++      this.asteroAiOpen_ = !this.asteroAiOpen_;
++    }
++  }
++
++  protected onAsteroAiDisable_() {
++    this.asteroAiOpen_ = false;
++    this.asteroAiDisabled_ = true;
++    try {
++      localStorage.setItem('astero_ai_disabled', '1');
++    } catch {}
++  }
++
++  protected onAsteroAiEnable_() {
++    this.asteroAiDisabled_ = false;
++    this.asteroAiOpen_ = true;
++    try {
++      localStorage.setItem('astero_ai_disabled', '0');
++    } catch {}
++  }
++
++  protected onAsteroAiClear_() {
++    this.asteroAiMessages_ = [];
++  }
++
++  protected onAsteroAiProviderChange_(e: Event) {
++    const sel = e.currentTarget as HTMLSelectElement;
++    this.asteroAiProvider_ = sel.value;
++    try {
++      localStorage.setItem('astero_ai_provider', this.asteroAiProvider_);
++      this.asteroAiModel_ = localStorage.getItem(`astero_ai_model_${this.asteroAiProvider_}`) ||
++          this.asteroDefaultModel_(this.asteroAiProvider_);
++      this.asteroAiKey_ = localStorage.getItem(`astero_ai_key_${this.asteroAiProvider_}`) || '';
++    } catch {}
++  }
++
++  protected onAsteroAiModelInput_(e: Event) {
++    const input = e.currentTarget as HTMLInputElement;
++    this.asteroAiModel_ = input.value;
++    try {
++      localStorage.setItem(`astero_ai_model_${this.asteroAiProvider_}`, this.asteroAiModel_);
++    } catch {}
++  }
++
++  protected onAsteroAiKeyInput_(e: Event) {
++    const input = e.currentTarget as HTMLInputElement;
++    this.asteroAiKey_ = input.value;
++    try {
++      localStorage.setItem(`astero_ai_key_${this.asteroAiProvider_}`, this.asteroAiKey_);
++    } catch {}
++  }
++
++  protected onAsteroAiDraftInput_(e: Event) {
++    const el = e.currentTarget as HTMLTextAreaElement;
++    this.asteroAiDraft_ = el.value;
++  }
++
++  protected onAsteroAiChipClick_(e: Event) {
++    const btn = e.currentTarget as HTMLElement|null;
++    const prefix = btn?.dataset['prompt'] || '';
++    if (prefix) {
++      this.asteroAiDraft_ = `${prefix}${this.asteroAiDraft_}`;
++      this.shadowRoot.querySelector<HTMLTextAreaElement>('#asteroAiInput')?.focus();
++    }
++  }
++
++  protected onAsteroAiInputKeydown_(e: KeyboardEvent) {
++    if (e.key === 'Enter' && !e.shiftKey) {
++      e.preventDefault();
++      void this.onAsteroAiSend_();
++    }
++  }
++
++  private onAsteroKeydown_(e: KeyboardEvent) {
++    if (e.altKey && e.key.toLowerCase() === 'a' && !this.asteroAiDisabled_) {
++      e.preventDefault();
++      this.asteroAiOpen_ = !this.asteroAiOpen_;
++    } else if (e.key === 'Escape' && this.asteroAiOpen_) {
++      this.asteroAiOpen_ = false;
++    }
++  }
++
++  protected onAsteroAiCopy_(e: Event) {
++    const btn = e.currentTarget as HTMLElement|null;
++    const idx = Number(btn?.dataset['idx'] ?? '-1');
++    const msg = this.asteroAiMessages_[idx];
++    if (msg && navigator.clipboard) {
++      void navigator.clipboard.writeText(msg.text);
++      this.asteroAiCopiedIdx_ = idx;
++      window.setTimeout(() => { this.asteroAiCopiedIdx_ = -1; }, 1600);
++    }
++  }
++
++  protected async onAsteroAiSend_(e?: Event) {
++    e?.preventDefault();
++    const prompt = this.asteroAiDraft_.trim();
++    if (!prompt || this.asteroAiLoading_) {
++      return;
++    }
++    const provider = this.asteroAiProvider_;
++    const model = this.asteroAiModel_.trim() || this.asteroDefaultModel_(provider);
++    const key = this.asteroAiKey_.trim();
++    if (provider !== 'ollama' && !key) {
++      this.asteroAiMessages_ = [
++        ...this.asteroAiMessages_,
++        {role: 'user', text: prompt},
++        {role: 'assistant', text: this.asteroAiNeedKeyMsg_},
++      ];
++      this.asteroAiDraft_ = '';
++      return;
++    }
++    const history = [...this.asteroAiMessages_, {role: 'user', text: prompt}];
++    this.asteroAiMessages_ = history;
++    this.asteroAiDraft_ = '';
++    this.asteroAiLoading_ = true;
++    let reply = '';
++    try {
++      if (provider === 'ollama') {
++        const resp = await fetch('http://localhost:11434/api/chat', {
++          method: 'POST',
++          headers: {'Content-Type': 'application/json'},
++          body: JSON.stringify({
++            model,
++            stream: false,
++            messages: history.map(m => ({role: m.role, content: m.text})),
++          }),
++        });
++        const data = await resp.json() as Record<string, unknown>;
++        if (!resp.ok) {
++          throw new Error(String(data['error'] ?? resp.status));
++        }
++        const msgObj = data['message'] as Record<string, unknown>|undefined;
++        reply = typeof msgObj?.['content'] === 'string' ? msgObj['content'] : '';
++      } else if (provider === 'gemini') {
++        const geminiHost = ['https://generativelanguage.', 'googleapis', '.com/v1beta/models/'].join('');
++        const resp = await fetch(
++            `${geminiHost}${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
++              method: 'POST',
++              headers: {'Content-Type': 'application/json'},
++              body: JSON.stringify({
++                contents: history.map(m => ({
++                  role: m.role === 'assistant' ? 'model' : 'user',
++                  parts: [{text: m.text}],
++                })),
++              }),
++            });
++        const data = await resp.json() as Record<string, unknown>;
++        const errObj = data['error'] as Record<string, unknown>|undefined;
++        if (!resp.ok || errObj) {
++          throw new Error(String(errObj?.['message'] ?? resp.status));
++        }
++        const cands = data['candidates'] as Array<Record<string, unknown>>|undefined;
++        const content = cands?.[0]?.['content'] as Record<string, unknown>|undefined;
++        const parts = content?.['parts'] as Array<Record<string, unknown>>|undefined;
++        reply = typeof parts?.[0]?.['text'] === 'string' ? parts[0]['text'] : '';
++      } else {
++        const endpoint = provider === 'openrouter' ?
++            'https://openrouter.ai/api/v1/chat/completions' :
++            'https://api.openai.com/v1/chat/completions';
++        const headers: Record<string, string> = {
++          'Content-Type': 'application/json',
++          'Authorization': `Bearer ${key}`,
++        };
++        if (provider === 'openrouter') {
++          headers['HTTP-Referer'] = 'https://astero-browser.local';
++          headers['X-Title'] = 'ASTERO AI Navigator';
++        }
++        const resp = await fetch(endpoint, {
++          method: 'POST',
++          headers,
++          body: JSON.stringify({
++            model,
++            messages: history.map(m => ({role: m.role, content: m.text})),
++          }),
++        });
++        const data = await resp.json() as Record<string, unknown>;
++        const errObj = data['error'] as Record<string, unknown>|undefined;
++        if (!resp.ok || errObj) {
++          throw new Error(String(errObj?.['message'] ?? resp.status));
++        }
++        const choices = data['choices'] as Array<Record<string, unknown>>|undefined;
++        const msgObj = choices?.[0]?.['message'] as Record<string, unknown>|undefined;
++        reply = typeof msgObj?.['content'] === 'string' ? msgObj['content'] : '';
++      }
++    } catch (err) {
++      const msg = err instanceof Error ? err.message : String(err);
++      reply = `${this.asteroAiErrPrefix_}${msg}`;
++    } finally {
++      this.asteroAiLoading_ = false;
++      this.asteroAiMessages_ = [...history, {role: 'assistant', text: reply || '(empty)'}];
++    }
 +  }
 +
 +  protected onAsteroDockClick_(e: Event) {
