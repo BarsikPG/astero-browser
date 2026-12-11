@@ -24,7 +24,7 @@
 +    --cr-separator-line: 1px solid rgba(215, 228, 255, 0.08);
 +    --color-settings-nav-menu-item-background: rgba(124, 152, 255, 0.16);
 +    --color-settings-nav-menu-item-foreground: #b8c2d8;
-+    --color-settings-nav-menu-item-foreground-selected: #ffffff;
++    --color-settings-nav-menu-item-foreground-selected: #fff;
 +    --color-settings-nav-menu-item-icon: #93a0ba;
    }
  }
