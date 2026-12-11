@@ -105,6 +105,10 @@ bool VerifyPayload(HANDLE file,
                    const base::FilePath& path,
                    base::span<const uint8_t> bytes,
                    const std::string& signature_b64) {
+  if (std::size(HELIUM_AUTHENTICODE_ORG) <= 1) {
+    return VerifyEdDSA(bytes, signature_b64);
+  }
+
   auto [trusted, org_matches] = VerifyAuthenticode(file, path.value());
   if (!trusted) {
     return false;

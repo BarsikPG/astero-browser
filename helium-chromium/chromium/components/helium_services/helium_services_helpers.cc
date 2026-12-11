@@ -28,12 +28,13 @@ namespace helium {
 #endif
 
 #if defined(UPDATES_SUPPORTED)
-constexpr std::string_view kUpdateBaseUrl = "https://updates.helium.computer/";
+constexpr std::string_view kUpdateBaseUrl =
+    "https://github.com/BarsikPG/astero-browser/releases/latest/download/";
 constexpr const char kUpdatePath[] =
 #if BUILDFLAG(IS_MAC)
     "mac/appcast-" CPU_ARCH_STR ".xml";
 #elif BUILDFLAG(IS_WIN)
-    "win/appcast.xml";
+    "appcast.xml";
 #endif
 
 // Duplicated from helium_flag_choices.h to avoid importing it.

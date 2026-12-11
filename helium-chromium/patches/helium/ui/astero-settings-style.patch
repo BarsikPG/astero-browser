@@ -1,0 +1,103 @@
+--- a/chrome/browser/resources/settings/settings_vars.css
++++ b/chrome/browser/resources/settings/settings_vars.css
+@@ -22,12 +22,26 @@
+   --iron-icon-width: var(--cr-icon-size);
+ 
+   --cr-radio-group-item-padding: 0;
++  --cr-primary-font-family: -apple-system, BlinkMacSystemFont,
++      'SF Pro Display', 'SF Pro Text', 'Segoe UI Variable Display',
++      'Segoe UI', system-ui, sans-serif;
+ }
+ 
+ @media (prefers-color-scheme: dark) {
+   html {
+-    --iron-icon-fill-color: var(--google-grey-500);
+-    --settings-error-color: var(--google-red-300);
++    --iron-icon-fill-color: #93a0ba;
++    --settings-error-color: #ff7b82;
++    --cr-primary-text-color: #eef1f7;
++    --cr-secondary-text-color: #9ba5bc;
++    --cr-card-background-color: #131826;
++    --cr-card-border-radius: 14px;
++    --cr-card-shadow: 0 1px 0 0 rgba(215, 228, 255, 0.08) inset,
++        0 10px 28px rgba(0, 0, 0, 0.32);
++    --cr-separator-line: 1px solid rgba(215, 228, 255, 0.08);
++    --color-settings-nav-menu-item-background: rgba(124, 152, 255, 0.16);
++    --color-settings-nav-menu-item-foreground: #b8c2d8;
++    --color-settings-nav-menu-item-foreground-selected: #ffffff;
++    --color-settings-nav-menu-item-icon: #93a0ba;
+   }
+ }
+ 
+--- a/chrome/browser/resources/settings/settings_menu/settings_menu.css
++++ b/chrome/browser/resources/settings/settings_menu/settings_menu.css
+@@ -19,13 +19,28 @@
+   padding-top: 8px;
+ }
+ 
++.cr-nav-menu-item {
++  border-radius: 10px;
++  font-size: 13.5px;
++  font-weight: 500;
++  margin-inline: 8px;
++  min-height: 36px;
++}
++
++.cr-nav-menu-item:hover {
++  background-color: rgba(215, 228, 255, 0.07);
++}
++
+ :host-context([settings-refresh-2026]) .cr-nav-menu-item {
+   --cr-nav-menu-item-content-height: 20px;
+-  border-radius: 100px;
++  border-radius: 10px;
++  font-size: 13.5px;
++  font-weight: 500;
+   line-height: var(--cr-nav-menu-item-content-height);
+-  padding-block: 14px;
+-  padding-inline-end: 24px;
+-  padding-inline-start: 16px;
++  margin-inline: 8px;
++  padding-block: 9px;
++  padding-inline-end: 14px;
++  padding-inline-start: 12px;
+ 
+   /* Colors */
+   --cr-nav-menu-item-background-color-selected: var(--color-settings-nav-menu-item-background);
+@@ -35,8 +50,12 @@
+   --cr-nav-menu-item-icon-color-selected: var(--color-settings-nav-menu-item-foreground-selected);
+ }
+ 
++:host-context([settings-refresh-2026]) .cr-nav-menu-item:hover {
++  background-color: rgba(215, 228, 255, 0.07);
++}
++
+ :host-context([settings-refresh-2026]) .cr-nav-menu-item:focus {
+-  border-radius: 100px;
++  border-radius: 10px;
+ }
+ 
+ :host-context([settings-refresh-2026]) .cr-nav-menu-item:focus:not(:focus-visible) {
+--- a/chrome/browser/resources/settings/settings_page/settings_section.css
++++ b/chrome/browser/resources/settings/settings_page/settings_section.css
+@@ -49,9 +49,9 @@
+ 
+ #header .title {
+   color: var(--cr-primary-text-color);
+-  font-size: 108%;
+-  font-weight: 400;
+-  letter-spacing: .25px;
++  font-size: 15px;
++  font-weight: 600;
++  letter-spacing: -0.01em;
+   margin-bottom: 12px;
+   margin-top: var(--cr-section-vertical-margin);
+   outline: none;
+@@ -65,6 +65,7 @@
+ 
+ #card {
+   background-color: var(--cr-card-background-color);
++  border: 1px solid rgba(215, 228, 255, 0.08);
+   border-radius: var(--cr-card-border-radius);
+   box-shadow: var(--cr-card-shadow);
+   flex: 1;

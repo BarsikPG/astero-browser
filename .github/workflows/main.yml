@@ -47,3 +47,4 @@ jobs:
       - uses: ./.github/actions/release
         with:
           version: ${{ steps.version.outputs.version }}
+          ed-private-key: ${{ secrets.WINSPARKLE_ED_PRIVATE_KEY }}

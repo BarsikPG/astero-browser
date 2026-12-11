@@ -4,6 +4,9 @@ inputs:
   version:
     description: Version to use for the release and tag
     required: true
+  ed-private-key:
+    description: Base64-encoded 32-byte Ed25519 private seed for WinSparkle signing
+    required: true
 runs:
   using: composite
   steps:
@@ -12,6 +15,19 @@ runs:
       with:
         name: astero-x86_64
         path: release-artifacts
+
+    - name: Sign installer and generate appcast.xml
+      shell: bash
+      env:
+        WINSPARKLE_ED_PRIVATE_KEY: ${{ inputs.ed-private-key }}
+      run: |
+        python3 -m pip install --quiet cryptography || true
+        INSTALLER=$(ls release-artifacts/astero_*_x64-installer.exe | head -n 1)
+        python3 scripts/generate_appcast.py \
+          --version "${{ inputs.version }}" \
+          --installer "$INSTALLER" \
+          --output release-artifacts/appcast.xml \
+          --repo "${GITHUB_REPOSITORY}"
 
     - name: Create GitHub Release
       shell: bash
@@ -22,12 +38,13 @@ runs:
         GH_RUN_HREF="https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
         {
           printf '## ASTERO Browser %s (Windows x64)\n\n' "$TAG"
-          printf 'Native C++ Chromium 159 fork — zero extension popups, zero Google telemetry, built-in uBlock Origin, anti-fingerprinting noise, Hyper-Sleep RAM saver, and native ASTERO Start Page.\n\n'
-          printf -- '- `astero_*_x64-installer.exe` — Windows installer (Start Menu, Windows Search, Default Browser registration).\n'
-          printf -- '- `astero_*_x64-windows.zip` — Portable Windows x64 archive.\n\n'
+          printf 'Native C++ Chromium 159 fork — vertical sidebar tabs, minimal domain pill, deep space settings UI, built-in uBlock Origin, anti-fingerprinting noise, Hyper-Sleep RAM saver, ASTERO Start Page, and Ed25519-signed in-browser auto-updates.\n\n'
+          printf -- '- `astero_*_x64-installer.exe` — Windows installer (Start Menu, Windows Search, Default Browser, Auto-Update registration).\n'
+          printf -- '- `astero_*_x64-windows.zip` — Portable Windows x64 archive.\n'
+          printf -- '- `appcast.xml` — Ed25519-signed WinSparkle update feed.\n\n'
           printf 'Build log: %s\n' "$GH_RUN_HREF"
         } > ./release_notes.md
         gh release delete "$TAG" --yes 2>/dev/null || true
-        gh release create "$TAG" release-artifacts/astero* \
+        gh release create "$TAG" release-artifacts/astero* release-artifacts/appcast.xml \
           --title "ASTERO ${TAG}" \
           --notes-file ./release_notes.md

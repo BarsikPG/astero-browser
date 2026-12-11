@@ -1,4 +1,7 @@
 enable_cdm_host_verification=true
 enable_swiftshader=false
+enable_winsparkle=true
 is_debug=false
 target_cpu="x64"
+winsparkle_authenticode_org=""
+winsparkle_ed_key="dFNMG65kVRdrEAEjks7rcqy5TzCC5cSxBB3KDbetdUQ="

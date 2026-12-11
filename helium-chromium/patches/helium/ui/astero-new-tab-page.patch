@@ -10,7 +10,7 @@
  }
  
  :host([show-background-image_]) {
-@@ -598,14 +601,221 @@
+@@ -598,14 +601,268 @@
    display: flex;
    flex-direction: column;
    height: 100%;
@@ -63,6 +63,7 @@
 +  z-index: 2;
 +  width: 100%;
 +  max-width: 1180px;
++  margin: 0 auto;
 +  padding: 40px 48px 12px;
 +  box-sizing: border-box;
 +  display: flex;
@@ -101,23 +102,57 @@
 +  color: rgba(245, 246, 248, 0.72);
 +}
 +
-+#asteroBadges {
++#asteroQuickDock {
 +  display: flex;
 +  align-items: center;
 +  gap: 8px;
 +  flex-wrap: wrap;
-+  margin-top: 4px;
++  margin-top: 6px;
 +}
 +
-+.astero-pill {
-+  font-size: 11.5px;
++.astero-dock-btn {
++  display: inline-flex;
++  align-items: center;
++  gap: 6px;
++  font-family: inherit;
++  font-size: 12px;
 +  font-weight: 560;
-+  padding: 4px 10px;
++  padding: 6px 12px;
 +  border-radius: 999px;
-+  color: rgba(245, 246, 248, 0.88);
-+  background: rgba(215, 228, 255, 0.06);
-+  border: 0.5px solid rgba(215, 228, 255, 0.14);
-+  backdrop-filter: blur(12px);
++  cursor: pointer;
++  color: rgba(245, 246, 248, 0.90);
++  background: rgba(215, 228, 255, 0.07);
++  border: 0.5px solid rgba(215, 228, 255, 0.16);
++  backdrop-filter: saturate(160%) blur(12px);
++  transition: background-color 140ms ease, border-color 140ms ease,
++      transform 140ms ease;
++}
++
++.astero-dock-btn:hover {
++  background: rgba(215, 228, 255, 0.14);
++  border-color: rgba(215, 228, 255, 0.30);
++  transform: translateY(-1px);
++}
++
++.astero-dock-btn svg {
++  width: 13px;
++  height: 13px;
++  flex-shrink: 0;
++  opacity: 0.88;
++}
++
++.astero-dock-update {
++  color: #e6ecff;
++  background: linear-gradient(135deg, rgba(114, 146, 255, 0.24),
++      rgba(154, 118, 255, 0.20));
++  border-color: rgba(164, 186, 255, 0.38);
++  box-shadow: 0 2px 12px rgba(102, 134, 255, 0.18);
++}
++
++.astero-dock-update:hover {
++  background: linear-gradient(135deg, rgba(114, 146, 255, 0.34),
++      rgba(154, 118, 255, 0.30));
++  border-color: rgba(186, 204, 255, 0.56);
 +}
 +
 +#asteroClockBlock {
@@ -205,10 +240,22 @@
 +    color: #60646e;
 +  }
 +
-+  :host(:not([show-background-image_])) .astero-pill {
++  :host(:not([show-background-image_])) .astero-dock-btn {
 +    color: #181a1f;
 +    background: rgba(0, 0, 0, 0.05);
 +    border-color: rgba(0, 0, 0, 0.12);
++  }
++
++  :host(:not([show-background-image_])) .astero-dock-btn:hover {
++    background: rgba(0, 0, 0, 0.09);
++    border-color: rgba(0, 0, 0, 0.22);
++  }
++
++  :host(:not([show-background-image_])) .astero-dock-update {
++    color: #1f3b8f;
++    background: rgba(68, 108, 242, 0.12);
++    border-color: rgba(68, 108, 242, 0.30);
++    box-shadow: none;
 +  }
 +
 +  :host(:not([show-background-image_])) #asteroSearchForm {
@@ -236,7 +283,7 @@
 +}
 --- a/chrome/browser/resources/new_tab_page/app.html
 +++ b/chrome/browser/resources/new_tab_page/app.html
-@@ -5,6 +5,33 @@
+@@ -5,6 +5,78 @@
        <slot name="backgroundImage"></slot>
      </div>
      <div id="rhsContent" @scroll="${this.onRhsContentScroll_}">
@@ -246,11 +293,56 @@
 +          <div id="asteroBrandBlock">
 +            <div id="asteroBrandTitle">ASTERO</div>
 +            <p id="asteroSlogan">${this.asteroSlogan_}</p>
-+            <div id="asteroBadges">
-+              <span class="astero-pill">uBlock Shield</span>
-+              <span class="astero-pill">Anti-Fingerprint</span>
-+              <span class="astero-pill">Hyper-Sleep RAM</span>
-+            </div>
++            <nav id="asteroQuickDock">
++              <button type="button" class="astero-dock-btn" data-url="chrome://history"
++                  @click="${this.onAsteroDockClick_}">
++                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
++                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                  <circle cx="12" cy="12" r="9"></circle>
++                  <polyline points="12 7 12 12 15.5 14"></polyline>
++                </svg>
++                <span>${this.asteroDockHistory_}</span>
++              </button>
++              <button type="button" class="astero-dock-btn" data-url="chrome://downloads"
++                  @click="${this.onAsteroDockClick_}">
++                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
++                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                  <path d="M12 3v12"></path>
++                  <polyline points="7 11 12 16 17 11"></polyline>
++                  <path d="M5 20h14"></path>
++                </svg>
++                <span>${this.asteroDockDownloads_}</span>
++              </button>
++              <button type="button" class="astero-dock-btn" data-url="chrome://extensions"
++                  @click="${this.onAsteroDockClick_}">
++                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
++                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                  <rect x="4" y="4" width="7" height="7" rx="1.5"></rect>
++                  <rect x="13" y="4" width="7" height="7" rx="1.5"></rect>
++                  <rect x="4" y="13" width="7" height="7" rx="1.5"></rect>
++                  <rect x="13" y="13" width="7" height="7" rx="1.5"></rect>
++                </svg>
++                <span>${this.asteroDockExtensions_}</span>
++              </button>
++              <button type="button" class="astero-dock-btn" data-url="chrome://settings"
++                  @click="${this.onAsteroDockClick_}">
++                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
++                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                  <circle cx="12" cy="12" r="3"></circle>
++                  <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path>
++                </svg>
++                <span>${this.asteroDockSettings_}</span>
++              </button>
++              <button type="button" class="astero-dock-btn astero-dock-update"
++                  data-url="chrome://settings/help" @click="${this.onAsteroDockClick_}">
++                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
++                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                  <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
++                  <polyline points="21 3 21 9 15 9"></polyline>
++                </svg>
++                <span>${this.asteroDockUpdate_}</span>
++              </button>
++            </nav>
 +          </div>
 +          <div id="asteroClockBlock">
 +            <div id="asteroClock">${this.asteroTime_}</div>
@@ -272,39 +364,55 @@
            <cr-most-visited id="mostVisited" .theme="${this.theme_?.mostVisited || null}"
 --- a/chrome/browser/resources/new_tab_page/app.ts
 +++ b/chrome/browser/resources/new_tab_page/app.ts
-@@ -181,6 +181,9 @@
+@@ -181,6 +181,14 @@
        // =======================================================================
  
        theme_: {type: Object},
 +      asteroTime_: {type: String},
 +      asteroDate_: {type: String},
 +      asteroSlogan_: {type: String},
++      asteroDockHistory_: {type: String},
++      asteroDockDownloads_: {type: String},
++      asteroDockExtensions_: {type: String},
++      asteroDockSettings_: {type: String},
++      asteroDockUpdate_: {type: String},
        showCustomize_: {type: Boolean},
        showCustomizeChromeText_: {type: Boolean},
        showWallpaperSearch_: {type: Boolean},
-@@ -342,6 +345,10 @@
+@@ -342,6 +350,15 @@
        loadTimeData.getBoolean('searchboxShowComposebox');
  
    protected accessor theme_: Theme|null = null;
 +  protected accessor asteroTime_: string = '';
 +  protected accessor asteroDate_: string = '';
 +  protected accessor asteroSlogan_: string = '';
++  protected accessor asteroDockHistory_: string = '';
++  protected accessor asteroDockDownloads_: string = '';
++  protected accessor asteroDockExtensions_: string = '';
++  protected accessor asteroDockSettings_: string = '';
++  protected accessor asteroDockUpdate_: string = '';
 +  private asteroClockTimer_: number|null = null;
    protected accessor showCustomize_: boolean = false;
    protected accessor showCustomizeChromeText_: boolean = false;
    protected accessor showWallpaperSearch_: boolean = false;
-@@ -633,6 +640,10 @@
+@@ -633,6 +650,16 @@
      }
  
      this.initializeContextMenuAnimationState_();
-+    this.asteroSlogan_ = this.getAsteroSlogan_();
++    const asteroUi = this.getAsteroStrings_();
++    this.asteroSlogan_ = asteroUi[0];
++    this.asteroDockHistory_ = asteroUi[1];
++    this.asteroDockDownloads_ = asteroUi[2];
++    this.asteroDockExtensions_ = asteroUi[3];
++    this.asteroDockSettings_ = asteroUi[4];
++    this.asteroDockUpdate_ = asteroUi[5];
 +    this.updateAsteroClock_();
 +    this.asteroClockTimer_ =
 +        window.setInterval(() => this.updateAsteroClock_(), 15000);
    }
  
    override disconnectedCallback() {
-@@ -653,6 +664,10 @@
+@@ -653,6 +680,10 @@
          this.setActionChipsVisibilityListenerId_!);
      this.callbackRouter_.removeListener(this.footerVisibilityUpdatedListener_!);
      this.eventTracker_.removeAll();
@@ -315,31 +423,33 @@
    }
  
    override willUpdate(changedProperties: PropertyValues<this>) {
-@@ -1646,6 +1661,57 @@
+@@ -1646,6 +1677,67 @@
     */
    protected onUndoButtonClick_() {}
  
-+  private getAsteroSlogan_(): string {
++  private getAsteroStrings_(): [string, string, string, string, string, string] {
 +    const lang = (navigator.language || 'en').toLowerCase().split('-')[0] || 'en';
-+    const slogans: Record<string, string> = {
-+      en: 'ASTERO — your data is as unreachable as the stars',
-+      fi: 'ASTERO — tietosi ovat yhtä saavuttamattomia kuin tähdet',
-+      ru: 'ASTERO — твои данные так же недосягаемы, как звёзды',
-+      uk: 'ASTERO — твої дані такі ж недосяжні, як зірки',
-+      de: 'ASTERO — deine Daten sind so unerreichbar wie die Sterne',
-+      fr: 'ASTERO — vos données sont aussi inaccessibles que les étoiles',
-+      es: 'ASTERO — tus datos son tan inalcanzables como las estrellas',
-+      pt: 'ASTERO — seus dados são tão inalcançáveis quanto as estrelas',
-+      pl: 'ASTERO — Twoje dane są tak nieosiągalne jak gwiazdy',
-+      it: 'ASTERO — i tuoi dati sono irraggiungibili come le stelle',
-+      nl: 'ASTERO — jouw gegevens zijn zo onbereikbaar als de sterren',
-+      sv: 'ASTERO — din data är lika oåtkomlig som stjärnorna',
-+      tr: 'ASTERO — verilerin yıldızlar kadar ulaşılmaz',
-+      ja: 'ASTERO — あなたのデータは星のように届かない場所へ',
-+      ko: 'ASTERO — 당신의 데이터는 별처럼 닿을 수 없는 곳에',
-+      zh: 'ASTERO — 你的数据如星辰般不可触及',
++    const fallback: [string, string, string, string, string, string] =
++        ['ASTERO — your data is as unreachable as the stars', 'History', 'Downloads', 'Extensions', 'Settings', 'Update ASTERO'];
++    const table: Record<string, [string, string, string, string, string, string]> = {
++      en: fallback,
++      fi: ['ASTERO — tietosi ovat yhtä saavuttamattomia kuin tähdet', 'Historia', 'Lataukset', 'Laajennukset', 'Asetukset', 'Päivitä ASTERO'],
++      ru: ['ASTERO — твои данные так же недосягаемы, как звёзды', 'История', 'Загрузки', 'Расширения', 'Настройки', 'Обновить ASTERO'],
++      uk: ['ASTERO — твої дані такі ж недосяжні, як зірки', 'Історія', 'Завантаження', 'Розширення', 'Налаштування', 'Оновити ASTERO'],
++      de: ['ASTERO — deine Daten sind so unerreichbar wie die Sterne', 'Verlauf', 'Downloads', 'Erweiterungen', 'Einstellungen', 'ASTERO aktualisieren'],
++      fr: ['ASTERO — vos données sont aussi inaccessibles que les étoiles', 'Historique', 'Téléchargements', 'Extensions', 'Paramètres', 'Mettre à jour'],
++      es: ['ASTERO — tus datos son tan inalcanzables como las estrellas', 'Historial', 'Descargas', 'Extensiones', 'Configuración', 'Actualizar ASTERO'],
++      pt: ['ASTERO — seus dados são tão inalcançáveis quanto as estrelas', 'Histórico', 'Downloads', 'Extensões', 'Configurações', 'Atualizar ASTERO'],
++      pl: ['ASTERO — Twoje dane są tak nieosiągalne jak gwiazdy', 'Historia', 'Pobrane', 'Rozszerzenia', 'Ustawienia', 'Aktualizuj ASTERO'],
++      it: ['ASTERO — i tuoi dati sono irraggiungibili come le stelle', 'Cronologia', 'Download', 'Estensioni', 'Impostazioni', 'Aggiorna ASTERO'],
++      nl: ['ASTERO — jouw gegevens zijn zo onbereikbaar als de sterren', 'Geschiedenis', 'Downloads', 'Extensies', 'Instellingen', 'ASTERO bijwerken'],
++      sv: ['ASTERO — din data är lika oåtkomlig som stjärnorna', 'Historik', 'Nedladdningar', 'Tillägg', 'Inställningar', 'Uppdatera ASTERO'],
++      tr: ['ASTERO — verilerin yıldızlar kadar ulaşılmaz', 'Geçmiş', 'İndirilenler', 'Uzantılar', 'Ayarlar', 'ASTERO Güncelle'],
++      ja: ['ASTERO — あなたのデータは星のように届かない場所へ', '履歴', 'ダウンロード', '拡張機能', '設定', 'ASTEROを更新'],
++      ko: ['ASTERO — 당신의 데이터는 별처럼 닿을 수 없는 곳에', '방문 기록', '다운로드', '확장 프로그램', '설정', 'ASTERO 업데이트'],
++      zh: ['ASTERO — 你的数据如星辰般不可触及', '历史记录', '下载内容', '扩展程序', '设置', '更新 ASTERO'],
 +    };
-+    return slogans[lang] ?? 'ASTERO — your data is as unreachable as the stars';
++    return table[lang] ?? fallback;
 +  }
 +
 +  private updateAsteroClock_() {
@@ -348,6 +458,14 @@
 +        now.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
 +    this.asteroDate_ = now.toLocaleDateString(
 +        [], {weekday: 'long', day: 'numeric', month: 'long'});
++  }
++
++  protected onAsteroDockClick_(e: Event) {
++    const btn = e.currentTarget as HTMLElement|null;
++    const url = btn?.dataset['url'];
++    if (url) {
++      WindowProxy.getInstance().navigate(url);
++    }
 +  }
 +
 +  protected onAsteroSearchSubmit_(e: Event) {

@@ -22,9 +22,9 @@ from third_party import unidiff  # noqa: E402
 
 V023_SENTINELS = {
     'chrome/browser/ui/browser_ui_prefs.cc':
-        'std::to_underlying(HeliumUiDensity::kSpacious)',
+        'registry->RegisterBooleanPref(prefs::kHeliumMinimalLocationBar, true);',
     'chrome/browser/ui/layout_constants.cc':
-        'return touch_ui ? 36 : (spacious ? 36 : 28);',
+        'return IsSpaciousUiDensity() ? 236 : 200;',
     'chrome/browser/ui/tabs/tab_style.cc':
         'constexpr int kSpaciousTabWidth = 256;',
     'chrome/browser/ui/views/tabs/common/tab_view.cc':
@@ -59,7 +59,26 @@ V023_SENTINELS = {
         'mixer[kColorSysHeader] = {dark_mode ? kColorRefNeutral8',
     'chrome/browser/ui/color/material_new_tab_page_color_mixer.cc':
         'ui::kColorRefNeutral15',
+    'chrome/browser/ui/tabs/tab_strip_prefs.cc':
+        'std::to_underlying(HeliumLayoutType::kVertical)',
+    'chrome/browser/ui/views/toolbar/browser_app_menu_button.cc':
+        'AppMenuIconController::IconType::kUpgradeNotification',
 }
+
+SETTINGS_CSS_SENTINELS = (
+    ('chrome/browser/resources/settings/settings_vars.css',
+     '--cr-card-background-color: #131826;'),
+    ('chrome/browser/resources/settings/settings_menu/settings_menu.css',
+     'background-color: rgba(215, 228, 255, 0.07);'),
+    ('chrome/browser/resources/settings/settings_page/settings_section.css',
+     'border: 1px solid rgba(215, 228, 255, 0.08);'),
+)
+
+OVERLAY_CPP_FILES = (
+    'components/helium_services/helium_services_helpers.cc',
+    'chrome/browser/win/winsparkle_glue.cc',
+    'chrome/installer/helium_update_helper/payload_verifier.cc',
+)
 
 SHIELD_ICON_MAPPINGS = (
     ('shield_16.png', 'third_party/ublock/img/icon_16.png'),
@@ -109,6 +128,13 @@ def apply_unidiff_file(original_text: str, patched_file) -> str:
     return ''.join(lines)
 
 
+def replace_exact_once(text: str, old: str, new: str, label: str) -> str:
+    count = text.count(old)
+    if count != 1:
+        raise RuntimeError(f'Expected 1 occurrence for {label}, found {count}')
+    return text.replace(old, new, 1)
+
+
 def load_patch_map(patch_path: pathlib.Path) -> dict:
     patch_set = unidiff.PatchSet(patch_path.read_text(encoding='utf-8'))
     return {pf.path: pf for pf in patch_set}
@@ -119,6 +145,8 @@ def refresh_app_css(src_tree: pathlib.Path, ntp_patches: dict) -> None:
     target = src_tree / rel
     text = target.read_text(encoding='utf-8')
     if ('background-color: #07090f;' in text
+            and '#asteroQuickDock' in text
+            and '.astero-dock-update' in text
             and 'padding-top: var(--ntp-one-google-bar-height);' not in text
             and 'justify-content: flex-start;' in text):
         print(f'[refresh] {rel}: already up-to-date')
@@ -126,11 +154,8 @@ def refresh_app_css(src_tree: pathlib.Path, ntp_patches: dict) -> None:
 
     marker = '\n/* ASTERO Native Start Page (compiled directly into Chromium WebUI) */\n'
     idx = text.find(marker)
-    if idx == -1:
-        raise RuntimeError(f'Could not find previous ASTERO block marker in {rel}')
-
-    if ('justify-content: flex-start;' in text
-            and 'padding-top: var(--ntp-one-google-bar-height);' not in text):
+    if idx != -1 and ('justify-content: flex-start;' in text
+                      and 'padding-top: var(--ntp-one-google-bar-height);' not in text):
         patched_file = ntp_patches[rel]
         added_lines = [line.value for hunk in patched_file for line in hunk if line.is_added]
         full_added = ''.join(added_lines)
@@ -139,36 +164,121 @@ def refresh_app_css(src_tree: pathlib.Path, ntp_patches: dict) -> None:
             raise RuntimeError(f'Could not find ASTERO block inside patch for {rel}')
         updated = text[:idx + 1] + full_added[m_idx:]
     else:
-        base_text = text[:idx]
+        base_text = text[:idx] if idx != -1 else text
         updated = apply_unidiff_file(base_text, ntp_patches[rel])
     target.write_text(updated, encoding='utf-8', newline='\n')
     print(f'[refresh] {rel}: updated cleanly ({len(updated)} bytes)')
 
 
-def refresh_app_ts(src_tree: pathlib.Path) -> None:
-    rel = 'chrome/browser/resources/new_tab_page/app.ts'
+def refresh_app_html(src_tree: pathlib.Path, ntp_patches: dict) -> None:
+    rel = 'chrome/browser/resources/new_tab_page/app.html'
     target = src_tree / rel
     text = target.read_text(encoding='utf-8')
-    replacement = (
-        "      const searchBase = ['https://www.', 'google', '.com/search?q='].join('');\n"
-        "      target = `${searchBase}${encodeURIComponent(raw)}`;\n"
-    )
-    if replacement in text:
+    if 'id="asteroQuickDock"' in text:
         print(f'[refresh] {rel}: already up-to-date')
         return
 
-    old_variants = (
-        "      target = `https://www.9oo91e.qjz9zk/search?q=${encodeURIComponent(raw)}`;\n",
-        "      target = `https://www.google.com/search?q=${encodeURIComponent(raw)}`;\n",
+    old_badges = (
+        '            <div id="asteroBadges">\n'
+        '              <span class="astero-pill">uBlock Shield</span>\n'
+        '              <span class="astero-pill">Anti-Fingerprint</span>\n'
+        '              <span class="astero-pill">Hyper-Sleep RAM</span>\n'
+        '            </div>\n'
     )
-    for old_line in old_variants:
-        if old_line in text:
-            updated = text.replace(old_line, replacement, 1)
-            target.write_text(updated, encoding='utf-8', newline='\n')
-            print(f'[refresh] {rel}: fixed NTP search URL cleanly')
-            return
+    if 'id="asteroBadges"' in text:
+        added = ''.join(
+            line.value for hunk in ntp_patches[rel] for line in hunk if line.is_added
+        )
+        nav_start = added.find('            <nav id="asteroQuickDock">\n')
+        nav_end_marker = '            </nav>\n'
+        nav_end = added.find(nav_end_marker, nav_start)
+        if nav_start == -1 or nav_end == -1:
+            raise RuntimeError(f'Could not extract <nav id="asteroQuickDock"> from {rel}')
+        new_nav = added[nav_start:nav_end + len(nav_end_marker)]
+        updated = replace_exact_once(text, old_badges, new_nav, f'{rel}:asteroQuickDock')
+    else:
+        updated = apply_unidiff_file(text, ntp_patches[rel])
 
-    raise RuntimeError(f'Expected ASTERO search URL line not found in {rel}')
+    target.write_text(updated, encoding='utf-8', newline='\n')
+    print(f'[refresh] {rel}: updated cleanly ({len(updated)} bytes)')
+
+
+def refresh_app_ts(src_tree: pathlib.Path, ntp_patches: dict) -> None:
+    rel = 'chrome/browser/resources/new_tab_page/app.ts'
+    target = src_tree / rel
+    text = target.read_text(encoding='utf-8')
+    search_replacement = (
+        "      const searchBase = ['https://www.', 'google', '.com/search?q='].join('');\n"
+        "      target = `${searchBase}${encodeURIComponent(raw)}`;\n"
+    )
+    if 'onAsteroDockClick_' in text and search_replacement in text:
+        print(f'[refresh] {rel}: already up-to-date')
+        return
+
+    if 'asteroSlogan_:' in text:
+        updated = text
+        for old_line in (
+            "      target = `https://www.9oo91e.qjz9zk/search?q=${encodeURIComponent(raw)}`;\n",
+            "      target = `https://www.google.com/search?q=${encodeURIComponent(raw)}`;\n",
+        ):
+            if old_line in updated:
+                updated = updated.replace(old_line, search_replacement, 1)
+
+        if 'asteroDockHistory_:' not in updated:
+            updated = replace_exact_once(
+                updated,
+                "      asteroSlogan_: {type: String},\n",
+                "      asteroSlogan_: {type: String},\n"
+                "      asteroDockHistory_: {type: String},\n"
+                "      asteroDockDownloads_: {type: String},\n"
+                "      asteroDockExtensions_: {type: String},\n"
+                "      asteroDockSettings_: {type: String},\n"
+                "      asteroDockUpdate_: {type: String},\n",
+                f'{rel}:properties',
+            )
+            updated = replace_exact_once(
+                updated,
+                "  protected accessor asteroSlogan_: string = '';\n",
+                "  protected accessor asteroSlogan_: string = '';\n"
+                "  protected accessor asteroDockHistory_: string = '';\n"
+                "  protected accessor asteroDockDownloads_: string = '';\n"
+                "  protected accessor asteroDockExtensions_: string = '';\n"
+                "  protected accessor asteroDockSettings_: string = '';\n"
+                "  protected accessor asteroDockUpdate_: string = '';\n",
+                f'{rel}:fields',
+            )
+            updated = replace_exact_once(
+                updated,
+                "    this.asteroSlogan_ = this.getAsteroSlogan_();\n",
+                "    const asteroUi = this.getAsteroStrings_();\n"
+                "    this.asteroSlogan_ = asteroUi[0];\n"
+                "    this.asteroDockHistory_ = asteroUi[1];\n"
+                "    this.asteroDockDownloads_ = asteroUi[2];\n"
+                "    this.asteroDockExtensions_ = asteroUi[3];\n"
+                "    this.asteroDockSettings_ = asteroUi[4];\n"
+                "    this.asteroDockUpdate_ = asteroUi[5];\n",
+                f'{rel}:connectedCallback',
+            )
+            old_methods_marker = "  private getAsteroSlogan_(): string {\n"
+            end_methods_marker = "  protected onAsteroSearchSubmit_(e: Event) {\n"
+            m_start = updated.find(old_methods_marker)
+            m_end = updated.find(end_methods_marker)
+            if m_start == -1 or m_end == -1:
+                raise RuntimeError(f'Could not locate v0.23.0.2 ASTERO methods in {rel}')
+
+            added = ''.join(
+                line.value for hunk in ntp_patches[rel] for line in hunk if line.is_added
+            )
+            new_start = added.find("  private getAsteroStrings_(): [string, string, string, string, string, string] {\n")
+            new_end = added.find(end_methods_marker, new_start)
+            if new_start == -1 or new_end == -1:
+                raise RuntimeError(f'Could not extract new ASTERO methods from patch for {rel}')
+            updated = updated[:m_start] + added[new_start:new_end] + updated[m_end:]
+    else:
+        updated = apply_unidiff_file(text, ntp_patches[rel])
+
+    target.write_text(updated, encoding='utf-8', newline='\n')
+    print(f'[refresh] {rel}: updated cleanly ({len(updated)} bytes)')
 
 
 def refresh_history_css(src_tree: pathlib.Path, hist_patches: dict) -> None:
@@ -199,6 +309,20 @@ def refresh_history_css(src_tree: pathlib.Path, hist_patches: dict) -> None:
         print(f'[refresh] {rel}: updated cleanly ({len(updated)} bytes)')
 
 
+def refresh_settings_css(src_tree: pathlib.Path, settings_patches: dict) -> None:
+    for rel, sentinel in SETTINGS_CSS_SENTINELS:
+        if rel not in settings_patches:
+            raise RuntimeError(f'Missing {rel} in astero-settings-style.patch')
+        target = src_tree / rel
+        text = target.read_text(encoding='utf-8')
+        if sentinel in text:
+            print(f'[refresh] {rel}: already up-to-date')
+            continue
+        updated = apply_unidiff_file(text, settings_patches[rel])
+        target.write_text(updated, encoding='utf-8', newline='\n')
+        print(f'[refresh] {rel}: updated cleanly ({len(updated)} bytes)')
+
+
 def refresh_v023_safari_ui(src_tree: pathlib.Path, ui_patches: dict) -> None:
     for rel, sentinel in V023_SENTINELS.items():
         if rel not in ui_patches:
@@ -208,7 +332,24 @@ def refresh_v023_safari_ui(src_tree: pathlib.Path, ui_patches: dict) -> None:
         if sentinel in text:
             print(f'[refresh] {rel}: already up-to-date')
             continue
-        updated = apply_unidiff_file(text, ui_patches[rel])
+        if (rel == 'chrome/browser/ui/browser_ui_prefs.cc'
+                and 'std::to_underlying(HeliumUiDensity::kSpacious)' in text):
+            updated = replace_exact_once(
+                text,
+                '  registry->RegisterBooleanPref(prefs::kHeliumMinimalLocationBar, false);',
+                '  registry->RegisterBooleanPref(prefs::kHeliumMinimalLocationBar, true);',
+                f'{rel}:kHeliumMinimalLocationBar',
+            )
+        elif (rel == 'chrome/browser/ui/layout_constants.cc'
+                and 'return touch_ui ? 36 : (spacious ? 36 : 28);' in text):
+            updated = replace_exact_once(
+                text,
+                '  return IsSpaciousUiDensity() ? 220 : 200;',
+                '  return IsSpaciousUiDensity() ? 236 : 200;',
+                f'{rel}:GetVerticalTabStripDefaultUncollapsedWidth',
+            )
+        else:
+            updated = apply_unidiff_file(text, ui_patches[rel])
         target.write_text(updated, encoding='utf-8', newline='\n')
         print(f'[refresh] {rel}: updated cleanly ({len(updated)} bytes)')
 
@@ -223,6 +364,61 @@ def copy_if_changed(src_path: pathlib.Path, dst_path: pathlib.Path, label: str) 
     dst_path.parent.mkdir(parents=True, exist_ok=True)
     dst_path.write_bytes(src_bytes)
     print(f'[refresh] {label}: copied cleanly ({len(src_bytes)} bytes)')
+
+
+def refresh_gn_args(src_tree: pathlib.Path) -> None:
+    args_path = src_tree / 'out' / 'Default' / 'args.gn'
+    if not args_path.is_file():
+        print('[refresh] out/Default/args.gn: not present yet (will be generated normally)')
+        return
+
+    desired_keys = (
+        'enable_winsparkle',
+        'winsparkle_authenticode_org',
+        'winsparkle_ed_key',
+    )
+    desired_lines = {}
+    for raw_line in (ROOT_DIR / 'flags.windows.gn').read_text(encoding='utf-8').splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith('#'):
+            continue
+        key = line.split('=', 1)[0].strip()
+        if key in desired_keys:
+            desired_lines[key] = line
+
+    if len(desired_lines) != len(desired_keys):
+        missing = [k for k in desired_keys if k not in desired_lines]
+        raise RuntimeError(f'Missing WinSparkle flags in flags.windows.gn: {missing}')
+
+    orig_text = args_path.read_text(encoding='utf-8')
+    lines = orig_text.splitlines(keepends=True)
+    seen = set()
+    updated_lines = []
+    for line in lines:
+        stripped = line.strip()
+        key = stripped.split('=', 1)[0].strip() if '=' in stripped and not stripped.startswith('#') else ''
+        if key in desired_lines:
+            ending = '\n' if line.endswith('\n') else ''
+            updated_lines.append(desired_lines[key] + ending)
+            seen.add(key)
+        else:
+            updated_lines.append(line)
+
+    for key in desired_keys:
+        if key not in seen:
+            if updated_lines and not updated_lines[-1].endswith('\n'):
+                updated_lines[-1] += '\n'
+            updated_lines.append(desired_lines[key] + '\n')
+
+    new_text = ''.join(updated_lines)
+    if new_text == orig_text:
+        print('[refresh] out/Default/args.gn: already up-to-date')
+        return
+
+    args_path.write_text(new_text, encoding='utf-8', newline='\n')
+    build_ninja = src_tree / 'out' / 'Default' / 'build.ninja'
+    build_ninja.unlink(missing_ok=True)
+    print('[refresh] out/Default/args.gn: updated WinSparkle flags and cleared build.ninja for gn gen')
 
 
 def refresh_version(src_tree: pathlib.Path) -> None:
@@ -256,19 +452,25 @@ def main() -> None:
         HELIUM_REPO / 'patches' / 'helium' / 'ui' / 'astero-new-tab-page.patch')
     hist_patches = load_patch_map(
         HELIUM_REPO / 'patches' / 'helium' / 'ui' / 'astero-history-style.patch')
+    settings_patches = load_patch_map(
+        HELIUM_REPO / 'patches' / 'helium' / 'ui' / 'astero-settings-style.patch')
     v023_patches = load_patch_map(
         HELIUM_REPO / 'patches' / 'helium' / 'ui' / 'astero-v023-safari-ui.patch')
 
     refresh_app_css(src_tree, ntp_patches)
-    refresh_app_ts(src_tree)
+    refresh_app_html(src_tree, ntp_patches)
+    refresh_app_ts(src_tree, ntp_patches)
     refresh_history_css(src_tree, hist_patches)
+    refresh_settings_css(src_tree, settings_patches)
     refresh_v023_safari_ui(src_tree, v023_patches)
 
-    copy_if_changed(
-        HELIUM_REPO / 'chromium' / 'components' / 'helium_services' / 'helium_services_helpers.cc',
-        src_tree / 'components' / 'helium_services' / 'helium_services_helpers.cc',
-        'components/helium_services/helium_services_helpers.cc',
-    )
+    for rel in OVERLAY_CPP_FILES:
+        copy_if_changed(
+            HELIUM_REPO / 'chromium' / rel,
+            src_tree / rel,
+            rel,
+        )
+
     for src_name, dst_rel in SHIELD_ICON_MAPPINGS:
         copy_if_changed(
             HELIUM_REPO / 'resources' / 'shield' / src_name,
@@ -276,8 +478,9 @@ def main() -> None:
             dst_rel,
         )
 
+    refresh_gn_args(src_tree)
     refresh_version(src_tree)
-    print('[refresh] All ASTERO v0.23.0.2 files verified and refreshed.')
+    print('[refresh] All ASTERO v0.23.0.3 files verified and refreshed.')
 
 
 if __name__ == '__main__':

@@ -9,14 +9,18 @@
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
    registry->RegisterTimePref(prefs::kPdfInfoBarLastShown, base::Time());
-@@ -142,7 +142,7 @@
+@@ -142,9 +142,9 @@
  
    registry->RegisterBooleanPref(prefs::kHeliumNativeFrameMaterials, false);
  
 -  registry->RegisterBooleanPref(prefs::kHeliumCenteredLocationBar, false);
+-
+-  registry->RegisterBooleanPref(prefs::kHeliumMinimalLocationBar, false);
 +  registry->RegisterBooleanPref(prefs::kHeliumCenteredLocationBar, true);
++
++  registry->RegisterBooleanPref(prefs::kHeliumMinimalLocationBar, true);
  
-   registry->RegisterBooleanPref(prefs::kHeliumMinimalLocationBar, false);
+   registry->RegisterBooleanPref(prefs::kHeliumShowProgressBar, true);
  
 @@ -268,7 +268,7 @@
  #endif
@@ -99,6 +103,14 @@
      case LayoutConstant::kToolbarButtonIconSize:
        return touch_ui ? kDefaultTouchableIconSize
                        : kDefaultIconSizeChromeRefresh;
+@@ -325,5 +327,5 @@
+ }
+ 
+ int GetVerticalTabStripDefaultUncollapsedWidth() {
+-  return IsSpaciousUiDensity() ? 220 : 200;
+-}
++  return IsSpaciousUiDensity() ? 236 : 200;
++}
 --- a/chrome/browser/ui/tabs/tab_style.cc
 +++ b/chrome/browser/ui/tabs/tab_style.cc
 @@ -28,7 +28,7 @@
@@ -803,3 +815,100 @@
    } else if (key.user_color_source ==
                   ui::ColorProviderKey::UserColorSource::kAccent &&
               key.user_color.has_value()) {
+--- a/chrome/browser/ui/tabs/tab_strip_prefs.cc
++++ b/chrome/browser/ui/tabs/tab_strip_prefs.cc
+@@ -36,7 +36,7 @@
+                              base::Time());
+ 
+   registry->RegisterIntegerPref(prefs::kHeliumLayout,
+-                                std::to_underlying(HeliumLayoutType::kClassic));
++                                std::to_underlying(HeliumLayoutType::kVertical));
+   registry->RegisterBooleanPref(prefs::kHeliumVerticalRightAligned, false);
+   registry->RegisterBooleanPref(prefs::kHeliumZenMode, false);
+   registry->RegisterBooleanPref(prefs::kHeliumZenModeSidebarPinned, false);
+--- a/chrome/browser/ui/views/toolbar/browser_app_menu_button.cc
++++ b/chrome/browser/ui/views/toolbar/browser_app_menu_button.cc
+@@ -173,8 +173,15 @@
+ }
+ 
+ void BrowserAppMenuButton::UpdateInkdrop() {
+-  ConfigureToolbarInkdropForRefresh2023(this, kColorToolbarInkDropHover,
+-                                        kColorToolbarInkDropRipple);
++  if (type_and_severity_.type ==
++          AppMenuIconController::IconType::kUpgradeNotification &&
++      IsLabelPresentAndVisible()) {
++    ConfigureToolbarInkdropForRefresh2023(this, kColorAppMenuChipInkDropHover,
++                                          kColorAppMenuChipInkDropRipple);
++  } else {
++    ConfigureToolbarInkdropForRefresh2023(this, kColorToolbarInkDropHover,
++                                          kColorToolbarInkDropRipple);
++  }
+ }
+ 
+ bool BrowserAppMenuButton::IsLabelPresentAndVisible() const {
+@@ -193,6 +200,16 @@
+ }
+ 
+ SkColor BrowserAppMenuButton::GetForegroundColor(ButtonState state) const {
++  if (type_and_severity_.type ==
++          AppMenuIconController::IconType::kUpgradeNotification &&
++      IsLabelPresentAndVisible()) {
++    const auto* const color_provider = GetColorProvider();
++    if (type_and_severity_.use_primary_colors) {
++      return color_provider->GetColor(kColorAppMenuExpandedForegroundPrimary);
++    }
++    return color_provider->GetColor(kColorAppMenuExpandedForegroundDefault);
++  }
++
+   return ToolbarButton::GetForegroundColor(state);
+ }
+ 
+@@ -205,19 +222,45 @@
+ }
+ 
+ bool BrowserAppMenuButton::ShouldPaintBorder() const {
+-  return true;
++  return type_and_severity_.type !=
++             AppMenuIconController::IconType::kUpgradeNotification ||
++         !IsLabelPresentAndVisible();
+ }
+ 
+ void BrowserAppMenuButton::UpdateLayoutInsets() {
+-  SetLayoutInsets(::GetLayoutInsets(TOOLBAR_BUTTON));
+-  SetHorizontalAlignment(gfx::ALIGN_CENTER);
++  if (type_and_severity_.type ==
++          AppMenuIconController::IconType::kUpgradeNotification &&
++      IsLabelPresentAndVisible()) {
++    SetLayoutInsets(::GetLayoutInsets(BROWSER_APP_MENU_CHIP_PADDING));
++    SetHorizontalAlignment(gfx::ALIGN_RIGHT);
++  } else {
++    SetLayoutInsets(::GetLayoutInsets(TOOLBAR_BUTTON));
++    SetHorizontalAlignment(gfx::ALIGN_CENTER);
++  }
+ }
+ 
+ std::optional<SkColor> BrowserAppMenuButton::GetHighlightTextColor() const {
++  if (type_and_severity_.type ==
++          AppMenuIconController::IconType::kUpgradeNotification &&
++      IsLabelPresentAndVisible()) {
++    const auto* const color_provider = GetColorProvider();
++    if (type_and_severity_.use_primary_colors) {
++      return color_provider->GetColor(kColorAppMenuExpandedForegroundPrimary);
++    }
++    return color_provider->GetColor(kColorAppMenuExpandedForegroundDefault);
++  }
+   return std::nullopt;
+ }
+ 
+ std::optional<SkColor> BrowserAppMenuButton::GetHighlightColor() const {
++  if (type_and_severity_.type ==
++          AppMenuIconController::IconType::kUpgradeNotification &&
++      type_and_severity_.severity != AppMenuIconController::Severity::kNone) {
++    const auto* const color_provider = GetColorProvider();
++    return color_provider->GetColor(type_and_severity_.use_primary_colors
++                                        ? kColorAppMenuHighlightPrimary
++                                        : kColorAppMenuHighlightDefault);
++  }
+   return std::nullopt;
+ }
+ 
