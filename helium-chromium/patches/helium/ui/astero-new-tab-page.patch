@@ -10,7 +10,7 @@
  }
  
  :host([show-background-image_]) {
-@@ -598,14 +601,918 @@
+@@ -598,14 +601,986 @@
    display: flex;
    flex-direction: column;
    height: 100%;
@@ -258,6 +258,20 @@
 +  border-color: rgba(167, 243, 208, 0.58);
 +}
 +
++.astero-dock-share {
++  color: #e0ecff;
++  background: linear-gradient(135deg, rgba(99, 132, 255, 0.24),
++      rgba(56, 189, 248, 0.20));
++  border-color: rgba(147, 197, 253, 0.40);
++  box-shadow: 0 2px 14px rgba(99, 132, 255, 0.18);
++}
++
++.astero-dock-share:hover {
++  background: linear-gradient(135deg, rgba(99, 132, 255, 0.36),
++      rgba(56, 189, 248, 0.30));
++  border-color: rgba(191, 219, 254, 0.58);
++}
++
 +#asteroBrandRow {
 +  display: flex;
 +  align-items: center;
@@ -337,7 +351,8 @@
 +  background: #5f6368;
 +}
 +
-+#asteroSessionsDrawer {
++#asteroSessionsDrawer,
++#asteroShareDrawer {
 +  position: fixed;
 +  inset: 0 0 0 auto;
 +  width: min(440px, 94vw);
@@ -354,17 +369,58 @@
 +  box-sizing: border-box;
 +}
 +
-+#asteroSessionsDrawer[open] {
++#asteroSessionsDrawer[open],
++#asteroShareDrawer[open] {
 +  transform: translateX(0);
 +}
 +
-+#asteroSessionsBody {
++#asteroSessionsBody,
++#asteroShareBody {
 +  flex: 1;
 +  overflow-y: auto;
 +  padding: 14px 18px 20px;
 +  display: flex;
 +  flex-direction: column;
 +  gap: 16px;
++}
++
++.astero-share-tabs-box {
++  display: flex;
++  flex-direction: column;
++  gap: 6px;
++  max-height: 185px;
++  overflow-y: auto;
++}
++
++.astero-share-tab-row {
++  display: flex;
++  align-items: center;
++  gap: 9px;
++  padding: 7px 10px;
++  border-radius: 9px;
++  background: rgba(255, 255, 255, 0.04);
++  border: 0.5px solid rgba(215, 228, 255, 0.10);
++  font-size: 12px;
++  cursor: pointer;
++}
++
++.astero-share-tab-row input {
++  accent-color: #7da2ff;
++  flex-shrink: 0;
++}
++
++.astero-share-tab-title {
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++  flex: 1;
++}
++
++.astero-share-status {
++  font-size: 11.5px;
++  color: #6ee7b7;
++  margin: 0;
++  word-break: break-all;
 +}
 +
 +.astero-sec-title {
@@ -596,7 +652,8 @@
 +}
 +
 +#asteroAiHeader,
-+#asteroSessionsHeader {
++#asteroSessionsHeader,
++#asteroShareHeader {
 +  display: flex;
 +  align-items: center;
 +  justify-content: space-between;
@@ -606,14 +663,16 @@
 +}
 +
 +#asteroAiTitle,
-+#asteroSessionsTitle {
++#asteroSessionsTitle,
++#asteroShareTitle {
 +  font-size: 15px;
 +  font-weight: 700;
 +  letter-spacing: -0.01em;
 +}
 +
 +#asteroAiHeaderActions,
-+#asteroSessionsHeaderActions {
++#asteroSessionsHeaderActions,
++#asteroShareHeaderActions {
 +  display: flex;
 +  align-items: center;
 +  gap: 6px;
@@ -848,7 +907,8 @@
 +  }
 +
 +  :host(:not([show-background-image_])) #asteroAiDrawer,
-+  :host(:not([show-background-image_])) #asteroSessionsDrawer {
++  :host(:not([show-background-image_])) #asteroSessionsDrawer,
++  :host(:not([show-background-image_])) #asteroShareDrawer {
 +    background: rgba(248, 249, 252, 0.94);
 +    color: #111215;
 +    border-left-color: rgba(0, 0, 0, 0.10);
@@ -861,9 +921,17 @@
 +    box-shadow: none;
 +  }
 +
++  :host(:not([show-background-image_])) .astero-dock-share {
++    color: #1d4ed8;
++    background: rgba(59, 130, 246, 0.12);
++    border-color: rgba(59, 130, 246, 0.30);
++    box-shadow: none;
++  }
++
 +  :host(:not([show-background-image_])) #asteroActiveSessionPill,
 +  :host(:not([show-background-image_])) .astero-session-card,
 +  :host(:not([show-background-image_])) #asteroSessionForm,
++  :host(:not([show-background-image_])) .astero-share-tab-row,
 +  :host(:not([show-background-image_])) .astero-privacy-row {
 +    color: #111215;
 +    background: rgba(0, 0, 0, 0.04);
@@ -933,7 +1001,7 @@
 +}
 --- a/chrome/browser/resources/new_tab_page/app.html
 +++ b/chrome/browser/resources/new_tab_page/app.html
-@@ -5,6 +5,308 @@
+@@ -5,6 +5,399 @@
        <slot name="backgroundImage"></slot>
      </div>
      <div id="rhsContent" @scroll="${this.onRhsContentScroll_}">
@@ -1021,6 +1089,18 @@
 +                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
 +                </svg>
 +                <span>${this.asteroDockSessions_}</span>
++              </button>
++              <button type="button" class="astero-dock-btn astero-dock-share"
++                  @click="${this.onAsteroShareToggleClick_}">
++                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
++                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                  <circle cx="18" cy="5" r="3"></circle>
++                  <circle cx="6" cy="12" r="3"></circle>
++                  <circle cx="18" cy="19" r="3"></circle>
++                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
++                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
++                </svg>
++                <span>${this.asteroDockShare_}</span>
 +              </button>
 +            </nav>
 +          </div>
@@ -1238,6 +1318,85 @@
 +            </div>
 +          </div>
 +        </aside>
++        <aside id="asteroShareDrawer" ?open="${this.asteroShareOpen_}">
++          <div id="asteroShareHeader">
++            <span id="asteroShareTitle">${this.asteroShareTitle_}</span>
++            <div id="asteroShareHeaderActions">
++              <button type="button" class="astero-ai-mini-btn"
++                  @click="${this.onAsteroShareRefreshClick_}">${this.asteroShareRefresh_}</button>
++              <button type="button" class="astero-ai-mini-btn"
++                  @click="${this.onAsteroShareToggleClick_}">×</button>
++            </div>
++          </div>
++          <div id="asteroShareBody">
++            <div class="astero-privacy-list">
++              <div class="astero-sec-title">${this.asteroPackSecTitle_}</div>
++              <input type="text" class="astero-ai-field"
++                  .value="${this.asteroPackTitle_}"
++                  @input="${this.onAsteroPackTitleInput_}"
++                  placeholder="${this.asteroPackTitlePh_}">
++              <div class="astero-share-tabs-box">
++                ${this.asteroOpenTabs_.map((tab, idx) => html`
++                  <label class="astero-share-tab-row">
++                    <input type="checkbox" data-idx="${idx}"
++                        .checked="${tab.selected}"
++                        @change="${this.onAsteroPackTabToggleChange_}">
++                    <span class="astero-share-tab-title" title="${tab.url}">${tab.title}</span>
++                  </label>
++                `)}
++              </div>
++              ${this.asteroOpenTabs_.length === 0 ? html`
++                <p class="astero-hint">${this.asteroPackEmpty_}</p>
++              ` : ''}
++              <div class="astero-ai-config-row">
++                <button type="button" class="astero-primary-btn"
++                    @click="${this.onAsteroCopyPackClick_}">${this.asteroPackCopyBtn_}</button>
++              </div>
++              ${this.asteroShareStatus_ ? html`
++                <p class="astero-share-status">${this.asteroShareStatus_}</p>
++              ` : ''}
++            </div>
++            <div class="astero-privacy-list">
++              <div class="astero-sec-title">${this.asteroImportTitle_}</div>
++              <input type="text" class="astero-ai-field"
++                  .value="${this.asteroImportUrl_}"
++                  @input="${this.onAsteroImportUrlInput_}"
++                  placeholder="https://barsikpg.github.io/astero-browser/s/#...">
++              <label class="astero-privacy-row">
++                <span>${this.asteroImportIsoLabel_}</span>
++                <input type="checkbox"
++                    .checked="${this.asteroImportIsolated_}"
++                    @change="${this.onAsteroImportIsolatedChange_}">
++              </label>
++              <button type="button" class="astero-ai-mini-btn"
++                  @click="${this.onAsteroImportPackClick_}">${this.asteroImportBtn_}</button>
++            </div>
++            <div class="astero-privacy-list">
++              <div class="astero-sec-title">${this.asteroCardsTitle_}</div>
++              <button type="button" class="astero-primary-btn"
++                  @click="${this.onAsteroCopyStatsCardClick_}">${this.asteroStatsCardBtn_}</button>
++              <label class="astero-privacy-row">
++                <span>${this.asteroShareBadgeLabel_}</span>
++                <input type="checkbox"
++                    .checked="${this.asteroShareBadgeOn_}"
++                    @change="${this.onAsteroShareBadgeChange_}">
++              </label>
++              <p class="astero-hint">${this.asteroCardsHint_}</p>
++            </div>
++            <div class="astero-privacy-list">
++              <div class="astero-sec-title">${this.asteroRefSecTitle_}</div>
++              <div class="astero-ai-config-row">
++                <input type="text" class="astero-ai-field"
++                    .value="${this.asteroRefCode_}"
++                    @input="${this.onAsteroRefCodeInput_}"
++                    placeholder="your-invite-code">
++                <button type="button" class="astero-ai-mini-btn"
++                    @click="${this.onAsteroRefCodeSaveClick_}">${this.asteroSessSave_}</button>
++              </div>
++              <p class="astero-hint">${this.asteroRefHint_}</p>
++            </div>
++          </div>
++        </aside>
 +      </div>
        ${this.lazyRender_ ? html`
          ${this.shortcutsEnabled_ ? html`
@@ -1253,7 +1412,7 @@
  import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
  import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
  import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
-@@ -181,6 +183,73 @@
+@@ -181,6 +183,97 @@
        // =======================================================================
  
        theme_: {type: Object},
@@ -1267,6 +1426,7 @@
 +      asteroDockUpdate_: {type: String},
 +      asteroDockAi_: {type: String},
 +      asteroDockSessions_: {type: String},
++      asteroDockShare_: {type: String},
 +      asteroTheme_: {type: String},
 +      asteroClock12h_: {type: Boolean},
 +      asteroAiDisabled_: {type: Boolean},
@@ -1324,10 +1484,33 @@
 +      asteroPrivGpcOn_: {type: Boolean},
 +      asteroPrivHttpsOn_: {type: Boolean},
 +      asteroFpRotated_: {type: Boolean},
++      asteroShareOpen_: {type: Boolean},
++      asteroShareTitle_: {type: String},
++      asteroShareRefresh_: {type: String},
++      asteroPackSecTitle_: {type: String},
++      asteroPackTitle_: {type: String},
++      asteroPackTitlePh_: {type: String},
++      asteroOpenTabs_: {type: Array},
++      asteroPackEmpty_: {type: String},
++      asteroPackCopyBtn_: {type: String},
++      asteroShareStatus_: {type: String},
++      asteroImportTitle_: {type: String},
++      asteroImportUrl_: {type: String},
++      asteroImportIsoLabel_: {type: String},
++      asteroImportIsolated_: {type: Boolean},
++      asteroImportBtn_: {type: String},
++      asteroCardsTitle_: {type: String},
++      asteroStatsCardBtn_: {type: String},
++      asteroShareBadgeLabel_: {type: String},
++      asteroShareBadgeOn_: {type: Boolean},
++      asteroCardsHint_: {type: String},
++      asteroRefSecTitle_: {type: String},
++      asteroRefCode_: {type: String},
++      asteroRefHint_: {type: String},
        showCustomize_: {type: Boolean},
        showCustomizeChromeText_: {type: Boolean},
        showWallpaperSearch_: {type: Boolean},
-@@ -342,6 +411,77 @@
+@@ -342,6 +435,108 @@
        loadTimeData.getBoolean('searchboxShowComposebox');
  
    protected accessor theme_: Theme|null = null;
@@ -1341,6 +1524,7 @@
 +  protected accessor asteroDockUpdate_: string = '';
 +  protected accessor asteroDockAi_: string = '';
 +  protected accessor asteroDockSessions_: string = '';
++  protected accessor asteroDockShare_: string = '';
 +  protected accessor asteroTheme_: string = 'space';
 +  protected accessor asteroClock12h_: boolean = false;
 +  protected accessor asteroAiDisabled_: boolean = false;
@@ -1398,6 +1582,36 @@
 +  protected accessor asteroPrivGpcOn_: boolean = true;
 +  protected accessor asteroPrivHttpsOn_: boolean = true;
 +  protected accessor asteroFpRotated_: boolean = false;
++  protected accessor asteroShareOpen_: boolean = false;
++  protected accessor asteroShareTitle_: string = '';
++  protected accessor asteroShareRefresh_: string = '';
++  protected accessor asteroPackSecTitle_: string = '';
++  protected accessor asteroPackTitle_: string = '';
++  protected accessor asteroPackTitlePh_: string = '';
++  protected accessor asteroOpenTabs_: Array<{title: string, url: string, selected: boolean}> = [];
++  protected accessor asteroPackEmpty_: string = '';
++  protected accessor asteroPackCopyBtn_: string = '';
++  protected accessor asteroShareStatus_: string = '';
++  protected accessor asteroImportTitle_: string = '';
++  protected accessor asteroImportUrl_: string = '';
++  protected accessor asteroImportIsoLabel_: string = '';
++  protected accessor asteroImportIsolated_: boolean = true;
++  protected accessor asteroImportBtn_: string = '';
++  protected accessor asteroCardsTitle_: string = '';
++  protected accessor asteroStatsCardBtn_: string = '';
++  protected accessor asteroShareBadgeLabel_: string = '';
++  protected accessor asteroShareBadgeOn_: boolean = true;
++  protected accessor asteroCardsHint_: string = '';
++  protected accessor asteroRefSecTitle_: string = '';
++  protected accessor asteroRefCode_: string = '';
++  protected accessor asteroRefHint_: string = '';
++  private asteroShareSessionsCount_: number = 0;
++  private asteroPackCopiedMsg_: string = '';
++  private asteroPackNeedTabsMsg_: string = '';
++  private asteroStatsCopiedMsg_: string = '';
++  private asteroImportDoneMsg_: string = '';
++  private asteroImportErrMsg_: string = '';
++  private asteroRefSavedMsg_: string = '';
 +  private asteroAiNeedKeyMsg_: string = '';
 +  private asteroAiErrPrefix_: string = '';
 +  private asteroKeydownHandler_ = (e: KeyboardEvent) => this.onAsteroKeydown_(e);
@@ -1405,7 +1619,7 @@
    protected accessor showCustomize_: boolean = false;
    protected accessor showCustomizeChromeText_: boolean = false;
    protected accessor showWallpaperSearch_: boolean = false;
-@@ -633,6 +773,56 @@
+@@ -633,6 +828,81 @@
      }
  
      this.initializeContextMenuAnimationState_();
@@ -1418,6 +1632,7 @@
 +    this.asteroDockUpdate_ = asteroUi.upd;
 +    this.asteroDockAi_ = asteroUi.ai;
 +    this.asteroDockSessions_ = asteroUi.sess;
++    this.asteroDockShare_ = asteroUi.share;
 +    this.asteroAiTitle_ = asteroUi.aiTitle;
 +    this.asteroAiClear_ = asteroUi.aiClear;
 +    this.asteroAiDisable_ = asteroUi.aiOff;
@@ -1450,10 +1665,34 @@
 +    this.asteroPrivHttps_ = asteroUi.privHttps;
 +    this.asteroPrivRotate_ = asteroUi.privRotate;
 +    this.asteroPrivRotated_ = asteroUi.privRotated;
++    this.asteroShareTitle_ = asteroUi.shareTitle;
++    this.asteroShareRefresh_ = asteroUi.shareRefresh;
++    this.asteroPackSecTitle_ = asteroUi.packSec;
++    this.asteroPackTitlePh_ = asteroUi.packPh;
++    this.asteroPackEmpty_ = asteroUi.packEmpty;
++    this.asteroPackCopyBtn_ = asteroUi.packCopy;
++    this.asteroImportTitle_ = asteroUi.impTitle;
++    this.asteroImportIsoLabel_ = asteroUi.impIso;
++    this.asteroImportBtn_ = asteroUi.impBtn;
++    this.asteroCardsTitle_ = asteroUi.cardsTitle;
++    this.asteroStatsCardBtn_ = asteroUi.statsBtn;
++    this.asteroShareBadgeLabel_ = asteroUi.badgeLbl;
++    this.asteroCardsHint_ = asteroUi.cardsHint;
++    this.asteroRefSecTitle_ = asteroUi.refSec;
++    this.asteroRefHint_ = asteroUi.refHint;
++    this.asteroPackCopiedMsg_ = asteroUi.packCopied;
++    this.asteroPackNeedTabsMsg_ = asteroUi.packNeed;
++    this.asteroStatsCopiedMsg_ = asteroUi.statsCopied;
++    this.asteroImportDoneMsg_ = asteroUi.impDone;
++    this.asteroImportErrMsg_ = asteroUi.impErr;
++    this.asteroRefSavedMsg_ = asteroUi.refSaved;
 +    this.loadAsteroPrefs_();
 +    void this.loadAsteroSessionsState_();
 +    if (window.location.hash === '#sessions') {
 +      this.asteroSessionsOpen_ = true;
++    } else if (window.location.hash === '#share') {
++      this.asteroShareOpen_ = true;
++      void this.loadAsteroShareState_();
 +    }
 +    this.updateAsteroClock_();
 +    window.addEventListener('keydown', this.asteroKeydownHandler_);
@@ -1462,7 +1701,7 @@
    }
  
    override disconnectedCallback() {
-@@ -653,6 +843,11 @@
+@@ -653,6 +923,11 @@
          this.setActionChipsVisibilityListenerId_!);
      this.callbackRouter_.removeListener(this.footerVisibilityUpdatedListener_!);
      this.eventTracker_.removeAll();
@@ -1474,7 +1713,7 @@
    }
  
    override willUpdate(changedProperties: PropertyValues<this>) {
-@@ -1646,6 +1841,561 @@
+@@ -1646,6 +1921,853 @@
     */
    protected onUndoButtonClick_() {}
  
@@ -1483,7 +1722,7 @@
 +    const fb = {
 +      slogan: 'ASTERO — your data is as unreachable as the stars',
 +      hist: 'History', dl: 'Downloads', ext: 'Extensions',
-+      set: 'Settings', upd: 'Update ASTERO', ai: 'AI Navigator', sess: 'Sessions',
++      set: 'Settings', upd: 'Update ASTERO', ai: 'AI Navigator', sess: 'Sessions', share: 'Share',
 +      aiTitle: 'ASTERO AI Navigator', aiClear: 'Clear',
 +      aiOff: 'Turn Off', aiPh: 'Ask anything or paste text... (Enter to send)',
 +      aiSend: 'Send', aiCopy: 'Copy', aiCopied: 'Copied',
@@ -1505,13 +1744,34 @@
 +      privHttps: 'HTTPS-First balanced upgrades',
 +      privRotate: 'Rotate all fingerprint seeds now',
 +      privRotated: 'Fingerprint seeds rotated!',
++      shareTitle: 'ASTERO Share & Tab Packs',
++      shareRefresh: 'Refresh',
++      packSec: 'Share Open Tabs (Zero-Server Pack)',
++      packPh: 'Pack title (e.g. Research, Tools, PC Build)',
++      packEmpty: 'Open one or more websites in this window, then click Refresh.',
++      packCopy: 'Copy Tab Pack Link',
++      packCopied: 'Tab Pack link copied! Send it anywhere — servers never see your tabs.',
++      packNeed: 'Select at least one open website tab first.',
++      impTitle: 'Open a Shared ASTERO Tab Pack',
++      impIso: 'Open all pack tabs inside a fresh Isolated Session',
++      impBtn: 'Open Tab Pack',
++      impDone: 'Opened tabs from pack: ',
++      impErr: 'Paste a valid ASTERO Tab Pack link (.../s/#...).',
++      cardsTitle: 'Screenshot, Quote & Privacy Cards',
++      statsBtn: 'Copy ASTERO Privacy Card (PNG)',
++      statsCopied: 'Privacy Card PNG copied — paste with Ctrl+V anywhere!',
++      badgeLbl: 'Show subtle ASTERO badge on screenshot & quote cards',
++      cardsHint: 'Right-click any page for Capture ASTERO Screenshot, or select text for Copy as ASTERO Quote Card.',
++      refSec: 'ASTERO Shield VPN Invite Code (Upcoming)',
++      refHint: 'Optional handle attached to shared Tab Packs (+7 free VPN days for both when ASTERO VPN launches).',
++      refSaved: 'Invite code saved.',
 +    };
 +    const t: Record<string, typeof fb> = {
 +      en: fb,
 +      ru: {
 +        slogan: 'ASTERO — твои данные так же недосягаемы, как звёзды',
 +        hist: 'История', dl: 'Загрузки', ext: 'Расширения',
-+        set: 'Настройки', upd: 'Обновить ASTERO', ai: 'ИИ-штурман', sess: 'Сессии',
++        set: 'Настройки', upd: 'Обновить ASTERO', ai: 'ИИ-штурман', sess: 'Сессии', share: 'Поделиться',
 +        aiTitle: 'ASTERO ИИ-штурман', aiClear: 'Очистить',
 +        aiOff: 'Выключить', aiPh: 'Спросите или вставьте текст... (Enter — отправить)',
 +        aiSend: 'Отправить', aiCopy: 'Копировать', aiCopied: 'Скопировано',
@@ -1533,6 +1793,27 @@
 +        privHttps: 'Режим HTTPS-First для сайтов',
 +        privRotate: 'Обновить отпечатки всех сессий',
 +        privRotated: 'Отпечатки обновлены!',
++        shareTitle: 'ASTERO Поделиться и Подборки',
++        shareRefresh: 'Обновить',
++        packSec: 'Поделиться открытыми вкладками (без сервера)',
++        packPh: 'Название подборки (напр. Учёба, Сборка ПК, Полезное)',
++        packEmpty: 'Откройте один или несколько сайтов в этом окне и нажмите «Обновить».',
++        packCopy: 'Скопировать ссылку подборки',
++        packCopied: 'Ссылка подборки скопирована! Отправьте другу — сервер не видит ваши вкладки.',
++        packNeed: 'Выберите хотя бы одну открытую вкладку.',
++        impTitle: 'Открыть чужую подборку ASTERO',
++        impIso: 'Открыть всю подборку в новой Изолированной Сессии',
++        impBtn: 'Открыть подборку',
++        impDone: 'Открыто вкладок из подборки: ',
++        impErr: 'Вставьте корректную ссылку подборки ASTERO (.../s/#...).',
++        cardsTitle: 'Красивые скриншоты, цитаты и карточка щита',
++        statsBtn: 'Скопировать карточку Щита приватности (PNG)',
++        statsCopied: 'Карточка PNG скопирована — вставляйте по Ctrl+V в Telegram или Discord!',
++        badgeLbl: 'Показывать аккуратный знак ASTERO на скриншотах и цитатах',
++        cardsHint: 'ПКМ по любой странице → «Красивый скриншот ASTERO», или выделите текст → «Карточка цитаты ASTERO».',
++        refSec: 'Код приглашения для будущего ASTERO VPN',
++        refHint: 'Опционально добавляется в ваши ссылки подборок (+7 дней бесплатного VPN обоим при запуске ASTERO Shield VPN).',
++        refSaved: 'Код приглашения сохранён.',
 +      },
 +      uk: {
 +        ...fb,
@@ -1644,6 +1925,7 @@
 +      this.asteroAiOpen_ = !this.asteroAiOpen_;
 +      if (this.asteroAiOpen_) {
 +        this.asteroSessionsOpen_ = false;
++        this.asteroShareOpen_ = false;
 +      }
 +    }
 +  }
@@ -1689,7 +1971,249 @@
 +    this.asteroSessionsOpen_ = !this.asteroSessionsOpen_;
 +    if (this.asteroSessionsOpen_) {
 +      this.asteroAiOpen_ = false;
++      this.asteroShareOpen_ = false;
 +      void this.loadAsteroSessionsState_();
++    }
++  }
++
++  private applyAsteroSharePayload_(data: Record<string, unknown>) {
++    this.asteroShareBadgeOn_ = Boolean(data['shareBadgeEnabled']);
++    this.asteroRefCode_ = typeof data['referralCode'] === 'string' ? data['referralCode'] : '';
++    this.asteroShareSessionsCount_ = Number(data['sessionsCount'] ?? 0);
++    const rawTabs = data['tabs'];
++    if (Array.isArray(rawTabs)) {
++      this.asteroOpenTabs_ = rawTabs.map(entry => {
++        const rec = entry as Record<string, unknown>;
++        return {
++          title: String(rec['title'] ?? ''),
++          url: String(rec['url'] ?? ''),
++          selected: true,
++        };
++      });
++    }
++  }
++
++  private async loadAsteroShareState_() {
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>('asteroGetShareState');
++      this.applyAsteroSharePayload_(data);
++    } catch {}
++  }
++
++  protected onAsteroShareToggleClick_() {
++    this.asteroShareOpen_ = !this.asteroShareOpen_;
++    if (this.asteroShareOpen_) {
++      this.asteroAiOpen_ = false;
++      this.asteroSessionsOpen_ = false;
++      void this.loadAsteroShareState_();
++    }
++  }
++
++  protected onAsteroShareRefreshClick_() {
++    void this.loadAsteroShareState_();
++  }
++
++  protected onAsteroPackTitleInput_(e: Event) {
++    this.asteroPackTitle_ = (e.currentTarget as HTMLInputElement).value;
++  }
++
++  protected onAsteroPackTabToggleChange_(e: Event) {
++    const input = e.currentTarget as HTMLInputElement;
++    const idx = Number(input.dataset['idx'] ?? '-1');
++    this.asteroOpenTabs_ = this.asteroOpenTabs_.map(
++        (tab, i) => i === idx ? {...tab, selected: input.checked} : tab);
++  }
++
++  private asteroB64UrlEncode_(bytes: Uint8Array): string {
++    let bin = '';
++    for (const b of bytes) {
++      bin += String.fromCharCode(b);
++    }
++    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
++  }
++
++  private asteroB64UrlDecode_(str: string): ArrayBuffer {
++    const pad = str.length % 4 ? '='.repeat(4 - (str.length % 4)) : '';
++    const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/') + pad);
++    const buf = new ArrayBuffer(bin.length);
++    const out = new Uint8Array(buf);
++    for (let i = 0; i < bin.length; i++) {
++      out[i] = bin.charCodeAt(i);
++    }
++    return buf;
++  }
++
++  protected async onAsteroCopyPackClick_() {
++    const chosen = this.asteroOpenTabs_.filter(t => t.selected);
++    if (chosen.length === 0) {
++      this.asteroShareStatus_ = this.asteroPackNeedTabsMsg_;
++      return;
++    }
++    const payload: Record<string, unknown> = {
++      t: this.asteroPackTitle_.trim() || 'ASTERO Tab Pack',
++      u: chosen.map(t => [t.title.slice(0, 80), t.url]),
++    };
++    const ref = this.asteroRefCode_.trim();
++    if (ref) {
++      payload['r'] = ref;
++    }
++    const jsonBytes = new TextEncoder().encode(JSON.stringify(payload));
++    const rawBuf = new ArrayBuffer(jsonBytes.byteLength);
++    new Uint8Array(rawBuf).set(jsonBytes);
++    let encoded = `j:${this.asteroB64UrlEncode_(jsonBytes)}`;
++    try {
++      const cs = new CompressionStream('deflate-raw');
++      const writer = cs.writable.getWriter();
++      void writer.write(rawBuf);
++      void writer.close();
++      const compressed = new Uint8Array(await new Response(cs.readable).arrayBuffer());
++      if (compressed.length < jsonBytes.length) {
++        encoded = `z:${this.asteroB64UrlEncode_(compressed)}`;
++      }
++    } catch {}
++    const fullUrl = `https://barsikpg.github.io/astero-browser/s/#${encoded}`;
++    try {
++      await navigator.clipboard.writeText(fullUrl);
++      this.asteroShareStatus_ = `${this.asteroPackCopiedMsg_}\n${fullUrl}`;
++    } catch {
++      this.asteroShareStatus_ = fullUrl;
++    }
++  }
++
++  protected onAsteroImportUrlInput_(e: Event) {
++    this.asteroImportUrl_ = (e.currentTarget as HTMLInputElement).value;
++  }
++
++  protected onAsteroImportIsolatedChange_(e: Event) {
++    this.asteroImportIsolated_ = (e.currentTarget as HTMLInputElement).checked;
++  }
++
++  protected async onAsteroImportPackClick_() {
++    const rawInput = this.asteroImportUrl_.trim();
++    const hashIdx = rawInput.indexOf('#');
++    const fragment = (hashIdx >= 0 ? rawInput.slice(hashIdx + 1) : rawInput).trim();
++    if (!fragment) {
++      this.asteroShareStatus_ = this.asteroImportErrMsg_;
++      return;
++    }
++    try {
++      const isZip = fragment.startsWith('z:');
++      const body = (fragment.startsWith('z:') || fragment.startsWith('j:')) ?
++          fragment.slice(2) : fragment;
++      const bytes = this.asteroB64UrlDecode_(body);
++      let jsonText: string;
++      if (isZip) {
++        const ds = new DecompressionStream('deflate-raw');
++        const writer = ds.writable.getWriter();
++        void writer.write(bytes);
++        void writer.close();
++        jsonText = new TextDecoder().decode(await new Response(ds.readable).arrayBuffer());
++      } else {
++        jsonText = new TextDecoder().decode(bytes);
++      }
++      const parsed = JSON.parse(jsonText) as Record<string, unknown>;
++      const rawUrls = parsed['u'];
++      if (!Array.isArray(rawUrls) || rawUrls.length === 0) {
++        this.asteroShareStatus_ = this.asteroImportErrMsg_;
++        return;
++      }
++      const urls: string[] = [];
++      for (const item of rawUrls) {
++        const u = Array.isArray(item) ? String(item[1] ?? '') : String(item ?? '');
++        if (u.startsWith('https://') || u.startsWith('http://')) {
++          urls.push(u);
++        }
++      }
++      const packTitle = typeof parsed['t'] === 'string' ? parsed['t'] : 'Shared Pack';
++      const opened = await sendWithPromise<number>(
++          'asteroOpenTabPack', urls, this.asteroImportIsolated_, packTitle);
++      this.asteroShareStatus_ = `${this.asteroImportDoneMsg_}${opened}`;
++      this.asteroImportUrl_ = '';
++    } catch {
++      this.asteroShareStatus_ = this.asteroImportErrMsg_;
++    }
++  }
++
++  protected async onAsteroShareBadgeChange_(e: Event) {
++    const checked = (e.currentTarget as HTMLInputElement).checked;
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>(
++          'asteroSetSharePref', 'shareBadgeEnabled', checked);
++      this.applyAsteroSharePayload_(data);
++    } catch {}
++  }
++
++  protected onAsteroRefCodeInput_(e: Event) {
++    this.asteroRefCode_ = (e.currentTarget as HTMLInputElement).value;
++  }
++
++  protected async onAsteroRefCodeSaveClick_() {
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>(
++          'asteroSetSharePref', 'referralCode', this.asteroRefCode_.trim());
++      this.applyAsteroSharePayload_(data);
++      this.asteroShareStatus_ = this.asteroRefSavedMsg_;
++    } catch {}
++  }
++
++  protected async onAsteroCopyStatsCardClick_() {
++    const canvas = document.createElement('canvas');
++    canvas.width = 1120;
++    canvas.height = 500;
++    const ctx = canvas.getContext('2d');
++    if (!ctx) {
++      return;
++    }
++    const grad = ctx.createLinearGradient(0, 0, 1120, 500);
++    grad.addColorStop(0, '#070a14');
++    grad.addColorStop(1, '#141d34');
++    ctx.fillStyle = grad;
++    ctx.fillRect(0, 0, 1120, 500);
++    ctx.fillStyle = 'rgba(13, 17, 29, 0.92)';
++    ctx.strokeStyle = 'rgba(215, 228, 255, 0.16)';
++    ctx.lineWidth = 1.5;
++    ctx.beginPath();
++    ctx.roundRect(44, 44, 1032, 412, 20);
++    ctx.fill();
++    ctx.stroke();
++    ctx.fillStyle = '#7da2ff';
++    ctx.font = '600 15px system-ui, sans-serif';
++    ctx.fillText('ASTERO BROWSER  ·  PRIVACY SHIELD ACTIVE', 88, 108);
++    ctx.fillStyle = '#f3f5f9';
++    ctx.font = '700 32px system-ui, sans-serif';
++    ctx.fillText(this.asteroSlogan_, 88, 162, 944);
++    const stats = [
++      [String(Math.max(1, this.asteroShareSessionsCount_)), 'Isolated Sessions'],
++      [this.asteroPrivNoiseOn_ ? 'ON' : 'OFF', 'Per-Session Anti-FP'],
++      [this.asteroPrivWebrtcOn_ ? 'PROTECTED' : 'DEFAULT', 'WebRTC IP Guard'],
++    ];
++    stats.forEach((pair, idx) => {
++      const x = 88 + idx * 324;
++      ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
++      ctx.strokeStyle = 'rgba(215, 228, 255, 0.12)';
++      ctx.beginPath();
++      ctx.roundRect(x, 212, 298, 134, 14);
++      ctx.fill();
++      ctx.stroke();
++      ctx.fillStyle = '#34d399';
++      ctx.font = '700 34px system-ui, sans-serif';
++      ctx.fillText(pair[0] || '', x + 24, 272);
++      ctx.fillStyle = '#9aa3b8';
++      ctx.font = '500 16px system-ui, sans-serif';
++      ctx.fillText(pair[1] || '', x + 24, 314);
++    });
++    ctx.fillStyle = '#8f98ab';
++    ctx.font = '500 16px system-ui, sans-serif';
++    ctx.fillText('Native Chromium 159  ·  uBlock Origin  ·  Zero Telemetry', 88, 412);
++    ctx.fillStyle = '#c8d8ff';
++    ctx.font = '600 16px system-ui, sans-serif';
++    ctx.fillText('barsikpg.github.io/astero-browser', 762, 412);
++    const blob = await new Promise<Blob|null>(resolve => canvas.toBlob(resolve, 'image/png'));
++    if (blob && navigator.clipboard && typeof ClipboardItem !== 'undefined') {
++      try {
++        await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
++        this.asteroShareStatus_ = this.asteroStatsCopiedMsg_;
++      } catch {}
 +    }
 +  }
 +
@@ -1880,16 +2404,23 @@
 +      this.asteroAiOpen_ = !this.asteroAiOpen_;
 +      if (this.asteroAiOpen_) {
 +        this.asteroSessionsOpen_ = false;
++        this.asteroShareOpen_ = false;
 +      }
 +    } else if (e.altKey && e.key.toLowerCase() === 's') {
 +      e.preventDefault();
 +      this.onAsteroSessionsToggleClick_();
++    } else if (e.altKey && e.key.toLowerCase() === 'p') {
++      e.preventDefault();
++      this.onAsteroShareToggleClick_();
 +    } else if (e.key === 'Escape') {
 +      if (this.asteroAiOpen_) {
 +        this.asteroAiOpen_ = false;
 +      }
 +      if (this.asteroSessionsOpen_) {
 +        this.asteroSessionsOpen_ = false;
++      }
++      if (this.asteroShareOpen_) {
++        this.asteroShareOpen_ = false;
 +      }
 +    }
 +  }

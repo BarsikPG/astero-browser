@@ -143,6 +143,13 @@ SESSIONS_PRIVACY_SENTINELS = {
         'AsteroSessionsWebUIHandler',
 }
 
+SHARE_VIRAL_SENTINELS = {
+    'chrome/browser/renderer_context_menu/render_view_context_menu.cc':
+        'kIdcAsteroQuoteCard',
+    'chrome/browser/ui/toolbar/app_menu_model.cc':
+        'kIdcAsteroShareTabs',
+}
+
 OVERLAY_CPP_FILES = (
     'components/helium_services/helium_services_helpers.cc',
     'chrome/browser/win/winsparkle_glue.cc',
@@ -153,6 +160,8 @@ OVERLAY_CPP_FILES = (
     'brave/browser/ui/containers/astero_session_menu_model.cc',
     'brave/browser/ui/containers/astero_sessions_webui_handler.h',
     'brave/browser/ui/containers/astero_sessions_webui_handler.cc',
+    'brave/browser/ui/containers/astero_share_cards.h',
+    'brave/browser/ui/containers/astero_share_cards.cc',
     'brave/components/containers/core/browser/BUILD.gn',
     'brave/components/containers/core/browser/container_proxy_utils.h',
     'brave/components/containers/core/browser/container_proxy_utils.cc',
@@ -234,6 +243,7 @@ def refresh_app_css(src_tree: pathlib.Path, ntp_patches: dict) -> None:
             and '#asteroAiDrawer' in text
             and '#asteroSessionsDrawer' in text
             and '#asteroSessionsHeader' in text
+            and '#asteroShareDrawer' in text
             and ".astero-swatch[data-color='#1a73e8'] {\n  background: #1a73e8;" in text
             and "data-theme='nebula'" in text
             and 'padding-top: var(--ntp-one-google-bar-height);' not in text
@@ -266,6 +276,8 @@ def refresh_app_html(src_tree: pathlib.Path, ntp_patches: dict) -> None:
     if ('id="asteroAiDrawer"' in text
             and 'id="asteroSessionsDrawer"' in text
             and 'id="asteroSessionsHeader"' in text
+            and 'id="asteroShareDrawer"' in text
+            and 'onAsteroCopyPackClick_' in text
             and 'onAsteroSessionFormSubmit_' in text):
         print(f'[refresh] {rel}: already up-to-date')
         return
@@ -295,6 +307,8 @@ def refresh_app_ts(src_tree: pathlib.Path, ntp_patches: dict) -> None:
         "      target = `${searchBase}${encodeURIComponent(raw)}`;\n"
     )
     if ('onAsteroSessionFormSubmit_' in text
+            and 'onAsteroCopyPackClick_' in text
+            and 'asteroB64UrlDecode_(str: string): ArrayBuffer' in text
             and '// eslint-disable-next-line no-restricted-imports' in text
             and "import {sendWithPromise} from 'chrome://resources/js/cr.js';" in text
             and search_replacement in text):
@@ -451,6 +465,20 @@ def refresh_sessions_privacy(src_tree: pathlib.Path, sp_patches: dict) -> bool:
     return gn_changed
 
 
+def refresh_share_viral(src_tree: pathlib.Path, share_patches: dict) -> None:
+    for rel, sentinel in SHARE_VIRAL_SENTINELS.items():
+        if rel not in share_patches:
+            raise RuntimeError(f'Missing {rel} in astero-share-viral.patch')
+        target = src_tree / rel
+        text = target.read_text(encoding='utf-8')
+        if sentinel in text:
+            print(f'[refresh] {rel}: already up-to-date')
+            continue
+        updated = apply_unidiff_file(text, share_patches[rel])
+        target.write_text(updated, encoding='utf-8', newline='\n')
+        print(f'[refresh] {rel}: updated cleanly ({len(updated)} bytes)')
+
+
 def copy_if_changed(src_path: pathlib.Path, dst_path: pathlib.Path, label: str) -> bool:
     if not src_path.is_file():
         raise RuntimeError(f'Missing source asset: {src_path}')
@@ -556,6 +584,8 @@ def main() -> None:
         HELIUM_REPO / 'patches' / 'helium' / 'ui' / 'astero-v023-safari-ui.patch')
     sp_patches = load_patch_map(
         HELIUM_REPO / 'patches' / 'helium' / 'ui' / 'astero-sessions-privacy.patch')
+    share_patches = load_patch_map(
+        HELIUM_REPO / 'patches' / 'helium' / 'ui' / 'astero-share-viral.patch')
 
     refresh_app_css(src_tree, ntp_patches)
     refresh_app_html(src_tree, ntp_patches)
@@ -564,6 +594,7 @@ def main() -> None:
     refresh_settings_css(src_tree, settings_patches)
     refresh_v023_safari_ui(src_tree, v023_patches)
     gn_changed = refresh_sessions_privacy(src_tree, sp_patches)
+    refresh_share_viral(src_tree, share_patches)
 
     for rel in OVERLAY_CPP_FILES:
         changed = copy_if_changed(
@@ -588,7 +619,7 @@ def main() -> None:
             build_ninja.unlink()
             print('[refresh] Cleared out/Default/build.ninja so gn gen picks up updated BUILD.gn targets')
     refresh_version(src_tree)
-    print('[refresh] All ASTERO v0.23.0.5 files verified and refreshed.')
+    print('[refresh] All ASTERO v0.23.0.6 files verified and refreshed.')
 
 
 if __name__ == '__main__':

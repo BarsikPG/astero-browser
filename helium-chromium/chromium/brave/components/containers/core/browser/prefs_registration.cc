@@ -37,6 +37,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
   registry->RegisterDictionaryPref(prefs::kLocallyUsedContainers);
   registry->RegisterDictionaryPref(prefs::kNewTabTarget);
   registry->RegisterDictionaryPref(prefs::kContainerProxies);
+  registry->RegisterBooleanPref(prefs::kAsteroShareBadgeEnabled, true);
+  registry->RegisterStringPref(prefs::kAsteroReferralCode, std::string());
 }
 
 }  // namespace containers

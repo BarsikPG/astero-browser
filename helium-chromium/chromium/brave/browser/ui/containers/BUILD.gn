@@ -44,10 +44,13 @@ source_set("astero_menu") {
   sources = [
     "astero_session_menu_model.cc",
     "astero_session_menu_model.h",
+    "astero_share_cards.cc",
+    "astero_share_cards.h",
   ]
 
   deps = [
     "//base",
+    "//base:i18n",
     "//brave/browser/containers",
     "//brave/components/containers/core/browser",
     "//brave/components/containers/core/common",
@@ -59,8 +62,11 @@ source_set("astero_menu") {
     "//chrome/browser/ui/navigator",
     "//chrome/common:constants",
     "//components/prefs",
+    "//components/viz/common",
+    "//content/public/browser",
     "//skia",
     "//ui/base",
+    "//ui/base/clipboard",
     "//ui/gfx",
     "//ui/gfx/geometry",
     "//ui/menus",
@@ -76,6 +82,7 @@ source_set("astero_webui") {
 
   deps = [
     "//base",
+    "//base:i18n",
     "//brave/browser/containers",
     "//brave/components/containers/content/browser",
     "//brave/components/containers/core/browser",
@@ -84,6 +91,7 @@ source_set("astero_webui") {
     "//chrome/browser/profiles:profile",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/navigator",
+    "//chrome/browser/ui/tabs:tab_strip",
     "//chrome/common",
     "//chrome/common:constants",
     "//components/content_settings/core/browser",

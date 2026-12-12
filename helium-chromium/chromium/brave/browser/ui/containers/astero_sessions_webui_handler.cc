@@ -17,6 +17,7 @@
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "base/strings/stringprintf.h"
+#include "base/strings/utf_string_conversions.h"
 #include "base/time/time.h"
 #include "base/uuid.h"
 #include "brave/browser/containers/container_specifier_utils.h"
@@ -33,6 +34,7 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/common/webui_url_constants.h"
 #include "components/content_settings/core/browser/cookie_settings.h"
@@ -140,6 +142,18 @@ void AsteroSessionsWebUIHandler::RegisterMessages() {
       base::BindRepeating(
           &AsteroSessionsWebUIHandler::HandleRegenerateFingerprints,
           base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "asteroGetShareState",
+      base::BindRepeating(&AsteroSessionsWebUIHandler::HandleGetShareState,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "asteroOpenTabPack",
+      base::BindRepeating(&AsteroSessionsWebUIHandler::HandleOpenTabPack,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "asteroSetSharePref",
+      base::BindRepeating(&AsteroSessionsWebUIHandler::HandleSetSharePref,
+                          base::Unretained(this)));
 }
 
 void AsteroSessionsWebUIHandler::HandleGetState(const base::ListValue& args) {
@@ -338,6 +352,147 @@ void AsteroSessionsWebUIHandler::HandleRegenerateFingerprints(
   AllowJavascript();
   content::RegenerateHeliumNoiseTokens(profile_);
   ResolveJavascriptCallback(args[0], base::Value(BuildStateDict()));
+}
+
+void AsteroSessionsWebUIHandler::HandleGetShareState(
+    const base::ListValue& args) {
+  if (args.empty() || !profile_) {
+    return;
+  }
+  AllowJavascript();
+  ResolveJavascriptCallback(args[0], base::Value(BuildShareStateDict()));
+}
+
+void AsteroSessionsWebUIHandler::HandleOpenTabPack(
+    const base::ListValue& args) {
+  if (args.size() < 2 || !profile_ || !args[1].is_list()) {
+    return;
+  }
+  AllowJavascript();
+
+  const bool in_new_session = args.size() >= 3 && args[2].is_bool() &&
+                              args[2].GetBool();
+  std::string session_name =
+      args.size() >= 4 && args[3].is_string()
+          ? std::string(base::TrimWhitespaceASCII(args[3].GetString(),
+                                                  base::TRIM_ALL))
+          : std::string();
+
+  std::string container_id;
+  if (in_new_session && !profile_->IsOffTheRecord() &&
+      base::FeatureList::IsEnabled(features::kContainers)) {
+    if (!session_name.empty()) {
+      PrefService* prefs = profile_->GetPrefs();
+      auto list = GetContainersFromPrefs(*prefs);
+      container_id = base::Uuid::GenerateRandomV4().AsLowercaseString();
+      list.push_back(mojom::Container::New(container_id, session_name,
+                                           mojom::Icon::kPersonal,
+                                           SkColorSetRGB(0x1A, 0x73, 0xE8)));
+      SetContainersToPrefs(list, *prefs);
+    } else if (auto* service =
+                   ContainersServiceFactory::GetForProfile(profile_)) {
+      if (auto temp = service->CreateAndPersistTemporaryContainer()) {
+        container_id = temp->id;
+      }
+    }
+  }
+
+  int opened = 0;
+  constexpr int kMaxPackTabs = 30;
+  for (const base::Value& entry : args[1].GetList()) {
+    if (opened >= kMaxPackTabs) {
+      break;
+    }
+    if (!entry.is_string()) {
+      continue;
+    }
+    const GURL url(entry.GetString());
+    if (!url.is_valid() || !url.SchemeIsHTTPOrHTTPS()) {
+      continue;
+    }
+    OpenUrlInSession(container_id, url.spec());
+    ++opened;
+  }
+
+  ResolveJavascriptCallback(args[0], base::Value(opened));
+}
+
+void AsteroSessionsWebUIHandler::HandleSetSharePref(
+    const base::ListValue& args) {
+  if (args.size() < 3 || !profile_) {
+    return;
+  }
+  AllowJavascript();
+  const std::string& key = args[1].GetString();
+  PrefService* prefs = profile_->GetPrefs();
+
+  if (key == "shareBadgeEnabled" && args[2].is_bool()) {
+    prefs->SetBoolean(prefs::kAsteroShareBadgeEnabled, args[2].GetBool());
+  } else if (key == "referralCode" && args[2].is_string()) {
+    std::string clean;
+    for (char c : args[2].GetString()) {
+      if (base::IsAsciiAlphaNumeric(c) || c == '-' || c == '_') {
+        clean.push_back(c);
+        if (clean.size() >= 24) {
+          break;
+        }
+      }
+    }
+    prefs->SetString(prefs::kAsteroReferralCode, clean);
+  }
+
+  ResolveJavascriptCallback(args[0], base::Value(BuildShareStateDict()));
+}
+
+base::DictValue AsteroSessionsWebUIHandler::BuildShareStateDict() {
+  base::DictValue root;
+  if (!profile_) {
+    return root;
+  }
+  PrefService* prefs = profile_->GetPrefs();
+  root.Set("shareBadgeEnabled",
+           prefs->GetBoolean(prefs::kAsteroShareBadgeEnabled));
+  root.Set("referralCode", prefs->GetString(prefs::kAsteroReferralCode));
+
+  int sessions_count = 0;
+  if (base::FeatureList::IsEnabled(features::kContainers) &&
+      !profile_->IsOffTheRecord()) {
+    sessions_count = static_cast<int>(GetContainersFromPrefs(*prefs).size());
+  }
+  root.Set("sessionsCount", sessions_count);
+
+  base::ListValue tabs_list;
+  BrowserWindowInterface* browser = nullptr;
+  if (content::WebContents* wc = web_ui()->GetWebContents()) {
+    if (tabs::TabInterface* tab = tabs::TabInterface::MaybeGetFromContents(wc)) {
+      browser = tab->GetBrowserWindowInterface();
+    }
+  }
+  if (browser) {
+    if (TabStripModel* tsm = browser->GetTabStripModel()) {
+      const int total = std::min(tsm->count(), 40);
+      for (int i = 0; i < total; ++i) {
+        content::WebContents* tab_wc = tsm->GetWebContentsAt(i);
+        if (!tab_wc) {
+          continue;
+        }
+        const GURL url = tab_wc->GetVisibleURL();
+        if (!url.is_valid() || !url.SchemeIsHTTPOrHTTPS()) {
+          continue;
+        }
+        base::DictValue item;
+        std::string title = base::UTF16ToUTF8(tab_wc->GetTitle());
+        if (title.empty()) {
+          title = url.host();
+        }
+        item.Set("title", title);
+        item.Set("url", url.spec());
+        tabs_list.Append(std::move(item));
+      }
+    }
+  }
+  root.Set("tabs", std::move(tabs_list));
+  return root;
 }
 
 void AsteroSessionsWebUIHandler::OpenUrlInSession(

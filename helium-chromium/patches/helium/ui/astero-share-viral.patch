@@ -1,0 +1,124 @@
+--- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
++++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
+@@ -39,6 +39,7 @@
+ #include "build/branding_buildflags.h"
+ #include "build/build_config.h"
+ #include "brave/browser/ui/containers/astero_session_menu_model.h"
++#include "brave/browser/ui/containers/astero_share_cards.h"
+ #include "brave/components/containers/core/common/features.h"
+ #include "chrome/app/chrome_command_ids.h"
+ #include "chrome/app/vector_icons/vector_icons.h"
+@@ -2686,6 +2687,10 @@
+     menu_model_.AddItemWithStringId(IDC_SAVE_PAGE,
+                                     IDS_CONTENT_CONTEXT_SAVEPAGEAS);
+     menu_model_.AddItemWithStringId(IDC_PRINT, IDS_CONTENT_CONTEXT_PRINT);
++    menu_model_.AddItem(
++        containers::kIdcAsteroBeautifulScreenshot,
++        containers::GetAsteroShareLabel(
++            containers::AsteroShareLabel::kScreenshot));
+ 
+     // Translate to language
+     if (CanTranslate(/*menu_logging=*/true)) {
+@@ -2712,6 +2717,10 @@
+   menu_model_.AddItemWithStringId(IDC_SAVE_PAGE,
+                                   IDS_CONTENT_CONTEXT_SAVEPAGEAS);
+   menu_model_.AddItemWithStringId(IDC_PRINT, IDS_CONTENT_CONTEXT_PRINT);
++  menu_model_.AddItem(
++      containers::kIdcAsteroBeautifulScreenshot,
++      containers::GetAsteroShareLabel(
++          containers::AsteroShareLabel::kScreenshot));
+   AppendLiveCaptionItem();
+ 
+   if (features::IsReadAnythingMenuShuffleExperimentEnabled()) {
+@@ -2811,6 +2820,12 @@
+   }
+   menu_model_.AddItemWithStringId(IDC_CONTENT_CONTEXT_COPY,
+                                   IDS_CONTENT_CONTEXT_COPY);
++  if (!params_.selection_text.empty()) {
++    menu_model_.AddItem(
++        containers::kIdcAsteroQuoteCard,
++        containers::GetAsteroShareLabel(
++            containers::AsteroShareLabel::kQuoteCard));
++  }
+ }
+ 
+ void RenderViewContextMenu::AppendLinkToTextItems() {
+@@ -3619,6 +3634,10 @@
+     case IDC_CONTENT_CONTEXT_PARTIAL_TRANSLATE:
+       return navigation_allowed;
+ 
++    case containers::kIdcAsteroBeautifulScreenshot:
++      return source_web_contents_ != nullptr;
++    case containers::kIdcAsteroQuoteCard:
++      return !params_.selection_text.empty();
+     case IDC_ASTERO_SESSIONS_MENU:
+     case IDC_CONTENT_CONTEXT_OPENLINKBOOKMARKAPP:
+     case IDC_CONTENT_CONTEXT_OPENLINKINPROFILE:
+@@ -4345,6 +4364,15 @@
+ 
+     case IDC_CONTENT_CONTEXT_COPY:
+       source_web_contents_->Copy();
++      break;
++
++    case containers::kIdcAsteroBeautifulScreenshot:
++      containers::CaptureBeautifulScreenshot(source_web_contents_, GetProfile());
++      break;
++
++    case containers::kIdcAsteroQuoteCard:
++      containers::CopyQuoteCardToClipboard(params_.selection_text,
++                                           params_.page_url, GetProfile());
+       break;
+ 
+     case IDC_CONTENT_CONTEXT_PASTE:
+--- a/chrome/browser/ui/toolbar/app_menu_model.cc
++++ b/chrome/browser/ui/toolbar/app_menu_model.cc
+@@ -23,6 +23,7 @@
+ #include "build/branding_buildflags.h"
+ #include "build/build_config.h"
+ #include "brave/browser/ui/containers/astero_session_menu_model.h"
++#include "brave/browser/ui/containers/astero_share_cards.h"
+ #include "brave/components/containers/core/common/features.h"
+ #include "chrome/app/chrome_command_ids.h"
+ #include "chrome/app/vector_icons/vector_icons.h"
+@@ -1081,6 +1082,18 @@
+         password_manager::prefs::kPasswordsPrefWithNewLabelUsed, true);
+   }
+ 
++  if (command_id == containers::kIdcAsteroShareTabs) {
++    containers::OpenShareTabsPanel(browser_, browser_->GetProfile());
++    return;
++  }
++  if (command_id == containers::kIdcAsteroBeautifulScreenshot) {
++    if (TabStripModel* tsm = browser_->GetTabStripModel()) {
++      containers::CaptureBeautifulScreenshot(tsm->GetActiveWebContents(),
++                                             browser_->GetProfile());
++    }
++    return;
++  }
++
+   LogMenuMetrics(command_id);
+ 
+   switch (command_id) {
+@@ -1847,6 +1860,9 @@
+   }
+ 
+   switch (command_id) {
++    case containers::kIdcAsteroShareTabs:
++    case containers::kIdcAsteroBeautifulScreenshot:
++      return true;
+     case IDC_ASTERO_SESSIONS_MENU:
+       return !browser_->GetProfile()->IsOffTheRecord();
+     case IDC_NEW_INCOGNITO_WINDOW:
+@@ -1944,6 +1960,12 @@
+                            session_menu.get());
+     sub_menus_.push_back(std::move(session_menu));
+   }
++  AddItem(containers::kIdcAsteroShareTabs,
++          containers::GetAsteroShareLabel(
++              containers::AsteroShareLabel::kShareTabs));
++  AddItem(containers::kIdcAsteroBeautifulScreenshot,
++          containers::GetAsteroShareLabel(
++              containers::AsteroShareLabel::kScreenshot));
+ 
+   AddItemWithStringIdAndVectorIcon(
+       this, IDC_NEW_WINDOW, IDS_NEW_WINDOW,

@@ -37,8 +37,12 @@ class AsteroSessionsWebUIHandler : public content::WebUIMessageHandler {
   void HandleOpenTempSession(const base::ListValue& args);
   void HandleSetPrivacyPref(const base::ListValue& args);
   void HandleRegenerateFingerprints(const base::ListValue& args);
+  void HandleGetShareState(const base::ListValue& args);
+  void HandleOpenTabPack(const base::ListValue& args);
+  void HandleSetSharePref(const base::ListValue& args);
 
   base::DictValue BuildStateDict();
+  base::DictValue BuildShareStateDict();
   void OpenUrlInSession(const std::string& container_id,
                         const std::string& url_str);
 

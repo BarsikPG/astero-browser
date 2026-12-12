@@ -13,6 +13,7 @@
 #include "base/strings/utf_string_conversions.h"
 #include "brave/browser/containers/container_specifier_utils.h"
 #include "brave/browser/containers/containers_service_factory.h"
+#include "brave/browser/ui/containers/astero_share_cards.h"
 #include "brave/components/containers/core/browser/container_specifier.h"
 #include "brave/components/containers/core/browser/containers_service.h"
 #include "brave/components/containers/core/browser/pref_names.h"
@@ -43,6 +44,7 @@ constexpr int kCmdSessionBase = 90001;
 constexpr int kMaxMenuSessions = 64;
 constexpr int kCmdNewTemporary = 90100;
 constexpr int kCmdManageSessions = 90101;
+constexpr int kCmdShareTabs = 90102;
 constexpr int kSessionDotDipSize = 14;
 
 class SessionDotImageSource : public gfx::CanvasImageSource {
@@ -143,6 +145,7 @@ void AsteroSessionMenuModel::Build() {
   AddSeparator(ui::NORMAL_SEPARATOR);
   AddItemWithStringId(kCmdNewTemporary, IDS_CXMENU_NEW_TEMPORARY_CONTAINER);
   AddItemWithStringId(kCmdManageSessions, IDS_CXMENU_OPEN_CONTAINERS_SETTINGS);
+  AddItem(kCmdShareTabs, GetAsteroShareLabel(AsteroShareLabel::kShareTabs));
 }
 
 bool AsteroSessionMenuModel::IsCommandIdChecked(int command_id) const {
@@ -180,6 +183,11 @@ void AsteroSessionMenuModel::ExecuteCommand(int command_id, int event_flags) {
       params.disposition = WindowOpenDisposition::kNewForegroundTab;
       Navigate(&params);
     }
+    return;
+  }
+
+  if (command_id == kCmdShareTabs) {
+    OpenShareTabsPanel(browser_, profile_);
     return;
   }
 

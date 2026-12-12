@@ -28,6 +28,13 @@ inline constexpr char kNewTabTarget[] = "helium.containers.new_tab_target";
 // Empty or absent means use the browser/system default proxy.
 inline constexpr char kContainerProxies[] = "helium.containers.proxies";
 
+// Whether ASTERO screenshot and quote cards include the subtle ASTERO mark.
+inline constexpr char kAsteroShareBadgeEnabled[] = "astero.share.badge_enabled";
+
+// Optional local referral code included on shared Tab Pack links (prepared for
+// upcoming ASTERO Shield VPN referrals).
+inline constexpr char kAsteroReferralCode[] = "astero.share.referral_code";
+
 }  // namespace containers::prefs
 
 #endif  // BRAVE_COMPONENTS_CONTAINERS_CORE_BROWSER_PREF_NAMES_H_
