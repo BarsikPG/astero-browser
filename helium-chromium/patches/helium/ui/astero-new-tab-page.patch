@@ -694,7 +694,7 @@
 +              </button>
 +              ${!this.asteroAiDisabled_ ? html`
 +                <button type="button" class="astero-dock-btn astero-dock-ai"
-+                    @click="${this.onAsteroAiToggle_}">
++                    @click="${this.onAsteroAiToggleClick_}">
 +                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 +                      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 +                    <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"></path>
@@ -726,7 +726,7 @@
 +              </button>
 +              ${this.asteroAiDisabled_ ? html`
 +                <button type="button" class="astero-clock-toggle"
-+                    @click="${this.onAsteroAiEnable_}">+ ${this.asteroDockAi_}</button>
++                    @click="${this.onAsteroAiEnableClick_}">+ ${this.asteroDockAi_}</button>
 +              ` : ''}
 +            </div>
 +          </div>
@@ -746,11 +746,11 @@
 +              <span id="asteroAiTitle">${this.asteroAiTitle_}</span>
 +              <div id="asteroAiHeaderActions">
 +                <button type="button" class="astero-ai-mini-btn"
-+                    @click="${this.onAsteroAiClear_}">${this.asteroAiClear_}</button>
++                    @click="${this.onAsteroAiClearClick_}">${this.asteroAiClear_}</button>
 +                <button type="button" class="astero-ai-mini-btn astero-ai-off-btn"
-+                    @click="${this.onAsteroAiDisable_}">${this.asteroAiDisable_}</button>
++                    @click="${this.onAsteroAiDisableClick_}">${this.asteroAiDisable_}</button>
 +                <button type="button" class="astero-ai-mini-btn"
-+                    @click="${this.onAsteroAiToggle_}">×</button>
++                    @click="${this.onAsteroAiToggleClick_}">×</button>
 +              </div>
 +            </div>
 +            <div id="asteroAiConfig">
@@ -787,7 +787,7 @@
 +                  ${msg.role === 'assistant' ? html`
 +                    <div class="astero-ai-msg-actions">
 +                      <button type="button" class="astero-ai-mini-btn" data-idx="${idx}"
-+                          @click="${this.onAsteroAiCopy_}">
++                          @click="${this.onAsteroAiCopyClick_}">
 +                        ${this.asteroAiCopiedIdx_ === idx ? this.asteroAiCopied_ : this.asteroAiCopy_}
 +                      </button>
 +                    </div>
@@ -795,7 +795,7 @@
 +                </div>
 +              `)}
 +            </div>
-+            <form id="asteroAiForm" @submit="${this.onAsteroAiSend_}">
++            <form id="asteroAiForm" @submit="${this.onAsteroAiFormSubmit_}">
 +              <textarea id="asteroAiInput" rows="1"
 +                  .value="${this.asteroAiDraft_}"
 +                  @input="${this.onAsteroAiDraftInput_}"
@@ -1055,13 +1055,13 @@
 +    } catch {}
 +  }
 +
-+  protected onAsteroAiToggle_() {
++  protected onAsteroAiToggleClick_() {
 +    if (!this.asteroAiDisabled_) {
 +      this.asteroAiOpen_ = !this.asteroAiOpen_;
 +    }
 +  }
 +
-+  protected onAsteroAiDisable_() {
++  protected onAsteroAiDisableClick_() {
 +    this.asteroAiOpen_ = false;
 +    this.asteroAiDisabled_ = true;
 +    try {
@@ -1069,7 +1069,7 @@
 +    } catch {}
 +  }
 +
-+  protected onAsteroAiEnable_() {
++  protected onAsteroAiEnableClick_() {
 +    this.asteroAiDisabled_ = false;
 +    this.asteroAiOpen_ = true;
 +    try {
@@ -1077,7 +1077,7 @@
 +    } catch {}
 +  }
 +
-+  protected onAsteroAiClear_() {
++  protected onAsteroAiClearClick_() {
 +    this.asteroAiMessages_ = [];
 +  }
 +
@@ -1125,7 +1125,7 @@
 +  protected onAsteroAiInputKeydown_(e: KeyboardEvent) {
 +    if (e.key === 'Enter' && !e.shiftKey) {
 +      e.preventDefault();
-+      void this.onAsteroAiSend_();
++      void this.onAsteroAiFormSubmit_();
 +    }
 +  }
 +
@@ -1138,7 +1138,7 @@
 +    }
 +  }
 +
-+  protected onAsteroAiCopy_(e: Event) {
++  protected onAsteroAiCopyClick_(e: Event) {
 +    const btn = e.currentTarget as HTMLElement|null;
 +    const idx = Number(btn?.dataset['idx'] ?? '-1');
 +    const msg = this.asteroAiMessages_[idx];
@@ -1149,7 +1149,7 @@
 +    }
 +  }
 +
-+  protected async onAsteroAiSend_(e?: Event) {
++  protected async onAsteroAiFormSubmit_(e?: Event) {
 +    e?.preventDefault();
 +    const prompt = this.asteroAiDraft_.trim();
 +    if (!prompt || this.asteroAiLoading_) {

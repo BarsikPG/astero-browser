@@ -180,7 +180,7 @@ def refresh_app_html(src_tree: pathlib.Path, ntp_patches: dict) -> None:
     rel = 'chrome/browser/resources/new_tab_page/app.html'
     target = src_tree / rel
     text = target.read_text(encoding='utf-8')
-    if 'id="asteroAiDrawer"' in text:
+    if 'id="asteroAiDrawer"' in text and 'onAsteroAiFormSubmit_' in text:
         print(f'[refresh] {rel}: already up-to-date')
         return
 
@@ -208,7 +208,7 @@ def refresh_app_ts(src_tree: pathlib.Path, ntp_patches: dict) -> None:
         "      const searchBase = ['https://www.', 'google', '.com/search?q='].join('');\n"
         "      target = `${searchBase}${encodeURIComponent(raw)}`;\n"
     )
-    if 'onAsteroAiSend_' in text and search_replacement in text:
+    if 'onAsteroAiFormSubmit_' in text and search_replacement in text:
         print(f'[refresh] {rel}: already up-to-date')
         return
 
