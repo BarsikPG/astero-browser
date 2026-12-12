@@ -461,3 +461,4 @@ helium/windows/updater/helper.patch
 helium/windows/updater/update-notifications.patch
 helium/ui/astero-settings-style.patch
 helium/ui/astero-v023-safari-ui.patch
+helium/ui/astero-sessions-privacy.patch

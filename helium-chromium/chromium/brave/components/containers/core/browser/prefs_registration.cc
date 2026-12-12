@@ -18,8 +18,8 @@ namespace containers {
 namespace {
 
 bool GetContainersEnabledPrefDefault(version_info::Channel channel) {
-  // Containers are opt-in from their settings page.
-  const bool enabled_by_default = false;
+  // ASTERO Isolated Sessions are enabled by default.
+  const bool enabled_by_default = true;
   return base::GetFieldTrialParamByFeatureAsBool(
       features::kContainers, "enabled_by_default", enabled_by_default);
 }
@@ -36,6 +36,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
   registry->RegisterDictionaryPref(prefs::kLocallyUsedContainers);
   registry->RegisterDictionaryPref(prefs::kNewTabTarget);
+  registry->RegisterDictionaryPref(prefs::kContainerProxies);
 }
 
 }  // namespace containers

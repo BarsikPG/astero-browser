@@ -78,10 +78,90 @@ SETTINGS_CSS_SENTINELS = (
      'border: 1px solid rgba(215, 228, 255, 0.08);'),
 )
 
+SESSIONS_PRIVACY_SENTINELS = {
+    'content/public/browser/BUILD.gn':
+        '"helium_noise_tokens.h",',
+    'content/browser/renderer_host/navigation_request.cc':
+        'origin_to_commit.value(), partition_domain, partition_name);',
+    'content/browser/renderer_host/render_frame_host_impl.cc':
+        'new_sp_config.partition_domain(), new_sp_config.partition_name());',
+    'content/browser/service_worker/service_worker_version.cc':
+        'browser_context, key_, partition_domain, partition_name);',
+    'third_party/blink/renderer/core/dom/document.cc':
+        '0x7265637458ULL',
+    'third_party/blink/renderer/core/dom/element.cc':
+        'const double nx = GetDocument().GetNoiseFactorX();',
+    'third_party/blink/renderer/core/dom/range.cc':
+        'const double nx = owner_document_->GetNoiseFactorX();',
+    'third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc':
+        'double text_noise = 1.0;',
+    'chrome/browser/ui/browser_ui_prefs.cc':
+        'blink::kWebRTCIPHandlingDisableNonProxiedUdp',
+    'chrome/browser/net/proxy_config_monitor.h':
+        'GetLatestProxyConfig() const;',
+    'chrome/browser/net/proxy_config_monitor.cc':
+        'ProxyConfigMonitor::GetLatestProxyConfig() const',
+    'chrome/browser/net/BUILD.gn':
+        '"//brave/components/containers/core/browser",',
+    'chrome/browser/net/profile_network_context_service.h':
+        'container_proxy_clients_;',
+    'chrome/browser/net/profile_network_context_service.cc':
+        'ProfileNetworkContextService::UpdateContainerProxies()',
+    'chrome/browser/BUILD.gn':
+        '"//brave/components/containers/core/browser",',
+    'chrome/browser/chrome_content_browser_client.cc':
+        'AutoContainerProxyLoginDelegate',
+    'chrome/app/chrome_command_ids.h':
+        'IDC_ASTERO_SESSIONS_MENU',
+    'chrome/browser/ui/tabs/BUILD.gn':
+        '"//brave/browser/ui/containers:astero_menu",',
+    'chrome/browser/ui/tabs/tab_menu_model.h':
+        'astero_session_submenu_;',
+    'chrome/browser/ui/tabs/tab_menu_model.cc':
+        'IDC_ASTERO_SESSIONS_MENU',
+    'chrome/browser/renderer_context_menu/BUILD.gn':
+        '"//brave/browser/ui/containers:astero_menu",',
+    'chrome/browser/renderer_context_menu/render_view_context_menu.h':
+        'astero_session_submenu_;',
+    'chrome/browser/renderer_context_menu/render_view_context_menu.cc':
+        'IDC_ASTERO_SESSIONS_MENU',
+    'chrome/browser/ui/toolbar/BUILD.gn':
+        '"//brave/browser/ui/containers:astero_menu",',
+    'chrome/browser/ui/toolbar/app_menu_model.cc':
+        'IDC_ASTERO_SESSIONS_MENU',
+    'chrome/browser/ui/views/tabs/common/BUILD.gn':
+        '"//brave/browser/containers",',
+    'chrome/browser/ui/views/tabs/common/tab_view.cc':
+        'containers::GetContainerIdForWebContents(wc)',
+    'chrome/browser/ui/views/tabs/BUILD.gn':
+        '"//brave/browser/containers",',
+    'chrome/browser/ui/views/tabs/tab.cc':
+        'containers::GetContainerIdForWebContents(wc)',
+    'chrome/browser/ui/webui/new_tab_page/BUILD.gn':
+        '"//brave/browser/ui/containers:astero_webui",',
+    'chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc':
+        'AsteroSessionsWebUIHandler',
+}
+
 OVERLAY_CPP_FILES = (
     'components/helium_services/helium_services_helpers.cc',
     'chrome/browser/win/winsparkle_glue.cc',
     'chrome/installer/helium_update_helper/payload_verifier.cc',
+    'brave/app/containers_strings.grdp',
+    'brave/browser/ui/containers/BUILD.gn',
+    'brave/browser/ui/containers/astero_session_menu_model.h',
+    'brave/browser/ui/containers/astero_session_menu_model.cc',
+    'brave/browser/ui/containers/astero_sessions_webui_handler.h',
+    'brave/browser/ui/containers/astero_sessions_webui_handler.cc',
+    'brave/components/containers/core/browser/BUILD.gn',
+    'brave/components/containers/core/browser/container_proxy_utils.h',
+    'brave/components/containers/core/browser/container_proxy_utils.cc',
+    'brave/components/containers/core/browser/pref_names.h',
+    'brave/components/containers/core/browser/prefs_registration.cc',
+    'brave/components/containers/core/common/features.cc',
+    'content/browser/helium_noise/noise_token_data.h',
+    'content/browser/helium_noise/noise_token_data.cc',
+    'content/public/browser/helium_noise_tokens.h',
 )
 
 SHIELD_ICON_MAPPINGS = (
@@ -152,6 +232,7 @@ def refresh_app_css(src_tree: pathlib.Path, ntp_patches: dict) -> None:
             and '#asteroQuickDock' in text
             and '.astero-dock-update' in text
             and '#asteroAiDrawer' in text
+            and '#asteroSessionsDrawer' in text
             and "data-theme='nebula'" in text
             and 'padding-top: var(--ntp-one-google-bar-height);' not in text
             and 'justify-content: flex-start;' in text):
@@ -180,7 +261,9 @@ def refresh_app_html(src_tree: pathlib.Path, ntp_patches: dict) -> None:
     rel = 'chrome/browser/resources/new_tab_page/app.html'
     target = src_tree / rel
     text = target.read_text(encoding='utf-8')
-    if 'id="asteroAiDrawer"' in text and 'onAsteroAiFormSubmit_' in text:
+    if ('id="asteroAiDrawer"' in text
+            and 'id="asteroSessionsDrawer"' in text
+            and 'onAsteroSessionFormSubmit_' in text):
         print(f'[refresh] {rel}: already up-to-date')
         return
 
@@ -208,12 +291,15 @@ def refresh_app_ts(src_tree: pathlib.Path, ntp_patches: dict) -> None:
         "      const searchBase = ['https://www.', 'google', '.com/search?q='].join('');\n"
         "      target = `${searchBase}${encodeURIComponent(raw)}`;\n"
     )
-    if 'onAsteroAiFormSubmit_' in text and search_replacement in text:
+    if ('onAsteroSessionFormSubmit_' in text
+            and "import {sendWithPromise} from 'chrome://resources/js/cr.js';" in text
+            and search_replacement in text):
         print(f'[refresh] {rel}: already up-to-date')
         return
 
     if 'asteroSlogan_:' in text:
-        updated = text
+        updated = text.replace(
+            "import {sendWithPromise} from 'chrome://resources/js/cr.js';\n", '')
         p_start = updated.find('      asteroTime_: {type: String},\n')
         p_end = updated.find('      showCustomize_: {type: Boolean},', p_start)
         if p_start != -1 and p_end != -1:
@@ -342,16 +428,35 @@ def refresh_v023_safari_ui(src_tree: pathlib.Path, ui_patches: dict) -> None:
         print(f'[refresh] {rel}: updated cleanly ({len(updated)} bytes)')
 
 
-def copy_if_changed(src_path: pathlib.Path, dst_path: pathlib.Path, label: str) -> None:
+def refresh_sessions_privacy(src_tree: pathlib.Path, sp_patches: dict) -> bool:
+    gn_changed = False
+    for rel, sentinel in SESSIONS_PRIVACY_SENTINELS.items():
+        if rel not in sp_patches:
+            raise RuntimeError(f'Missing {rel} in astero-sessions-privacy.patch')
+        target = src_tree / rel
+        text = target.read_text(encoding='utf-8')
+        if sentinel in text:
+            print(f'[refresh] {rel}: already up-to-date')
+            continue
+        updated = apply_unidiff_file(text, sp_patches[rel])
+        target.write_text(updated, encoding='utf-8', newline='\n')
+        print(f'[refresh] {rel}: updated cleanly ({len(updated)} bytes)')
+        if rel.endswith('BUILD.gn'):
+            gn_changed = True
+    return gn_changed
+
+
+def copy_if_changed(src_path: pathlib.Path, dst_path: pathlib.Path, label: str) -> bool:
     if not src_path.is_file():
         raise RuntimeError(f'Missing source asset: {src_path}')
     src_bytes = src_path.read_bytes()
     if dst_path.is_file() and dst_path.read_bytes() == src_bytes:
         print(f'[refresh] {label}: already up-to-date')
-        return
+        return False
     dst_path.parent.mkdir(parents=True, exist_ok=True)
     dst_path.write_bytes(src_bytes)
     print(f'[refresh] {label}: copied cleanly ({len(src_bytes)} bytes)')
+    return True
 
 
 def refresh_gn_args(src_tree: pathlib.Path) -> None:
@@ -444,6 +549,8 @@ def main() -> None:
         HELIUM_REPO / 'patches' / 'helium' / 'ui' / 'astero-settings-style.patch')
     v023_patches = load_patch_map(
         HELIUM_REPO / 'patches' / 'helium' / 'ui' / 'astero-v023-safari-ui.patch')
+    sp_patches = load_patch_map(
+        HELIUM_REPO / 'patches' / 'helium' / 'ui' / 'astero-sessions-privacy.patch')
 
     refresh_app_css(src_tree, ntp_patches)
     refresh_app_html(src_tree, ntp_patches)
@@ -451,13 +558,16 @@ def main() -> None:
     refresh_history_css(src_tree, hist_patches)
     refresh_settings_css(src_tree, settings_patches)
     refresh_v023_safari_ui(src_tree, v023_patches)
+    gn_changed = refresh_sessions_privacy(src_tree, sp_patches)
 
     for rel in OVERLAY_CPP_FILES:
-        copy_if_changed(
+        changed = copy_if_changed(
             HELIUM_REPO / 'chromium' / rel,
             src_tree / rel,
             rel,
         )
+        if changed and rel.endswith('BUILD.gn'):
+            gn_changed = True
 
     for src_name, dst_rel in SHIELD_ICON_MAPPINGS:
         copy_if_changed(
@@ -467,8 +577,13 @@ def main() -> None:
         )
 
     refresh_gn_args(src_tree)
+    if gn_changed:
+        build_ninja = src_tree / 'out' / 'Default' / 'build.ninja'
+        if build_ninja.exists():
+            build_ninja.unlink()
+            print('[refresh] Cleared out/Default/build.ninja so gn gen picks up updated BUILD.gn targets')
     refresh_version(src_tree)
-    print('[refresh] All ASTERO v0.23.0.4 files verified and refreshed.')
+    print('[refresh] All ASTERO v0.23.0.5 files verified and refreshed.')
 
 
 if __name__ == '__main__':

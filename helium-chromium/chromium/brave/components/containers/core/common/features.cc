@@ -7,8 +7,9 @@
 
 namespace containers::features {
 
-// Enable Container Tabs. Allows users to open websites in contained tabs,
-// keeping different identities separate within the same browser profile.
-BASE_FEATURE(kContainers, base::FEATURE_DISABLED_BY_DEFAULT);
+// Enable Container Tabs (ASTERO Isolated Sessions). Allows users to open
+// websites in isolated tabs, keeping cookies, storage, proxies, and
+// fingerprints separate within the same browser profile.
+BASE_FEATURE(kContainers, base::FEATURE_ENABLED_BY_DEFAULT);
 
 }  // namespace containers::features

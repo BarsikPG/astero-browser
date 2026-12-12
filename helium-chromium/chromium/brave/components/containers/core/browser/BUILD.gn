@@ -10,11 +10,14 @@ assert(enable_containers)
 static_library("browser") {
   public = [
     "command_line_container.h",
+    "container_proxy_utils.h",
     "container_specifier.h",
     "containers_service.h",
     "containers_service_observer.h",
     "containers_settings_handler.h",
+    "default_containers_list.h",
     "pref_names.h",
+    "prefs.h",
     "prefs_registration.h",
     "temporary_container.h",
     "unknown_container.h",
@@ -22,12 +25,11 @@ static_library("browser") {
 
   sources = [
     "command_line_container.cc",
+    "container_proxy_utils.cc",
     "containers_service.cc",
     "containers_settings_handler.cc",
     "default_containers_list.cc",
-    "default_containers_list.h",
     "prefs.cc",
-    "prefs.h",
     "prefs_registration.cc",
     "temporary_container.cc",
     "unknown_container.cc",
@@ -44,6 +46,7 @@ static_library("browser") {
     "//components/pref_registry",
     "//components/prefs",
     "//components/user_prefs",
+    "//crypto",
     "//net/base/registry_controlled_domains",
     "//services/network/public/cpp",
     "//skia",

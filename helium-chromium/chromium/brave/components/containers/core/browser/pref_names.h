@@ -23,6 +23,11 @@ inline constexpr char kLocallyUsedContainers[] = "helium.containers.used";
 // open. Empty means no container. Local, like kLocallyUsedContainers.
 inline constexpr char kNewTabTarget[] = "helium.containers.new_tab_target";
 
+// Local-only dictionary mapping container_id -> proxy URL string
+// (e.g. "http://user:pass@host:port", "https://host:port", "socks5://host:port").
+// Empty or absent means use the browser/system default proxy.
+inline constexpr char kContainerProxies[] = "helium.containers.proxies";
+
 }  // namespace containers::prefs
 
 #endif  // BRAVE_COMPONENTS_CONTAINERS_CORE_BROWSER_PREF_NAMES_H_

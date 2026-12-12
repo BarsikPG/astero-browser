@@ -10,7 +10,7 @@
  }
  
  :host([show-background-image_]) {
-@@ -598,14 +601,618 @@
+@@ -598,14 +601,886 @@
    display: flex;
    flex-direction: column;
    height: 100%;
@@ -242,6 +242,248 @@
 +  background: linear-gradient(135deg, rgba(162, 107, 255, 0.36),
 +      rgba(86, 152, 255, 0.32));
 +  border-color: rgba(214, 184, 255, 0.60);
++}
++
++.astero-dock-sessions {
++  color: #d1fae5;
++  background: linear-gradient(135deg, rgba(16, 185, 129, 0.24),
++      rgba(59, 130, 246, 0.22));
++  border-color: rgba(110, 231, 183, 0.40);
++  box-shadow: 0 2px 14px rgba(16, 185, 129, 0.18);
++}
++
++.astero-dock-sessions:hover {
++  background: linear-gradient(135deg, rgba(16, 185, 129, 0.36),
++      rgba(59, 130, 246, 0.32));
++  border-color: rgba(167, 243, 208, 0.58);
++}
++
++#asteroBrandRow {
++  display: flex;
++  align-items: center;
++  gap: 12px;
++  flex-wrap: wrap;
++}
++
++#asteroActiveSessionPill {
++  display: inline-flex;
++  align-items: center;
++  gap: 7px;
++  padding: 5px 12px;
++  border-radius: 999px;
++  font-size: 12px;
++  font-weight: 600;
++  color: #f5f6f8;
++  background: rgba(215, 228, 255, 0.10);
++  border: 0.5px solid rgba(215, 228, 255, 0.26);
++  backdrop-filter: saturate(160%) blur(12px);
++}
++
++.astero-session-dot {
++  width: 9px;
++  height: 9px;
++  border-radius: 50%;
++  flex-shrink: 0;
++  background: #5b8cff;
++}
++
++.astero-session-dot[data-color='#1a73e8'],
++.astero-swatch[data-color='#1a73e8'] { background: #1a73e8; }
++.astero-session-dot[data-color='#d93025'],
++.astero-swatch[data-color='#d93025'] { background: #d93025; }
++.astero-session-dot[data-color='#188038'],
++.astero-swatch[data-color='#188038'] { background: #188038; }
++.astero-session-dot[data-color='#9334e6'],
++.astero-swatch[data-color='#9334e6'] { background: #9334e6; }
++.astero-session-dot[data-color='#a142f4'],
++.astero-swatch[data-color='#a142f4'] { background: #a142f4; }
++.astero-session-dot[data-color='#007b83'],
++.astero-swatch[data-color='#007b83'] { background: #007b83; }
++.astero-session-dot[data-color='#e37400'],
++.astero-swatch[data-color='#e37400'] { background: #e37400; }
++.astero-session-dot[data-color='#f9ab00'],
++.astero-swatch[data-color='#f9ab00'] { background: #f9ab00; }
++.astero-session-dot[data-color='#d01884'],
++.astero-swatch[data-color='#d01884'] { background: #d01884; }
++.astero-session-dot[data-color='#5f6368'],
++.astero-swatch[data-color='#5f6368'] { background: #5f6368; }
++
++#asteroSessionsDrawer {
++  position: fixed;
++  inset: 0 0 0 auto;
++  width: min(440px, 94vw);
++  z-index: 32;
++  display: flex;
++  flex-direction: column;
++  background: rgba(11, 15, 27, 0.92);
++  border-left: 1px solid rgba(215, 228, 255, 0.14);
++  backdrop-filter: saturate(180%) blur(26px);
++  box-shadow: -16px 0 48px rgba(0, 0, 0, 0.56);
++  transform: translateX(100%);
++  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
++  color: #f5f6f8;
++  box-sizing: border-box;
++}
++
++#asteroSessionsDrawer[open] {
++  transform: translateX(0);
++}
++
++#asteroSessionsBody {
++  flex: 1;
++  overflow-y: auto;
++  padding: 14px 18px 20px;
++  display: flex;
++  flex-direction: column;
++  gap: 16px;
++}
++
++.astero-sec-title {
++  font-size: 11px;
++  font-weight: 700;
++  letter-spacing: 0.06em;
++  text-transform: uppercase;
++  color: rgba(215, 228, 255, 0.56);
++  margin: 0 0 8px;
++}
++
++.astero-session-list {
++  display: flex;
++  flex-direction: column;
++  gap: 8px;
++}
++
++.astero-session-card {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 10px;
++  padding: 10px 12px;
++  border-radius: 12px;
++  background: rgba(255, 255, 255, 0.05);
++  border: 0.5px solid rgba(215, 228, 255, 0.12);
++}
++
++.astero-session-info {
++  display: flex;
++  align-items: center;
++  gap: 9px;
++  min-width: 0;
++  flex: 1;
++}
++
++.astero-session-meta {
++  display: flex;
++  flex-direction: column;
++  min-width: 0;
++}
++
++.astero-session-name {
++  font-size: 13px;
++  font-weight: 620;
++  color: #f5f6f8;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++
++.astero-session-proxy {
++  font-size: 11px;
++  color: rgba(167, 243, 208, 0.85);
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++
++.astero-session-proxy[data-direct='1'] {
++  color: rgba(215, 228, 255, 0.52);
++}
++
++.astero-session-actions {
++  display: flex;
++  align-items: center;
++  gap: 5px;
++  flex-shrink: 0;
++}
++
++#asteroSessionForm {
++  display: flex;
++  flex-direction: column;
++  gap: 9px;
++  padding: 12px;
++  border-radius: 12px;
++  background: rgba(255, 255, 255, 0.04);
++  border: 0.5px solid rgba(215, 228, 255, 0.12);
++}
++
++.astero-swatch-row {
++  display: flex;
++  align-items: center;
++  gap: 8px;
++}
++
++.astero-swatch {
++  width: 18px;
++  height: 18px;
++  padding: 0;
++  border-radius: 50%;
++  border: 2px solid transparent;
++  cursor: pointer;
++  transition: transform 120ms ease, border-color 120ms ease;
++}
++
++.astero-swatch[active] {
++  border-color: #fff;
++  transform: scale(1.18);
++}
++
++.astero-hint {
++  font-size: 11px;
++  line-height: 1.4;
++  color: rgba(215, 228, 255, 0.58);
++  margin: 0;
++}
++
++.astero-privacy-list {
++  display: flex;
++  flex-direction: column;
++  gap: 8px;
++}
++
++.astero-privacy-row {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 12px;
++  padding: 8px 11px;
++  border-radius: 10px;
++  background: rgba(255, 255, 255, 0.04);
++  border: 0.5px solid rgba(215, 228, 255, 0.10);
++  font-size: 12.5px;
++  cursor: pointer;
++}
++
++.astero-privacy-row input {
++  accent-color: #34d399;
++  width: 15px;
++  height: 15px;
++  cursor: pointer;
++}
++
++.astero-primary-btn {
++  font-family: inherit;
++  font-size: 12px;
++  font-weight: 620;
++  padding: 8px 13px;
++  border-radius: 9px;
++  border: none;
++  cursor: pointer;
++  color: #fff;
++  background: linear-gradient(135deg, #10b981, #3b82f6);
++}
++
++.astero-primary-btn:hover {
++  filter: brightness(1.08);
 +}
 +
 +#asteroThemeRow {
@@ -573,10 +815,36 @@
 +    border-color: rgba(0, 0, 0, 0.14);
 +  }
 +
-+  :host(:not([show-background-image_])) #asteroAiDrawer {
++  :host(:not([show-background-image_])) #asteroAiDrawer,
++  :host(:not([show-background-image_])) #asteroSessionsDrawer {
 +    background: rgba(248, 249, 252, 0.94);
 +    color: #111215;
 +    border-left-color: rgba(0, 0, 0, 0.10);
++  }
++
++  :host(:not([show-background-image_])) .astero-dock-sessions {
++    color: #065f46;
++    background: rgba(16, 185, 129, 0.12);
++    border-color: rgba(16, 185, 129, 0.32);
++    box-shadow: none;
++  }
++
++  :host(:not([show-background-image_])) #asteroActiveSessionPill,
++  :host(:not([show-background-image_])) .astero-session-card,
++  :host(:not([show-background-image_])) #asteroSessionForm,
++  :host(:not([show-background-image_])) .astero-privacy-row {
++    color: #111215;
++    background: rgba(0, 0, 0, 0.04);
++    border-color: rgba(0, 0, 0, 0.12);
++  }
++
++  :host(:not([show-background-image_])) .astero-session-name {
++    color: #111215;
++  }
++
++  :host(:not([show-background-image_])) .astero-sec-title,
++  :host(:not([show-background-image_])) .astero-hint {
++    color: #555b66;
 +  }
 +
 +  :host(:not([show-background-image_])) .astero-ai-field,
@@ -633,7 +901,7 @@
 +}
 --- a/chrome/browser/resources/new_tab_page/app.html
 +++ b/chrome/browser/resources/new_tab_page/app.html
-@@ -5,6 +5,176 @@
+@@ -5,6 +5,308 @@
        <slot name="backgroundImage"></slot>
      </div>
      <div id="rhsContent" @scroll="${this.onRhsContentScroll_}">
@@ -641,7 +909,19 @@
 +      <div id="asteroShell">
 +        <header id="asteroHeroTop">
 +          <div id="asteroBrandBlock">
-+            <div id="asteroBrandTitle">ASTERO</div>
++            <div id="asteroBrandRow">
++              <div id="asteroBrandTitle">ASTERO</div>
++              ${this.asteroCurrentSessionName_ ? html`
++                <span id="asteroActiveSessionPill">
++                  <span class="astero-session-dot"
++                      data-color="${this.asteroCurrentSessionColor_}"></span>
++                  <span>${this.asteroCurrentSessionName_}</span>
++                  ${this.asteroCurrentSessionProxy_ ? html`
++                    <span>· ${this.asteroCurrentSessionProxy_}</span>
++                  ` : ''}
++                </span>
++              ` : ''}
++            </div>
 +            <p id="asteroSlogan">${this.asteroSlogan_}</p>
 +            <nav id="asteroQuickDock">
 +              <button type="button" class="astero-dock-btn" data-url="chrome://history"
@@ -702,6 +982,14 @@
 +                  <span>${this.asteroDockAi_}</span>
 +                </button>
 +              ` : ''}
++              <button type="button" class="astero-dock-btn astero-dock-sessions"
++                  @click="${this.onAsteroSessionsToggleClick_}">
++                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
++                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
++                </svg>
++                <span>${this.asteroDockSessions_}</span>
++              </button>
 +            </nav>
 +          </div>
 +          <div id="asteroClockBlock">
@@ -806,13 +1094,133 @@
 +            </form>
 +          </aside>
 +        ` : ''}
++        <aside id="asteroSessionsDrawer" ?open="${this.asteroSessionsOpen_}">
++          <div id="asteroAiHeader">
++            <span id="asteroAiTitle">${this.asteroSessionsTitle_}</span>
++            <div id="asteroAiHeaderActions">
++              <button type="button" class="astero-ai-mini-btn"
++                  @click="${this.onAsteroTempSessionClick_}">+ ${this.asteroSessTemp_}</button>
++              <button type="button" class="astero-ai-mini-btn"
++                  @click="${this.onAsteroSessionsToggleClick_}">×</button>
++            </div>
++          </div>
++          <div id="asteroSessionsBody">
++            <div>
++              <div class="astero-sec-title">${this.asteroSessListTitle_}</div>
++              <div class="astero-session-list">
++                ${this.asteroSessions_.map(item => html`
++                  <div class="astero-session-card">
++                    <div class="astero-session-info">
++                      <span class="astero-session-dot" data-color="${item.color}"></span>
++                      <div class="astero-session-meta">
++                        <span class="astero-session-name">${item.name}</span>
++                        <span class="astero-session-proxy"
++                            data-direct="${item.proxyHost ? '0' : '1'}">
++                          ${item.proxyHost ? `Proxy: ${item.proxyHost}` : this.asteroSessDirect_}
++                        </span>
++                      </div>
++                    </div>
++                    <div class="astero-session-actions">
++                      <button type="button" class="astero-ai-mini-btn" data-id="${item.id}"
++                          @click="${this.onAsteroSessionOpenClick_}">${this.asteroSessOpen_}</button>
++                      <button type="button" class="astero-ai-mini-btn" data-id="${item.id}"
++                          @click="${this.onAsteroSessionEditClick_}">${this.asteroSessEdit_}</button>
++                      <button type="button" class="astero-ai-mini-btn" data-id="${item.id}"
++                          @click="${this.onAsteroSessionWipeClick_}">${this.asteroSessWipe_}</button>
++                      <button type="button" class="astero-ai-mini-btn astero-ai-off-btn"
++                          data-id="${item.id}"
++                          @click="${this.onAsteroSessionDeleteClick_}">×</button>
++                    </div>
++                  </div>
++                `)}
++              </div>
++            </div>
++            <form id="asteroSessionForm" @submit="${this.onAsteroSessionFormSubmit_}">
++              <div class="astero-sec-title">
++                ${this.asteroSessEditId_ ? this.asteroSessEditTitle_ : this.asteroSessNewTitle_}
++              </div>
++              <input type="text" class="astero-ai-field"
++                  .value="${this.asteroSessFormName_}"
++                  @input="${this.onAsteroSessionNameInput_}"
++                  placeholder="${this.asteroSessNamePh_}">
++              <div class="astero-swatch-row">
++                ${this.asteroSwatchColors_.map(col => html`
++                  <button type="button" class="astero-swatch" data-color="${col}"
++                      ?active="${this.asteroSessFormColor_ === col}"
++                      @click="${this.onAsteroSessionColorClick_}"></button>
++                `)}
++              </div>
++              <input type="text" class="astero-ai-field"
++                  .value="${this.asteroSessFormProxy_}"
++                  @input="${this.onAsteroSessionProxyInput_}"
++                  placeholder="http://user:pass@ip:port  |  socks5://ip:port">
++              <p class="astero-hint">${this.asteroSessProxyHint_}</p>
++              <div class="astero-ai-config-row">
++                <button type="submit" class="astero-primary-btn">
++                  ${this.asteroSessEditId_ ? this.asteroSessSave_ : this.asteroSessCreate_}
++                </button>
++                ${this.asteroSessEditId_ ? html`
++                  <button type="button" class="astero-ai-mini-btn"
++                      @click="${this.onAsteroSessionCancelClick_}">${this.asteroSessCancel_}</button>
++                ` : ''}
++              </div>
++            </form>
++            <div>
++              <div class="astero-sec-title">${this.asteroPrivTitle_}</div>
++              <div class="astero-privacy-list">
++                <label class="astero-privacy-row">
++                  <span>${this.asteroPrivNoise_}</span>
++                  <input type="checkbox" data-key="noiseEnabled"
++                      .checked="${this.asteroPrivNoiseOn_}"
++                      @change="${this.onAsteroPrivacyToggleChange_}">
++                </label>
++                <label class="astero-privacy-row">
++                  <span>${this.asteroPrivWebrtc_}</span>
++                  <input type="checkbox" data-key="webrtcLeakProtection"
++                      .checked="${this.asteroPrivWebrtcOn_}"
++                      @change="${this.onAsteroPrivacyToggleChange_}">
++                </label>
++                <label class="astero-privacy-row">
++                  <span>${this.asteroPrivCookies_}</span>
++                  <input type="checkbox" data-key="blockThirdPartyCookies"
++                      .checked="${this.asteroPrivCookiesOn_}"
++                      @change="${this.onAsteroPrivacyToggleChange_}">
++                </label>
++                <label class="astero-privacy-row">
++                  <span>${this.asteroPrivGpc_}</span>
++                  <input type="checkbox" data-key="gpcEnabled"
++                      .checked="${this.asteroPrivGpcOn_}"
++                      @change="${this.onAsteroPrivacyToggleChange_}">
++                </label>
++                <label class="astero-privacy-row">
++                  <span>${this.asteroPrivHttps_}</span>
++                  <input type="checkbox" data-key="httpsFirstEnabled"
++                      .checked="${this.asteroPrivHttpsOn_}"
++                      @change="${this.onAsteroPrivacyToggleChange_}">
++                </label>
++                <button type="button" class="astero-ai-mini-btn"
++                    @click="${this.onAsteroRegenerateFpClick_}">
++                  ${this.asteroFpRotated_ ? this.asteroPrivRotated_ : this.asteroPrivRotate_}
++                </button>
++              </div>
++            </div>
++          </div>
++        </aside>
 +      </div>
        ${this.lazyRender_ ? html`
          ${this.shortcutsEnabled_ ? html`
            <cr-most-visited id="mostVisited" .theme="${this.theme_?.mostVisited || null}"
 --- a/chrome/browser/resources/new_tab_page/app.ts
 +++ b/chrome/browser/resources/new_tab_page/app.ts
-@@ -181,6 +181,34 @@
+@@ -16,6 +16,7 @@
+ import {hexColorToSkColor, skColorToRgba} from 'chrome://resources/js/color_utils.js';
+ import {EventTracker} from 'chrome://resources/js/event_tracker.js';
+ import {FocusOutlineManager} from 'chrome://resources/js/focus_outline_manager.js';
++import {sendWithPromise} from 'chrome://resources/js/cr.js';
+ import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
+ import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
+ import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
+@@ -181,6 +182,73 @@
        // =======================================================================
  
        theme_: {type: Object},
@@ -825,6 +1233,7 @@
 +      asteroDockSettings_: {type: String},
 +      asteroDockUpdate_: {type: String},
 +      asteroDockAi_: {type: String},
++      asteroDockSessions_: {type: String},
 +      asteroTheme_: {type: String},
 +      asteroClock12h_: {type: Boolean},
 +      asteroAiDisabled_: {type: Boolean},
@@ -844,10 +1253,48 @@
 +      asteroAiCopy_: {type: String},
 +      asteroAiCopied_: {type: String},
 +      asteroAiCopiedIdx_: {type: Number},
++      asteroSessionsOpen_: {type: Boolean},
++      asteroSessionsTitle_: {type: String},
++      asteroSessTemp_: {type: String},
++      asteroSessListTitle_: {type: String},
++      asteroSessDirect_: {type: String},
++      asteroSessOpen_: {type: String},
++      asteroSessEdit_: {type: String},
++      asteroSessWipe_: {type: String},
++      asteroSessNewTitle_: {type: String},
++      asteroSessEditTitle_: {type: String},
++      asteroSessNamePh_: {type: String},
++      asteroSessProxyHint_: {type: String},
++      asteroSessCreate_: {type: String},
++      asteroSessSave_: {type: String},
++      asteroSessCancel_: {type: String},
++      asteroPrivTitle_: {type: String},
++      asteroPrivNoise_: {type: String},
++      asteroPrivWebrtc_: {type: String},
++      asteroPrivCookies_: {type: String},
++      asteroPrivGpc_: {type: String},
++      asteroPrivHttps_: {type: String},
++      asteroPrivRotate_: {type: String},
++      asteroPrivRotated_: {type: String},
++      asteroCurrentSessionName_: {type: String},
++      asteroCurrentSessionColor_: {type: String},
++      asteroCurrentSessionProxy_: {type: String},
++      asteroSessions_: {type: Array},
++      asteroSwatchColors_: {type: Array},
++      asteroSessEditId_: {type: String},
++      asteroSessFormName_: {type: String},
++      asteroSessFormColor_: {type: String},
++      asteroSessFormProxy_: {type: String},
++      asteroPrivNoiseOn_: {type: Boolean},
++      asteroPrivWebrtcOn_: {type: Boolean},
++      asteroPrivCookiesOn_: {type: Boolean},
++      asteroPrivGpcOn_: {type: Boolean},
++      asteroPrivHttpsOn_: {type: Boolean},
++      asteroFpRotated_: {type: Boolean},
        showCustomize_: {type: Boolean},
        showCustomizeChromeText_: {type: Boolean},
        showWallpaperSearch_: {type: Boolean},
-@@ -342,6 +370,38 @@
+@@ -342,6 +410,77 @@
        loadTimeData.getBoolean('searchboxShowComposebox');
  
    protected accessor theme_: Theme|null = null;
@@ -860,6 +1307,7 @@
 +  protected accessor asteroDockSettings_: string = '';
 +  protected accessor asteroDockUpdate_: string = '';
 +  protected accessor asteroDockAi_: string = '';
++  protected accessor asteroDockSessions_: string = '';
 +  protected accessor asteroTheme_: string = 'space';
 +  protected accessor asteroClock12h_: boolean = false;
 +  protected accessor asteroAiDisabled_: boolean = false;
@@ -879,6 +1327,44 @@
 +  protected accessor asteroAiCopy_: string = '';
 +  protected accessor asteroAiCopied_: string = '';
 +  protected accessor asteroAiCopiedIdx_: number = -1;
++  protected accessor asteroSessionsOpen_: boolean = false;
++  protected accessor asteroSessionsTitle_: string = '';
++  protected accessor asteroSessTemp_: string = '';
++  protected accessor asteroSessListTitle_: string = '';
++  protected accessor asteroSessDirect_: string = '';
++  protected accessor asteroSessOpen_: string = '';
++  protected accessor asteroSessEdit_: string = '';
++  protected accessor asteroSessWipe_: string = '';
++  protected accessor asteroSessNewTitle_: string = '';
++  protected accessor asteroSessEditTitle_: string = '';
++  protected accessor asteroSessNamePh_: string = '';
++  protected accessor asteroSessProxyHint_: string = '';
++  protected accessor asteroSessCreate_: string = '';
++  protected accessor asteroSessSave_: string = '';
++  protected accessor asteroSessCancel_: string = '';
++  protected accessor asteroPrivTitle_: string = '';
++  protected accessor asteroPrivNoise_: string = '';
++  protected accessor asteroPrivWebrtc_: string = '';
++  protected accessor asteroPrivCookies_: string = '';
++  protected accessor asteroPrivGpc_: string = '';
++  protected accessor asteroPrivHttps_: string = '';
++  protected accessor asteroPrivRotate_: string = '';
++  protected accessor asteroPrivRotated_: string = '';
++  protected accessor asteroCurrentSessionName_: string = '';
++  protected accessor asteroCurrentSessionColor_: string = '';
++  protected accessor asteroCurrentSessionProxy_: string = '';
++  protected accessor asteroSessions_: Array<{id: string, name: string, color: string, proxy: string, proxyHost: string}> = [];
++  protected accessor asteroSwatchColors_: string[] = ['#1a73e8', '#d93025', '#188038', '#9334e6', '#007b83', '#e37400', '#d01884', '#5f6368'];
++  protected accessor asteroSessEditId_: string = '';
++  protected accessor asteroSessFormName_: string = '';
++  protected accessor asteroSessFormColor_: string = '#1a73e8';
++  protected accessor asteroSessFormProxy_: string = '';
++  protected accessor asteroPrivNoiseOn_: boolean = true;
++  protected accessor asteroPrivWebrtcOn_: boolean = true;
++  protected accessor asteroPrivCookiesOn_: boolean = true;
++  protected accessor asteroPrivGpcOn_: boolean = true;
++  protected accessor asteroPrivHttpsOn_: boolean = true;
++  protected accessor asteroFpRotated_: boolean = false;
 +  private asteroAiNeedKeyMsg_: string = '';
 +  private asteroAiErrPrefix_: string = '';
 +  private asteroKeydownHandler_ = (e: KeyboardEvent) => this.onAsteroKeydown_(e);
@@ -886,7 +1372,7 @@
    protected accessor showCustomize_: boolean = false;
    protected accessor showCustomizeChromeText_: boolean = false;
    protected accessor showWallpaperSearch_: boolean = false;
-@@ -633,6 +693,29 @@
+@@ -633,6 +772,56 @@
      }
  
      this.initializeContextMenuAnimationState_();
@@ -898,6 +1384,7 @@
 +    this.asteroDockSettings_ = asteroUi.set;
 +    this.asteroDockUpdate_ = asteroUi.upd;
 +    this.asteroDockAi_ = asteroUi.ai;
++    this.asteroDockSessions_ = asteroUi.sess;
 +    this.asteroAiTitle_ = asteroUi.aiTitle;
 +    this.asteroAiClear_ = asteroUi.aiClear;
 +    this.asteroAiDisable_ = asteroUi.aiOff;
@@ -908,7 +1395,33 @@
 +    this.asteroAiNeedKeyMsg_ = asteroUi.aiKey;
 +    this.asteroAiErrPrefix_ = asteroUi.aiErr;
 +    this.asteroAiChips_ = asteroUi.chips;
++    this.asteroSessionsTitle_ = asteroUi.sessTitle;
++    this.asteroSessTemp_ = asteroUi.sessTemp;
++    this.asteroSessListTitle_ = asteroUi.sessList;
++    this.asteroSessDirect_ = asteroUi.sessDirect;
++    this.asteroSessOpen_ = asteroUi.sessOpen;
++    this.asteroSessEdit_ = asteroUi.sessEdit;
++    this.asteroSessWipe_ = asteroUi.sessWipe;
++    this.asteroSessNewTitle_ = asteroUi.sessNew;
++    this.asteroSessEditTitle_ = asteroUi.sessEditT;
++    this.asteroSessNamePh_ = asteroUi.sessPh;
++    this.asteroSessProxyHint_ = asteroUi.sessHint;
++    this.asteroSessCreate_ = asteroUi.sessCreate;
++    this.asteroSessSave_ = asteroUi.sessSave;
++    this.asteroSessCancel_ = asteroUi.sessCancel;
++    this.asteroPrivTitle_ = asteroUi.privTitle;
++    this.asteroPrivNoise_ = asteroUi.privNoise;
++    this.asteroPrivWebrtc_ = asteroUi.privWebrtc;
++    this.asteroPrivCookies_ = asteroUi.privCookies;
++    this.asteroPrivGpc_ = asteroUi.privGpc;
++    this.asteroPrivHttps_ = asteroUi.privHttps;
++    this.asteroPrivRotate_ = asteroUi.privRotate;
++    this.asteroPrivRotated_ = asteroUi.privRotated;
 +    this.loadAsteroPrefs_();
++    void this.loadAsteroSessionsState_();
++    if (window.location.hash === '#sessions') {
++      this.asteroSessionsOpen_ = true;
++    }
 +    this.updateAsteroClock_();
 +    window.addEventListener('keydown', this.asteroKeydownHandler_);
 +    this.asteroClockTimer_ =
@@ -916,7 +1429,7 @@
    }
  
    override disconnectedCallback() {
-@@ -653,6 +736,11 @@
+@@ -653,6 +842,11 @@
          this.setActionChipsVisibilityListenerId_!);
      this.callbackRouter_.removeListener(this.footerVisibilityUpdatedListener_!);
      this.eventTracker_.removeAll();
@@ -928,7 +1441,7 @@
    }
  
    override willUpdate(changedProperties: PropertyValues<this>) {
-@@ -1646,6 +1734,351 @@
+@@ -1646,6 +1840,561 @@
     */
    protected onUndoButtonClick_() {}
  
@@ -937,48 +1450,86 @@
 +    const fb = {
 +      slogan: 'ASTERO — your data is as unreachable as the stars',
 +      hist: 'History', dl: 'Downloads', ext: 'Extensions',
-+      set: 'Settings', upd: 'Update ASTERO', ai: 'AI Navigator',
++      set: 'Settings', upd: 'Update ASTERO', ai: 'AI Navigator', sess: 'Sessions',
 +      aiTitle: 'ASTERO AI Navigator', aiClear: 'Clear',
 +      aiOff: 'Turn Off', aiPh: 'Ask anything or paste text... (Enter to send)',
 +      aiSend: 'Send', aiCopy: 'Copy', aiCopied: 'Copied',
 +      aiKey: 'Enter your API key above or switch provider to Ollama (Local).',
 +      aiErr: 'Error: ',
 +      chips: ['Summarize: ', 'Translate to Russian: ', 'Draft reply: ', 'Explain simply: '],
++      sessTitle: 'ASTERO Sessions & Privacy', sessTemp: 'Temp',
++      sessList: 'Isolated Sessions', sessDirect: 'Direct connection',
++      sessOpen: 'Open', sessEdit: 'Edit', sessWipe: 'Wipe',
++      sessNew: 'New Isolated Session', sessEditT: 'Edit Session & Proxy',
++      sessPh: 'Session name (e.g. Account 2, Work)',
++      sessHint: 'Isolated cookies, storage, fingerprint & optional proxy. HTTP(S) supports user:pass@ip:port.',
++      sessCreate: 'Create Session', sessSave: 'Save Changes', sessCancel: 'Cancel',
++      privTitle: 'ASTERO Privacy Shield',
++      privNoise: 'Per-session anti-fingerprint noise (Canvas / Audio / CPU / Rects)',
++      privWebrtc: 'Block WebRTC IP leaks outside proxy (disable_non_proxied_udp)',
++      privCookies: 'Block third-party cookies',
++      privGpc: 'Send Global Privacy Control (Sec-GPC: 1)',
++      privHttps: 'HTTPS-First balanced upgrades',
++      privRotate: 'Rotate all fingerprint seeds now',
++      privRotated: 'Fingerprint seeds rotated!',
 +    };
 +    const t: Record<string, typeof fb> = {
 +      en: fb,
 +      ru: {
 +        slogan: 'ASTERO — твои данные так же недосягаемы, как звёзды',
 +        hist: 'История', dl: 'Загрузки', ext: 'Расширения',
-+        set: 'Настройки', upd: 'Обновить ASTERO', ai: 'ИИ-штурман',
++        set: 'Настройки', upd: 'Обновить ASTERO', ai: 'ИИ-штурман', sess: 'Сессии',
 +        aiTitle: 'ASTERO ИИ-штурман', aiClear: 'Очистить',
 +        aiOff: 'Выключить', aiPh: 'Спросите или вставьте текст... (Enter — отправить)',
 +        aiSend: 'Отправить', aiCopy: 'Копировать', aiCopied: 'Скопировано',
 +        aiKey: 'Укажите API-ключ выше или выберите Ollama (Локально).',
 +        aiErr: 'Ошибка: ',
 +        chips: ['Кратко перескажи: ', 'Переведи на английский: ', 'Напиши ответ: ', 'Объясни просто: '],
++        sessTitle: 'ASTERO Сессии и Приватность', sessTemp: 'Разовая',
++        sessList: 'Изолированные сессии', sessDirect: 'Прямое подключение',
++        sessOpen: 'Открыть', sessEdit: 'Прокси', sessWipe: 'Стереть',
++        sessNew: 'Новая изолированная сессия', sessEditT: 'Настройка сессии и прокси',
++        sessPh: 'Название сессии (например: Аккаунт 2, Магазин)',
++        sessHint: 'Отдельные куки, хранилище, отпечаток браузера и прокси. HTTP(S) поддерживает user:pass@ip:port.',
++        sessCreate: 'Создать сессию', sessSave: 'Сохранить', sessCancel: 'Отмена',
++        privTitle: 'Щит приватности ASTERO',
++        privNoise: 'Уникальный отпечаток на сессию (Canvas / Audio / CPU / Шрифты)',
++        privWebrtc: 'Защита WebRTC от утечки реального IP мимо прокси',
++        privCookies: 'Блокировать сторонние cookie',
++        privGpc: 'Заголовок приватности (Sec-GPC: 1)',
++        privHttps: 'Режим HTTPS-First для сайтов',
++        privRotate: 'Обновить отпечатки всех сессий',
++        privRotated: 'Отпечатки обновлены!',
 +      },
 +      uk: {
++        ...fb,
 +        slogan: 'ASTERO — твої дані такі ж недосяжні, як зірки',
 +        hist: 'Історія', dl: 'Завантаження', ext: 'Розширення',
-+        set: 'Налаштування', upd: 'Оновити ASTERO', ai: 'ШІ-штурман',
++        set: 'Налаштування', upd: 'Оновити ASTERO', ai: 'ШІ-штурман', sess: 'Сесії',
 +        aiTitle: 'ASTERO ШІ-штурман', aiClear: 'Очистити',
 +        aiOff: 'Вимкнути', aiPh: 'Запитайте або вставте текст... (Enter — надіслати)',
 +        aiSend: 'Надіслати', aiCopy: 'Копіювати', aiCopied: 'Скопійовано',
 +        aiKey: 'Вкажіть API-ключ вище або оберіть Ollama (Локально).',
 +        aiErr: 'Помилка: ',
 +        chips: ['Стисло перекажи: ', 'Переклади англійською: ', 'Напиши відповідь: ', 'Поясни просто: '],
++        sessTitle: 'ASTERO Сесії та Приватність', sessTemp: 'Разова',
++        sessList: 'Ізольовані сесії', sessDirect: 'Пряме з’єднання',
++        sessOpen: 'Відкрити', sessEdit: 'Проксі', sessWipe: 'Очистити',
++        sessCreate: 'Створити сесію', sessSave: 'Зберегти', sessCancel: 'Скасувати',
 +      },
 +      fi: {
++        ...fb,
 +        slogan: 'ASTERO — tietosi ovat yhtä saavuttamattomia kuin tähdet',
 +        hist: 'Historia', dl: 'Lataukset', ext: 'Laajennukset',
-+        set: 'Asetukset', upd: 'Päivitä ASTERO', ai: 'Tekoälyluotsi',
++        set: 'Asetukset', upd: 'Päivitä ASTERO', ai: 'Tekoälyluotsi', sess: 'Istunnot',
 +        aiTitle: 'ASTERO Tekoälyluotsi', aiClear: 'Tyhjennä',
 +        aiOff: 'Poista käytöstä', aiPh: 'Kysy tai liitä teksti... (Enter lähettää)',
 +        aiSend: 'Lähetä', aiCopy: 'Kopioi', aiCopied: 'Kopioitu',
 +        aiKey: 'Syötä API-avain yllä tai valitse Ollama (Paikallinen).',
 +        aiErr: 'Virhe: ',
 +        chips: ['Tiivistä: ', 'Käännä englanniksi: ', 'Kirjoita vastaus: ', 'Selitä lyhyesti: '],
++        sessTitle: 'ASTERO Istunnot ja Tietosuoja', sessTemp: 'Tilapäinen',
++        sessOpen: 'Avaa', sessEdit: 'Muokkaa', sessWipe: 'Tyhjennä',
 +      },
 +      de: {...fb, slogan: 'ASTERO — deine Daten sind so unerreichbar wie die Sterne', hist: 'Verlauf', ext: 'Erweiterungen', set: 'Einstellungen', upd: 'ASTERO aktualisieren', ai: 'KI-Navigator', aiTitle: 'ASTERO KI-Navigator', aiClear: 'Leeren', aiOff: 'Deaktivieren', aiSend: 'Senden', aiCopy: 'Kopieren', aiCopied: 'Kopiert'},
 +      fr: {...fb, slogan: 'ASTERO — vos données sont aussi inaccessibles que les étoiles', hist: 'Historique', dl: 'Téléchargements', set: 'Paramètres', upd: 'Mettre à jour', ai: 'Navigateur IA', aiTitle: 'ASTERO Navigateur IA', aiClear: 'Effacer', aiOff: 'Désactiver', aiSend: 'Envoyer', aiCopy: 'Copier', aiCopied: 'Copié'},
@@ -1058,7 +1609,168 @@
 +  protected onAsteroAiToggleClick_() {
 +    if (!this.asteroAiDisabled_) {
 +      this.asteroAiOpen_ = !this.asteroAiOpen_;
++      if (this.asteroAiOpen_) {
++        this.asteroSessionsOpen_ = false;
++      }
 +    }
++  }
++
++  private applyAsteroSessionsPayload_(data: Record<string, unknown>) {
++    this.asteroCurrentSessionName_ =
++        typeof data['currentSessionName'] === 'string' ? data['currentSessionName'] : '';
++    this.asteroCurrentSessionColor_ =
++        typeof data['currentSessionColor'] === 'string' ? data['currentSessionColor'] : '';
++    this.asteroCurrentSessionProxy_ =
++        typeof data['currentSessionProxy'] === 'string' ? data['currentSessionProxy'] : '';
++    const rawSessions = data['sessions'];
++    if (Array.isArray(rawSessions)) {
++      this.asteroSessions_ = rawSessions.map(entry => {
++        const rec = entry as Record<string, unknown>;
++        return {
++          id: String(rec['id'] ?? ''),
++          name: String(rec['name'] ?? ''),
++          color: String(rec['color'] ?? '#1a73e8'),
++          proxy: String(rec['proxy'] ?? ''),
++          proxyHost: String(rec['proxyHost'] ?? ''),
++        };
++      });
++    }
++    const priv = data['privacy'] as Record<string, unknown>|undefined;
++    if (priv) {
++      this.asteroPrivNoiseOn_ = Boolean(priv['noiseEnabled']);
++      this.asteroPrivWebrtcOn_ = Boolean(priv['webrtcLeakProtection']);
++      this.asteroPrivCookiesOn_ = Boolean(priv['blockThirdPartyCookies']);
++      this.asteroPrivGpcOn_ = Boolean(priv['gpcEnabled']);
++      this.asteroPrivHttpsOn_ = Boolean(priv['httpsFirstEnabled']);
++    }
++  }
++
++  private async loadAsteroSessionsState_() {
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>('asteroGetSessionsState');
++      this.applyAsteroSessionsPayload_(data);
++    } catch {}
++  }
++
++  protected onAsteroSessionsToggleClick_() {
++    this.asteroSessionsOpen_ = !this.asteroSessionsOpen_;
++    if (this.asteroSessionsOpen_) {
++      this.asteroAiOpen_ = false;
++      void this.loadAsteroSessionsState_();
++    }
++  }
++
++  protected async onAsteroTempSessionClick_() {
++    try {
++      await sendWithPromise('asteroOpenTempSession', '');
++    } catch {}
++  }
++
++  protected async onAsteroSessionOpenClick_(e: Event) {
++    const id = (e.currentTarget as HTMLElement|null)?.dataset['id'] || '';
++    try {
++      await sendWithPromise('asteroOpenSessionTab', id, '');
++    } catch {}
++  }
++
++  protected onAsteroSessionEditClick_(e: Event) {
++    const id = (e.currentTarget as HTMLElement|null)?.dataset['id'] || '';
++    const item = this.asteroSessions_.find(s => s.id === id);
++    if (item) {
++      this.asteroSessEditId_ = item.id;
++      this.asteroSessFormName_ = item.name;
++      this.asteroSessFormColor_ = item.color;
++      this.asteroSessFormProxy_ = item.proxy;
++    }
++  }
++
++  protected onAsteroSessionCancelClick_() {
++    this.asteroSessEditId_ = '';
++    this.asteroSessFormName_ = '';
++    this.asteroSessFormColor_ = '#1a73e8';
++    this.asteroSessFormProxy_ = '';
++  }
++
++  protected async onAsteroSessionWipeClick_(e: Event) {
++    const id = (e.currentTarget as HTMLElement|null)?.dataset['id'] || '';
++    if (!id) {
++      return;
++    }
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>('asteroWipeSessionData', id);
++      this.applyAsteroSessionsPayload_(data);
++    } catch {}
++  }
++
++  protected async onAsteroSessionDeleteClick_(e: Event) {
++    const id = (e.currentTarget as HTMLElement|null)?.dataset['id'] || '';
++    if (!id) {
++      return;
++    }
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>('asteroDeleteSession', id);
++      if (this.asteroSessEditId_ === id) {
++        this.onAsteroSessionCancelClick_();
++      }
++      this.applyAsteroSessionsPayload_(data);
++    } catch {}
++  }
++
++  protected onAsteroSessionNameInput_(e: Event) {
++    this.asteroSessFormName_ = (e.currentTarget as HTMLInputElement).value;
++  }
++
++  protected onAsteroSessionProxyInput_(e: Event) {
++    this.asteroSessFormProxy_ = (e.currentTarget as HTMLInputElement).value;
++  }
++
++  protected onAsteroSessionColorClick_(e: Event) {
++    const col = (e.currentTarget as HTMLElement|null)?.dataset['color'] || '';
++    if (col) {
++      this.asteroSessFormColor_ = col;
++    }
++  }
++
++  protected async onAsteroSessionFormSubmit_(e: Event) {
++    e.preventDefault();
++    const name = this.asteroSessFormName_.trim();
++    if (!name) {
++      return;
++    }
++    try {
++      const data = this.asteroSessEditId_ ?
++          await sendWithPromise<Record<string, unknown>>(
++              'asteroUpdateSession', this.asteroSessEditId_, name,
++              this.asteroSessFormColor_, this.asteroSessFormProxy_.trim()) :
++          await sendWithPromise<Record<string, unknown>>(
++              'asteroCreateSession', name,
++              this.asteroSessFormColor_, this.asteroSessFormProxy_.trim());
++      this.applyAsteroSessionsPayload_(data);
++      this.onAsteroSessionCancelClick_();
++    } catch {}
++  }
++
++  protected async onAsteroPrivacyToggleChange_(e: Event) {
++    const input = e.currentTarget as HTMLInputElement;
++    const key = input.dataset['key'] || '';
++    if (!key) {
++      return;
++    }
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>(
++          'asteroSetPrivacyPref', key, input.checked);
++      this.applyAsteroSessionsPayload_(data);
++    } catch {}
++  }
++
++  protected async onAsteroRegenerateFpClick_() {
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>(
++          'asteroRegenerateFingerprints');
++      this.applyAsteroSessionsPayload_(data);
++      this.asteroFpRotated_ = true;
++      window.setTimeout(() => { this.asteroFpRotated_ = false; }, 2000);
++    } catch {}
 +  }
 +
 +  protected onAsteroAiDisableClick_() {
@@ -1133,8 +1845,19 @@
 +    if (e.altKey && e.key.toLowerCase() === 'a' && !this.asteroAiDisabled_) {
 +      e.preventDefault();
 +      this.asteroAiOpen_ = !this.asteroAiOpen_;
-+    } else if (e.key === 'Escape' && this.asteroAiOpen_) {
-+      this.asteroAiOpen_ = false;
++      if (this.asteroAiOpen_) {
++        this.asteroSessionsOpen_ = false;
++      }
++    } else if (e.altKey && e.key.toLowerCase() === 's') {
++      e.preventDefault();
++      this.onAsteroSessionsToggleClick_();
++    } else if (e.key === 'Escape') {
++      if (this.asteroAiOpen_) {
++        this.asteroAiOpen_ = false;
++      }
++      if (this.asteroSessionsOpen_) {
++        this.asteroSessionsOpen_ = false;
++      }
 +    }
 +  }
 +

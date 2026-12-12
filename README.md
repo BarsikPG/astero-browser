@@ -4,12 +4,13 @@
 
 A fast, minimalist, privacy-first native C++ fork of **Chromium 159** for Windows x64 — built cleanly from public source with zero extension hacks, zero Google telemetry, vertical sidebar tabs, and an offline cosmic workspace.
 
-## Highlights (`v0.23.0.4`)
+## Highlights (`v0.23.0.5`)
+- **Native Isolated Sessions & Per-Session Proxies (`Alt+S`):** Built-in multi-account Container Sessions with completely isolated cookies, localStorage, IndexedDB, cache, ServiceWorkers, TLS session tickets, and optional **per-session HTTP/HTTPS/SOCKS5 proxies** (with automatic `http://user:pass@host:port` proxy auth and live proxy switching without restart). Includes 1-click **Temporary Disposable Sessions**, color-coded tab indicator bars, and right-click menus on tabs, links, and the app menu.
+- **Full Per-Session Anti-Fingerprinting & Privacy Shield:** Deterministic per-session noise seeds for **Canvas**, **WebAudio**, **`navigator.hardwareConcurrency`**, **`getClientRects` / `getBoundingClientRect`**, and **`Canvas::measureText`** (consistent across reloads inside each session, distinct between sessions), plus **WebRTC IP leak lockout (`disable_non_proxied_udp`)**, **HTTPS-First balanced mode**, third-party cookie blocking, **Global Privacy Control (`Sec-GPC: 1`)**, **DNT**, **1-click Fingerprint Seed Rotation**, and component **uBlock Origin** with cookie-banner, annoyance, and URL-tracking protection.
 - **Non-Chrome Native UX:** Vertical collapsible sidebar tabs (`236px` spacious default), centered domain-only URL pill (`kHeliumMinimalLocationBar`), frosted macOS/Safari-inspired deep-space Settings UI (`chrome://settings`), and smooth Safari-style tab & history transitions.
 - **Native In-Browser Auto-Updates:** Integrated **WinSparkle** updater with **Ed25519**-signed `appcast.xml` feeds (`Settings → About ASTERO`, top-right Update pill chip, and 1-click **Update ASTERO** Start Page dock shortcut).
 - **ASTERO AI Navigator (`Alt+A`):** Optional frosted slide-over assistant on `astero://newtab` supporting **Ollama (Local)** by default plus user-supplied API keys (**Gemini**, **OpenAI**, **OpenRouter**), quick prompt chips, and **1-click disable** (zero network requests and zero RAM when turned off).
-- **Cosmic Space Start Page:** Live OS-locale clock with `24h / 12h` toggle, 4 space themes (**Deep Space**, **Nebula**, **Obsidian**, **Aurora**), quick navigation dock, and adaptive light/dark styling.
-- **Built-in ASTERO Shield & Privacy Defaults:** Component **uBlock Origin** with cookie-banner removal (`fanboy-cookiemonster`, `ublock-cookies-easylist`), annoyance & URL-tracking protection (`ublock-annoyances`, `adguard-spyware-url`, `RUS-0`), **Global Privacy Control (`Sec-GPC: 1`)** and **DNT** enabled by default, plus canvas/audio anti-fingerprinting noise and Hyper-Sleep RAM saving.
+- **Cosmic Space Start Page:** Live OS-locale clock with `24h / 12h` toggle, 4 space themes (**Deep Space**, **Nebula**, **Obsidian**, **Aurora**), quick navigation dock, active session indicator pill, and adaptive light/dark styling.
 - **Full Compatibility & OS Language Matching:** Native Google & YouTube sign-in, H.264/HEVC/AAC codecs, Widevine DRM, and automatic UI matching for 70+ OS languages.
 
 ## Cloud Build via GitHub Actions

@@ -7,6 +7,7 @@
 // found in the LICENSE file.
 
 #include "content/browser/helium_noise/noise_token_data.h"
+#include "content/public/browser/helium_noise_tokens.h"
 
 #include <array>
 #include <cstdint>
@@ -86,12 +87,25 @@ HeliumNoiseTokenData* HeliumNoiseTokenData::GetBrowserTokens(
 // static
 blink::HeliumNoiseTokenMap HeliumNoiseTokenData::GetTokens(
     BrowserContext* context,
-    const net::SchemefulSite& top_level_site) {
+    const net::SchemefulSite& top_level_site,
+    std::string_view partition_domain,
+    std::string_view partition_name) {
   HeliumNoiseTokenData* data = GetBrowserTokens(context);
 
   std::string site = !top_level_site.opaque()
                          ? top_level_site.Serialize()
                          : base::UnguessableToken::Create().ToString();
+  if (!partition_domain.empty() || !partition_name.empty()) {
+    std::string scoped;
+    scoped.reserve(partition_domain.size() + partition_name.size() +
+                   site.size() + 2);
+    scoped.append(partition_domain);
+    scoped.push_back(':');
+    scoped.append(partition_name);
+    scoped.push_back('|');
+    scoped.append(site);
+    site = std::move(scoped);
+  }
 
   blink::HeliumNoiseTokenMap result;
   for (const auto& [feature, session_token] : data->session_tokens_) {
@@ -104,7 +118,9 @@ blink::HeliumNoiseTokenMap HeliumNoiseTokenData::GetTokens(
 // static
 blink::HeliumNoiseTokenMap HeliumNoiseTokenData::GetTokensForMainFrame(
     BrowserContext* context,
-    const url::Origin& origin) {
+    const url::Origin& origin,
+    std::string_view partition_domain,
+    std::string_view partition_name) {
   // An origin without a precursor results in an opaque origin, which falls
   // back to a random token in GetTokens().
   const url::Origin site_origin =
@@ -114,13 +130,16 @@ blink::HeliumNoiseTokenMap HeliumNoiseTokenData::GetTokensForMainFrame(
     return blink::HeliumNoiseTokenMap();
   }
 
-  return GetTokens(context, net::SchemefulSite(site_origin));
+  return GetTokens(context, net::SchemefulSite(site_origin), partition_domain,
+                   partition_name);
 }
 
 // static
 blink::HeliumNoiseTokenMap HeliumNoiseTokenData::GetTokensForWorker(
     BrowserContext* context,
-    const blink::StorageKey& storage_key) {
+    const blink::StorageKey& storage_key,
+    std::string_view partition_domain,
+    std::string_view partition_name) {
   // Use the StorageKey that third-party storage partitioning would produce, so
   // that third-party workers stay keyed by the embedding site even when
   // partitioning is disabled.
@@ -140,7 +159,8 @@ blink::HeliumNoiseTokenMap HeliumNoiseTokenData::GetTokensForWorker(
     return blink::HeliumNoiseTokenMap();
   }
 
-  return GetTokens(context, partitioned_key.top_level_site());
+  return GetTokens(context, partitioned_key.top_level_site(), partition_domain,
+                   partition_name);
 }
 
 // static
@@ -152,6 +172,12 @@ HeliumNoiseTokenData* HeliumNoiseTokenData::RegenerateTokens(
                        std::move(new_data));
 
   return result;
+}
+
+void RegenerateHeliumNoiseTokens(BrowserContext* browser_context) {
+  if (browser_context) {
+    HeliumNoiseTokenData::RegenerateTokens(browser_context);
+  }
 }
 
 }  // namespace content

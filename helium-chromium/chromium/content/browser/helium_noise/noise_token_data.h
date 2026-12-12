@@ -9,6 +9,8 @@
 #ifndef CONTENT_BROWSER_HELIUM_NOISE_NOISE_TOKEN_DATA_H_
 #define CONTENT_BROWSER_HELIUM_NOISE_NOISE_TOKEN_DATA_H_
 
+#include <string_view>
+
 #include "base/containers/flat_map.h"
 #include "base/supports_user_data.h"
 #include "content/common/content_export.h"
@@ -39,13 +41,14 @@ class CONTENT_EXPORT HeliumNoiseTokenData
   ~HeliumNoiseTokenData() override;
 
   // Gets a map of BrowserContext-associated & feature-specific noise tokens
-  // derived from `top_level_site`. Deriving from the site rather than the
-  // origin keeps tokens consistent between pages and workers, which only know
-  // the top-level site through their StorageKey. If the site is opaque, a
-  // random value will be used instead.
+  // derived from `top_level_site` and optional storage partition key
+  // (`partition_domain`, `partition_name`) so each isolated session/container
+  // receives a distinct yet reload-consistent fingerprint.
   static blink::HeliumNoiseTokenMap GetTokens(
       BrowserContext* context,
-      const net::SchemefulSite& top_level_site);
+      const net::SchemefulSite& top_level_site,
+      std::string_view partition_domain = {},
+      std::string_view partition_name = {});
 
   // Gets the noise tokens for a main frame document with `origin`. Opaque
   // origins use the site of their precursor origin, so that sandboxed
@@ -53,7 +56,9 @@ class CONTENT_EXPORT HeliumNoiseTokenData
   // noising is disabled for the origin.
   static blink::HeliumNoiseTokenMap GetTokensForMainFrame(
       BrowserContext* context,
-      const url::Origin& origin);
+      const url::Origin& origin,
+      std::string_view partition_domain = {},
+      std::string_view partition_name = {});
 
   // Gets the noise tokens for a service worker with `storage_key`. Service
   // workers can start without any client, so the top-level origin that noising
@@ -61,7 +66,9 @@ class CONTENT_EXPORT HeliumNoiseTokenData
   // map if noising is disabled for the worker's top-level context.
   static blink::HeliumNoiseTokenMap GetTokensForWorker(
       BrowserContext* context,
-      const blink::StorageKey& storage_key);
+      const blink::StorageKey& storage_key,
+      std::string_view partition_domain = {},
+      std::string_view partition_name = {});
 
   // Regenerates all noise tokens, returning a HeliumNoiseTokenData instance.
   static HeliumNoiseTokenData* RegenerateTokens(BrowserContext* context);

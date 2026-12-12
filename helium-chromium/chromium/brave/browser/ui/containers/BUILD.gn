@@ -39,3 +39,63 @@ source_set("containers") {
     deps += [ "//chrome/browser/ui:chrome_pages" ]
   }
 }
+
+source_set("astero_menu") {
+  sources = [
+    "astero_session_menu_model.cc",
+    "astero_session_menu_model.h",
+  ]
+
+  deps = [
+    "//base",
+    "//brave/browser/containers",
+    "//brave/components/containers/core/browser",
+    "//brave/components/containers/core/common",
+    "//brave/components/containers/core/mojom",
+    "//cc/paint",
+    "//chrome/app:generated_resources",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/navigator",
+    "//chrome/common:constants",
+    "//components/prefs",
+    "//skia",
+    "//ui/base",
+    "//ui/gfx",
+    "//ui/gfx/geometry",
+    "//ui/menus",
+    "//url",
+  ]
+}
+
+source_set("astero_webui") {
+  sources = [
+    "astero_sessions_webui_handler.cc",
+    "astero_sessions_webui_handler.h",
+  ]
+
+  deps = [
+    "//base",
+    "//brave/browser/containers",
+    "//brave/components/containers/content/browser",
+    "//brave/components/containers/core/browser",
+    "//brave/components/containers/core/common",
+    "//brave/components/containers/core/mojom",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/navigator",
+    "//chrome/common",
+    "//chrome/common:constants",
+    "//components/content_settings/core/browser",
+    "//components/content_settings/core/browser:cookie_settings",
+    "//components/content_settings/core/common",
+    "//components/prefs",
+    "//components/tabs:public",
+    "//content/public/browser",
+    "//services/network/public/mojom",
+    "//skia",
+    "//third_party/blink/public/common",
+    "//ui/base",
+    "//url",
+  ]
+}

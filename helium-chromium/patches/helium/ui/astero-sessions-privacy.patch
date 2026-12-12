@@ -1,0 +1,854 @@
+--- a/content/public/browser/BUILD.gn
++++ b/content/public/browser/BUILD.gn
+@@ -221,6 +221,7 @@
+     "hid_delegate.cc",
+     "hid_delegate.h",
+     "histogram_fetcher.h",
++    "helium_noise_tokens.h",
+     "host_zoom_map.h",
+     "immersive_playback_options.h",
+     "initiator_navigation_state.cc",
+--- a/content/browser/renderer_host/navigation_request.cc
++++ b/content/browser/renderer_host/navigation_request.cc
+@@ -10393,9 +10393,19 @@
+   // subframe navigations will inherit these tokens to populate their
+   // blink::Pages.
+   if (IsInMainFrame()) {
++    std::string partition_domain;
++    std::string partition_name;
++    if (RenderFrameHostImpl* rfh = GetRenderFrameHost()) {
++      const StoragePartitionConfig& sp_config =
++          rfh->GetSiteInstance()
++              ->GetSecurityPrincipal()
++              .GetStoragePartitionConfig();
++      partition_domain = sp_config.partition_domain();
++      partition_name = sp_config.partition_name();
++    }
+     noise_tokens_ = HeliumNoiseTokenData::GetTokensForMainFrame(
+         frame_tree_node()->navigator().controller().GetBrowserContext(),
+-        origin_to_commit.value());
++        origin_to_commit.value(), partition_domain, partition_name);
+   }
+ 
+   if (ready_to_commit_callback_for_testing_) {
+--- a/content/browser/renderer_host/render_frame_host_impl.cc
++++ b/content/browser/renderer_host/render_frame_host_impl.cc
+@@ -102,6 +102,7 @@
+ #include "content/browser/geolocation/geolocation_service_impl.h"
+ #include "content/browser/guest_page_holder_impl.h"
+ #include "content/browser/helium_noise/noise_token_data.h"
++#include "content/public/browser/storage_partition_config.h"
+ #include "content/browser/hid/hid_service.h"
+ #include "content/browser/idle/idle_manager_impl.h"
+ #include "content/browser/installedapp/installed_app_provider_impl.h"
+@@ -11202,9 +11203,14 @@
+   // commits synchronously in the renderer, so it never receives noise tokens
+   // from a NavigationRequest. Compute them here instead, and store them on the
+   // content::Page so that subframes inherit them.
++  const StoragePartitionConfig& new_sp_config =
++      new_main_rfh->GetSiteInstance()
++          ->GetSecurityPrincipal()
++          .GetStoragePartitionConfig();
+   const blink::HeliumNoiseTokenMap noise_tokens =
+       HeliumNoiseTokenData::GetTokensForMainFrame(
+-          GetBrowserContext(), new_main_rfh->GetLastCommittedOrigin());
++          GetBrowserContext(), new_main_rfh->GetLastCommittedOrigin(),
++          new_sp_config.partition_domain(), new_sp_config.partition_name());
+   new_main_rfh->GetPage().set_noise_tokens(noise_tokens);
+ 
+   mojom::CreateNewWindowReplyPtr reply = mojom::CreateNewWindowReply::New(
+--- a/content/browser/service_worker/service_worker_version.cc
++++ b/content/browser/service_worker/service_worker_version.cc
+@@ -40,6 +40,7 @@
+ #include "content/browser/bad_message.h"
+ #include "content/browser/connection_allowlist_utils.h"
+ #include "content/browser/helium_noise/noise_token_data.h"
++#include "content/public/browser/storage_partition_config.h"
+ #include "content/browser/renderer_host/local_network_access_util.h"
+ #include "content/browser/security/cpsp/child_process_security_policy_impl.h"
+ #include "content/browser/service_worker/payment_handler_support.h"
+@@ -2912,8 +2913,15 @@
+   // shutting down.
+   if (BrowserContext* browser_context =
+           context_->wrapper()->browser_context()) {
+-    params->noise_tokens =
+-        HeliumNoiseTokenData::GetTokensForWorker(browser_context, key_);
++    std::string partition_domain;
++    std::string partition_name;
++    if (StoragePartitionImpl* sp = context_->wrapper()->storage_partition()) {
++      const StoragePartitionConfig& sp_config = sp->GetConfig();
++      partition_domain = sp_config.partition_domain();
++      partition_name = sp_config.partition_name();
++    }
++    params->noise_tokens = HeliumNoiseTokenData::GetTokensForWorker(
++        browser_context, key_, partition_domain, partition_name);
+   }
+ 
+   // policy_container_host could be null for registration restored from old DB
+--- a/third_party/blink/renderer/core/dom/document.cc
++++ b/third_party/blink/renderer/core/dom/document.cc
+@@ -28,6 +28,8 @@
+  */
+ 
+ #include "third_party/blink/renderer/core/dom/document.h"
++#include "third_party/blink/renderer/core/execution_context/execution_context.h"
++#include "third_party/blink/renderer/core/helium_noise/helium_noise_hash.h"
+ 
+ #include <algorithm>
+ #include <memory>
+@@ -1196,10 +1198,26 @@
+ }
+ 
+ double Document::GetNoiseFactorX() {
++  if (noise_factor_x_ == 1.0 && GetExecutionContext()) {
++    const auto& tokens = GetExecutionContext()->GetHeliumNoiseTokens();
++    if (auto it = tokens.find(HeliumNoiseFeature::kCanvas);
++        it != tokens.end()) {
++      HeliumNoiseHash hash(it->second);
++      hash.Update(0x7265637458ULL);
++      const int step_x = hash.GetValueBelow(10001) - 5000;
++      hash.Update(0x7265637459ULL);
++      const int step_y = hash.GetValueBelow(10001) - 5000;
++      noise_factor_x_ = 1.0 + (static_cast<double>(step_x) / 5000.0) * 0.0000015;
++      noise_factor_y_ = 1.0 + (static_cast<double>(step_y) / 5000.0) * 0.0000015;
++    }
++  }
+   return noise_factor_x_;
+ }
+ 
+ double Document::GetNoiseFactorY() {
++  if (noise_factor_y_ == 1.0) {
++    (void)GetNoiseFactorX();
++  }
+   return noise_factor_y_;
+ }
+ 
+--- a/third_party/blink/renderer/core/dom/element.cc
++++ b/third_party/blink/renderer/core/dom/element.cc
+@@ -3547,8 +3547,10 @@
+   }
+   Vector<gfx::RectF> result;
+   for (auto& quad : quads) {
+-    if (RuntimeEnabledFeatures::FingerprintingClientRectsNoiseEnabled()) {
+-      quad.Scale(GetDocument().GetNoiseFactorX(), GetDocument().GetNoiseFactorY());
++    const double nx = GetDocument().GetNoiseFactorX();
++    const double ny = GetDocument().GetNoiseFactorY();
++    if (nx != 1.0 || ny != 1.0) {
++      quad.Scale(nx, ny);
+     }
+     result.emplace_back(quad.BoundingBox());
+   }
+@@ -3579,8 +3581,10 @@
+   DCHECK(element_layout_object);
+   GetDocument().AdjustRectForScrollAndAbsoluteZoom(result,
+                                                    *element_layout_object);
+-  if (RuntimeEnabledFeatures::FingerprintingClientRectsNoiseEnabled()) {
+-    result.Scale(GetDocument().GetNoiseFactorX(), GetDocument().GetNoiseFactorY());
++  const double nx = GetDocument().GetNoiseFactorX();
++  const double ny = GetDocument().GetNoiseFactorY();
++  if (nx != 1.0 || ny != 1.0) {
++    result.Scale(nx, ny);
+   }
+   return result;
+ }
+--- a/third_party/blink/renderer/core/dom/range.cc
++++ b/third_party/blink/renderer/core/dom/range.cc
+@@ -1668,9 +1668,11 @@
+   Vector<gfx::QuadF> quads;
+   GetBorderAndTextQuads(quads);
+ 
+-  if (RuntimeEnabledFeatures::FingerprintingClientRectsNoiseEnabled()) {
++  const double nx = owner_document_->GetNoiseFactorX();
++  const double ny = owner_document_->GetNoiseFactorY();
++  if (nx != 1.0 || ny != 1.0) {
+     for (gfx::QuadF& quad : quads) {
+-      quad.Scale(owner_document_->GetNoiseFactorX(), owner_document_->GetNoiseFactorY());
++      quad.Scale(nx, ny);
+     }
+   }
+ 
+@@ -1682,8 +1684,10 @@
+   // impact is understood.
+   SyncScrollAttemptHeuristic::DidAccessScrollOffset();
+   auto rect = BoundingRect();
+-  if (RuntimeEnabledFeatures::FingerprintingClientRectsNoiseEnabled()) {
+-    rect.Scale(owner_document_->GetNoiseFactorX(), owner_document_->GetNoiseFactorY());
++  const double nx = owner_document_->GetNoiseFactorX();
++  const double ny = owner_document_->GetNoiseFactorY();
++  if (nx != 1.0 || ny != 1.0) {
++    rect.Scale(nx, ny);
+   }
+   return DOMRect::FromRectF(rect);
+ }
+--- a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
++++ b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
+@@ -2258,16 +2258,19 @@
+ TextMetrics* BaseRenderingContext2D::measureText(const String& text) {
+   TextMetrics* text_metrics = MakeGarbageCollected<TextMetrics>(*shapeText(text));
+ 
+-  // Scale text metrics if enabled
+-  if (RuntimeEnabledFeatures::FingerprintingCanvasMeasureTextNoiseEnabled()) {
+-    if (HostAsOffscreenCanvas()) {
+-      if (auto* window = DynamicTo<LocalDOMWindow>(GetTopExecutionContext())) {
+-        if (window->GetFrame() && window->GetFrame()->GetDocument())
+-          text_metrics->Shuffle(window->GetFrame()->GetDocument()->GetNoiseFactorX());
++  // Scale text metrics deterministically per-session when anti-fingerprinting is active.
++  double text_noise = 1.0;
++  if (HostAsOffscreenCanvas()) {
++    if (auto* window = DynamicTo<LocalDOMWindow>(GetTopExecutionContext())) {
++      if (window->GetFrame() && window->GetFrame()->GetDocument()) {
++        text_noise = window->GetFrame()->GetDocument()->GetNoiseFactorX();
+       }
+-    } else if (HTMLCanvasElement* canvas = HostAsHTMLCanvasElement()) {
+-      text_metrics->Shuffle(canvas->GetDocument().GetNoiseFactorX());
+-    }
++    }
++  } else if (HTMLCanvasElement* canvas = HostAsHTMLCanvasElement()) {
++    text_noise = canvas->GetDocument().GetNoiseFactorX();
++  }
++  if (text_noise != 1.0) {
++    text_metrics->Shuffle(text_noise);
+   }
+   return text_metrics;
+ }
+--- a/chrome/browser/ui/browser_ui_prefs.cc
++++ b/chrome/browser/ui/browser_ui_prefs.cc
+@@ -198,7 +198,7 @@
+                                 false);
+ #endif
+   registry->RegisterStringPref(prefs::kWebRTCIPHandlingPolicy,
+-                               blink::kWebRTCIPHandlingDefaultPublicInterfaceOnly);
++                               blink::kWebRTCIPHandlingDisableNonProxiedUdp);
+   registry->RegisterListPref(prefs::kWebRTCIPHandlingUrl, base::ListValue());
+   registry->RegisterBooleanPref(prefs::kWebRTCPostQuantumKeyAgreement, false);
+   registry->RegisterStringPref(prefs::kWebRTCUDPPortRange, std::string());
+@@ -287,7 +287,7 @@
+       prefs::kHttpsOnlyModeEnabled, false,
+       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
+   registry->RegisterBooleanPref(
+-      prefs::kHttpsFirstBalancedMode, false,
++      prefs::kHttpsFirstBalancedMode, true,
+       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
+   registry->RegisterBooleanPref(prefs::kHttpsFirstModeBundleToastQueued, false);
+   registry->RegisterBooleanPref(
+--- a/chrome/browser/net/proxy_config_monitor.h
++++ b/chrome/browser/net/proxy_config_monitor.h
+@@ -63,6 +63,9 @@
+   void AddToNetworkContextParams(
+       network::mojom::NetworkContextParams* network_context_params);
+ 
++  // Returns the latest browser/system proxy config, or direct if pending.
++  net::ProxyConfigWithAnnotation GetLatestProxyConfig() const;
++
+   // Returns true if an explicit proxy is configured (manual proxy rules, PAC
+   // URL, proxy override rules, or dynamic routing rules), false if direct (or
+   // only WPAD auto-detect), or std::nullopt if the proxy configuration is
+--- a/chrome/browser/net/proxy_config_monitor.cc
++++ b/chrome/browser/net/proxy_config_monitor.cc
+@@ -118,6 +118,15 @@
+       proxy_config_service_->GetLatestProxyConfig(&proxy_config);
+   if (availability != net::ProxyConfigService::CONFIG_PENDING)
+     network_context_params->initial_proxy_config = proxy_config;
++}
++
++net::ProxyConfigWithAnnotation ProxyConfigMonitor::GetLatestProxyConfig() const {
++  net::ProxyConfigWithAnnotation proxy_config;
++  if (proxy_config_service_->GetLatestProxyConfig(&proxy_config) ==
++      net::ProxyConfigService::CONFIG_VALID) {
++    return proxy_config;
++  }
++  return net::ProxyConfigWithAnnotation::CreateDirect();
+ }
+ 
+ std::optional<bool> ProxyConfigMonitor::IsProxyConfigured() const {
+--- a/chrome/browser/net/BUILD.gn
++++ b/chrome/browser/net/BUILD.gn
+@@ -172,6 +172,9 @@
+   deps = [
+     ":key_pinning_proto",
+     "//base:build_time",
++    "//brave/components/containers/content/browser",
++    "//brave/components/containers/core/browser",
++    "//brave/components/containers/core/common",
+     "//build/config/linux/dbus:buildflags",
+     "//chrome/browser:browser_features",
+     "//chrome/browser:browser_process",
+--- a/chrome/browser/net/profile_network_context_service.h
++++ b/chrome/browser/net/profile_network_context_service.h
+@@ -5,6 +5,7 @@
+ #ifndef CHROME_BROWSER_NET_PROFILE_NETWORK_CONTEXT_SERVICE_H_
+ #define CHROME_BROWSER_NET_PROFILE_NETWORK_CONTEXT_SERVICE_H_
+ 
++#include <map>
+ #include <memory>
+ #include <optional>
+ #include <string>
+@@ -255,6 +256,10 @@
+ 
+   std::unique_ptr<ProxyConfigMonitor> proxy_config_monitor_;
+ 
++  void UpdateContainerProxies();
++  std::map<std::string, mojo::RemoteSet<network::mojom::ProxyConfigClient>>
++      container_proxy_clients_;
++
+   BooleanPrefMember quic_allowed_;
+   StringPrefMember pref_accept_language_;
+   BooleanPrefMember enable_referrers_;
+--- a/chrome/browser/net/profile_network_context_service.cc
++++ b/chrome/browser/net/profile_network_context_service.cc
+@@ -3,6 +3,13 @@
+ // found in the LICENSE file.
+ 
+ #include "chrome/browser/net/profile_network_context_service.h"
++#include "brave/components/containers/content/browser/storage_partition_utils.h"
++#include "brave/components/containers/core/browser/container_proxy_utils.h"
++#include "brave/components/containers/core/browser/pref_names.h"
++#include "brave/components/containers/core/common/features.h"
++#include "net/proxy_resolution/proxy_config.h"
++#include "net/proxy_resolution/proxy_config_with_annotation.h"
++#include "net/traffic_annotation/network_traffic_annotation.h"
+ 
+ #include <memory>
+ #include <optional>
+@@ -551,6 +558,13 @@
+   HostContentSettingsMapFactory::GetForProfile(profile_)->AddObserver(this);
+ 
+   pref_change_registrar_.Init(profile_prefs);
++  if (base::FeatureList::IsEnabled(containers::features::kContainers)) {
++    pref_change_registrar_.Add(
++        containers::prefs::kContainerProxies,
++        base::BindRepeating(
++            &ProfileNetworkContextService::UpdateContainerProxies,
++            base::Unretained(this)));
++  }
+ 
+   // When any of the following CT preferences change, we schedule an update
+   // to aggregate the actual update using a |ct_policy_update_timer_|.
+@@ -1472,7 +1486,55 @@
+     network_context_params->hsts_policy_bypass_list.push_back(*string_value);
+   }
+ 
+-  proxy_config_monitor_->AddToNetworkContextParams(network_context_params);
++  std::string astero_container_id;
++  if (!relative_partition_path.empty() &&
++      base::FeatureList::IsEnabled(containers::features::kContainers)) {
++    std::vector<base::FilePath::StringType> parts =
++        relative_partition_path.GetComponents();
++    if (parts.size() >= 4 &&
++        base::FilePath(parts[parts.size() - 2]).AsUTF8Unsafe() ==
++            containers::kContainersStoragePartitionDomain) {
++      astero_container_id = containers::FindContainerIdByPartitionDirName(
++          *profile_->GetPrefs(),
++          base::FilePath(parts.back()).AsUTF8Unsafe());
++    }
++  }
++  if (!astero_container_id.empty()) {
++    constexpr net::NetworkTrafficAnnotationTag kAsteroSessionProxyTag =
++        net::DefineNetworkTrafficAnnotation("astero_session_proxy", R"(
++          semantics {
++            sender: "ASTERO Isolated Session Proxy"
++            description:
++              "Routes network traffic for a user-configured isolated session "
++              "through the custom proxy specified by the user."
++            trigger: "User opens a tab inside a session with a custom proxy."
++            data: "Standard HTTP/HTTPS/WebSocket browsing traffic."
++            destination: OTHER
++          }
++          policy {
++            cookies_allowed: YES
++            cookies_store: "container partition"
++            setting: "Configured per session in ASTERO Sessions."
++            policy_exception_justification:
++              "User-configured per-session proxy setting."
++          })");
++    mojo::PendingRemote<network::mojom::ProxyConfigClient> client;
++    network_context_params->proxy_config_client_receiver =
++        client.InitWithNewPipeAndPassReceiver();
++    container_proxy_clients_[astero_container_id].Add(std::move(client));
++    if (auto parsed = containers::GetProxyForContainer(
++            *profile_->GetPrefs(), astero_container_id)) {
++      net::ProxyConfig config;
++      config.proxy_rules().ParseFromString(parsed->proxy_rule);
++      network_context_params->initial_proxy_config =
++          net::ProxyConfigWithAnnotation(config, kAsteroSessionProxyTag);
++    } else {
++      network_context_params->initial_proxy_config =
++          proxy_config_monitor_->GetLatestProxyConfig();
++    }
++  } else {
++    proxy_config_monitor_->AddToNetworkContextParams(network_context_params);
++  }
+ 
+   network_context_params->enable_certificate_reporting = true;
+ 
+@@ -1647,8 +1709,44 @@
+   }
+ }
+ 
++void ProfileNetworkContextService::UpdateContainerProxies() {
++  if (is_shutting_down_ || !profile_ || !proxy_config_monitor_) {
++    return;
++  }
++  constexpr net::NetworkTrafficAnnotationTag kAsteroSessionProxyTag =
++      net::DefineNetworkTrafficAnnotation("astero_session_proxy_live", R"(
++        semantics {
++          sender: "ASTERO Isolated Session Proxy"
++          description: "Live proxy update for an isolated session."
++          trigger: "User updates a session proxy in ASTERO Sessions."
++          data: "Standard browsing traffic."
++          destination: OTHER
++        }
++        policy {
++          cookies_allowed: YES
++          cookies_store: "container partition"
++          setting: "Configured per session in ASTERO Sessions."
++          policy_exception_justification:
++            "User-configured per-session proxy setting."
++        })");
++  for (auto& [container_id, clients] : container_proxy_clients_) {
++    net::ProxyConfigWithAnnotation updated =
++        proxy_config_monitor_->GetLatestProxyConfig();
++    if (auto parsed = containers::GetProxyForContainer(
++            *profile_->GetPrefs(), container_id)) {
++      net::ProxyConfig config;
++      config.proxy_rules().ParseFromString(parsed->proxy_rule);
++      updated = net::ProxyConfigWithAnnotation(config, kAsteroSessionProxyTag);
++    }
++    for (const auto& client : clients) {
++      client->OnProxyConfigUpdated(updated);
++    }
++  }
++}
++
+ void ProfileNetworkContextService::Shutdown() {
+   is_shutting_down_ = true;
++  container_proxy_clients_.clear();
+ 
+ #if BUILDFLAG(CHROME_ROOT_STORE_CERT_MANAGEMENT_UI)
+   server_cert_database_observer_ = {};
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -1115,6 +1115,7 @@
+     ":universal_web_contents_observers",
+     "//base/allocator:buildflags",
+     "//brave/components/containers/content/browser",
++    "//brave/components/containers/core/browser",
+     "//brave/components/containers/core/common",
+     "//build/config/linux/dbus:buildflags",
+     "//chrome/browser/accessibility",
+--- a/chrome/browser/chrome_content_browser_client.cc
++++ b/chrome/browser/chrome_content_browser_client.cc
+@@ -55,8 +55,11 @@
+ #include "base/types/expected_macros.h"
+ #include "base/types/optional_ref.h"
+ #include "base/values.h"
++#include "base/strings/utf_string_conversions.h"
+ #include "brave/components/containers/content/browser/storage_partition_utils.h"
++#include "brave/components/containers/core/browser/container_proxy_utils.h"
+ #include "brave/components/containers/core/common/features.h"
++#include "net/base/auth.h"
+ #include "build/android_buildflags.h"
+ #include "build/branding_buildflags.h"
+ #include "build/build_config.h"
+@@ -7575,6 +7578,31 @@
+       ->CreateClientCertStore();
+ }
+ 
++namespace {
++class AutoContainerProxyLoginDelegate : public content::LoginDelegate {
++ public:
++  AutoContainerProxyLoginDelegate(net::AuthCredentials credentials,
++                                  LoginAuthRequiredCallback callback)
++      : callback_(std::move(callback)) {
++    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
++        FROM_HERE,
++        base::BindOnce(&AutoContainerProxyLoginDelegate::ProvideCredentials,
++                       weak_factory_.GetWeakPtr(), std::move(credentials)));
++  }
++  ~AutoContainerProxyLoginDelegate() override = default;
++
++ private:
++  void ProvideCredentials(net::AuthCredentials credentials) {
++    if (callback_) {
++      std::move(callback_).Run(std::move(credentials));
++    }
++  }
++
++  LoginAuthRequiredCallback callback_;
++  base::WeakPtrFactory<AutoContainerProxyLoginDelegate> weak_factory_{this};
++};
++}  // namespace
++
+ std::unique_ptr<content::LoginDelegate>
+ ChromeContentBrowserClient::CreateLoginDelegate(
+     const net::AuthChallengeInfo& auth_info,
+@@ -7618,6 +7646,23 @@
+                                        std::move(auth_required_callback));
+   }
+ #endif  // BUILDFLAG(IS_CHROMEOS)
++
++  if (auth_info.is_proxy && first_auth_attempt && web_contents &&
++      browser_context &&
++      base::FeatureList::IsEnabled(containers::features::kContainers)) {
++    if (Profile* profile = Profile::FromBrowserContext(browser_context)) {
++      std::string container_id =
++          containers::GetContainerIdForWebContents(web_contents);
++      if (auto parsed = containers::GetProxyForContainer(
++              *profile->GetPrefs(), container_id);
++          parsed && (!parsed->username.empty() || !parsed->password.empty())) {
++        return std::make_unique<AutoContainerProxyLoginDelegate>(
++            net::AuthCredentials(base::UTF8ToUTF16(parsed->username),
++                                 base::UTF8ToUTF16(parsed->password)),
++            std::move(auth_required_callback));
++      }
++    }
++  }
+ 
+   if (!http_auth_coordinator_) {
+     http_auth_coordinator_ = CreateHttpAuthCoordinator();
+--- a/chrome/app/chrome_command_ids.h
++++ b/chrome/app/chrome_command_ids.h
+@@ -648,6 +648,7 @@
+ #define IDC_RECENT_TABS_NO_DEVICE_TABS 57312
+ #define IDC_WRITING_DIRECTION_DEFAULT 57311
+ #define IDC_CONTENT_CONTEXT_CONTEXTUAL_TASKS_SUBMENU 57309
++#define IDC_ASTERO_SESSIONS_MENU 57390
+ 
+ 
+ #endif  // CHROME_APP_CHROME_COMMAND_IDS_H_
+--- a/chrome/browser/ui/tabs/BUILD.gn
++++ b/chrome/browser/ui/tabs/BUILD.gn
+@@ -175,6 +175,9 @@
+ 
+     deps = [
+       ":tab_menu",
++      "//brave/browser/ui/containers:astero_menu",
++      "//brave/components/containers/content/browser",
++      "//brave/components/containers/core/common",
+       ":tab_model",
+       ":tab_strip",
+       ":tabs",
+--- a/chrome/browser/ui/tabs/tab_menu_model.h
++++ b/chrome/browser/ui/tabs/tab_menu_model.h
+@@ -108,6 +108,7 @@
+   std::unique_ptr<ui::SimpleMenuModel> glic_tab_sub_menu_model_;
+   std::unique_ptr<ui::SimpleMenuModel> contextual_tasks_tab_sub_menu_model_;
+   std::unique_ptr<ui::SimpleMenuModel> send_tab_to_self_submenu_;
++  std::unique_ptr<ui::SimpleMenuModel> astero_session_submenu_;
+ 
+   // `tab_strip_` needs to outlive this class.
+   raw_ptr<TabStripModel> tab_strip_;
+--- a/chrome/browser/ui/tabs/tab_menu_model.cc
++++ b/chrome/browser/ui/tabs/tab_menu_model.cc
+@@ -15,6 +15,9 @@
+ #include "base/i18n/rtl.h"
+ #include "base/metrics/user_metrics.h"
+ #include "build/build_config.h"
++#include "brave/browser/ui/containers/astero_session_menu_model.h"
++#include "brave/components/containers/content/browser/storage_partition_utils.h"
++#include "brave/components/containers/core/common/features.h"
+ #include "chrome/app/chrome_command_ids.h"
+ #include "chrome/app/vector_icons/vector_icons.h"
+ #include "chrome/browser/glic/browser_ui/glic_vector_icon_manager.h"
+@@ -344,6 +347,22 @@
+   }
+   SetElementIdentifierAt(GetItemCount() - 1, kAddNewTabAdjacentMenuItem);
+ 
++  if (base::FeatureList::IsEnabled(containers::features::kContainers) &&
++      tab_strip_->profile() && !tab_strip_->profile()->IsOffTheRecord()) {
++    content::WebContents* wc = context_tab_ptr->GetContents();
++    std::string cur_id =
++        wc ? containers::GetContainerIdForWebContents(wc) : std::string();
++    GURL tab_url = wc ? wc->GetVisibleURL() : GURL();
++    astero_session_submenu_ =
++        std::make_unique<containers::AsteroSessionMenuModel>(
++            tab_strip_->delegate()->GetBrowserWindowInterface(),
++            tab_strip_->profile(), tab_url, std::move(cur_id),
++            containers::AsteroSessionMenuModel::Mode::kReopenTab);
++    AddSubMenuWithStringId(IDC_ASTERO_SESSIONS_MENU,
++                           IDS_CXMENU_OPEN_IN_CONTAINER,
++                           astero_session_submenu_.get());
++  }
++
+   if (!context_tab_ptr->IsSplit()) {
+     if (tab_strip_->GetActiveTab()->IsSplit()) {
+       swap_with_split_submenu_ =
+@@ -751,6 +770,9 @@
+ // Overridden to check if the enabled status of the item
+ // should be evaluated by the extension matcher instead of the simple model.
+ bool TabMenuModel::IsEnabledAt(size_t index) const {
++  if (GetCommandIdAt(index) == IDC_ASTERO_SESSIONS_MENU) {
++    return true;
++  }
+ #if BUILDFLAG(ENABLE_EXTENSIONS)
+   if (auto* matcher = GetMatcherIfExtension(index)) {
+     return matcher->IsCommandIdEnabled(GetCommandIdAt(index));
+--- a/chrome/browser/renderer_context_menu/BUILD.gn
++++ b/chrome/browser/renderer_context_menu/BUILD.gn
+@@ -113,6 +113,8 @@
+     ]
+ 
+     deps += [
++      "//brave/browser/ui/containers:astero_menu",
++      "//brave/components/containers/core/common",
+       "//chrome/app:command_ids",
+       "//chrome/app:generated_resources",
+       "//chrome/browser:browser_features",
+--- a/chrome/browser/renderer_context_menu/render_view_context_menu.h
++++ b/chrome/browser/renderer_context_menu/render_view_context_menu.h
+@@ -666,6 +666,7 @@
+   const bool is_paste_and_match_style_enabled_;
+ 
+   std::unique_ptr<ui::SimpleMenuModel> send_tab_to_self_submenu_;
++  std::unique_ptr<ui::SimpleMenuModel> astero_session_submenu_;
+ 
+   //  Used for CTR metrics of menu item for opening Glic.
+   bool glic_item_shown_ = false;
+--- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
++++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
+@@ -38,6 +38,8 @@
+ #include "base/system/sys_info.h"
+ #include "build/branding_buildflags.h"
+ #include "build/build_config.h"
++#include "brave/browser/ui/containers/astero_session_menu_model.h"
++#include "brave/components/containers/core/common/features.h"
+ #include "chrome/app/chrome_command_ids.h"
+ #include "chrome/app/vector_icons/vector_icons.h"
+ #include "chrome/browser/app_mode/app_mode_utils.h"
+@@ -2047,6 +2049,16 @@
+           IDC_CONTENT_CONTEXT_OPENLINKNEWTAB,
+           in_app ? IDS_CONTENT_CONTEXT_OPENLINKNEWTAB_INAPP
+                  : IDS_CONTENT_CONTEXT_OPENLINKNEWTAB);
++      if (base::FeatureList::IsEnabled(containers::features::kContainers) &&
++          !GetProfile()->IsOffTheRecord() && params_.link_url.is_valid()) {
++        astero_session_submenu_ =
++            std::make_unique<containers::AsteroSessionMenuModel>(
++                GetBrowser(), GetProfile(), params_.link_url, std::string(),
++                containers::AsteroSessionMenuModel::Mode::kOpenLink);
++        menu_model_.AddSubMenuWithStringId(IDC_ASTERO_SESSIONS_MENU,
++                                           IDS_CXMENU_OPEN_LINK_IN_CONTAINER,
++                                           astero_session_submenu_.get());
++      }
+     }
+ 
+     if (show_open_in_new_window) {
+@@ -3607,6 +3619,7 @@
+     case IDC_CONTENT_CONTEXT_PARTIAL_TRANSLATE:
+       return navigation_allowed;
+ 
++    case IDC_ASTERO_SESSIONS_MENU:
+     case IDC_CONTENT_CONTEXT_OPENLINKBOOKMARKAPP:
+     case IDC_CONTENT_CONTEXT_OPENLINKINPROFILE:
+     case IDC_CONTENT_CONTEXT_OPENLINKNEWTAB:
+--- a/chrome/browser/ui/toolbar/BUILD.gn
++++ b/chrome/browser/ui/toolbar/BUILD.gn
+@@ -170,6 +170,8 @@
+       "//chrome/browser/ui/global_error",
+       "//chrome/browser/ui/hats",
+       "//chrome/browser/ui/lens",
++      "//brave/browser/ui/containers:astero_menu",
++      "//brave/components/containers/core/common",
+       "//chrome/browser/ui/navigator",
+       "//chrome/browser/ui/profiles",
+       "//chrome/browser/ui/safety_hub",
+--- a/chrome/browser/ui/toolbar/app_menu_model.cc
++++ b/chrome/browser/ui/toolbar/app_menu_model.cc
+@@ -22,6 +22,8 @@
+ #include "base/strings/utf_string_conversions.h"
+ #include "build/branding_buildflags.h"
+ #include "build/build_config.h"
++#include "brave/browser/ui/containers/astero_session_menu_model.h"
++#include "brave/components/containers/core/common/features.h"
+ #include "chrome/app/chrome_command_ids.h"
+ #include "chrome/app/vector_icons/vector_icons.h"
+ #include "chrome/browser/browser_process.h"
+@@ -1845,6 +1847,8 @@
+   }
+ 
+   switch (command_id) {
++    case IDC_ASTERO_SESSIONS_MENU:
++      return !browser_->GetProfile()->IsOffTheRecord();
+     case IDC_NEW_INCOGNITO_WINDOW:
+       return IncognitoModePrefs::IsIncognitoTypeAllowed(
+           browser_->GetProfile(),
+@@ -1929,6 +1933,17 @@
+   AddItemWithStringIdAndVectorIcon(
+       this, IDC_NEW_TAB, new_tab_string_id,
+       features::IsRoundedIconsEnabled() ? kTabIcon : kNewTabRefreshOldIcon);
++  if (base::FeatureList::IsEnabled(containers::features::kContainers) &&
++      !browser_->GetProfile()->IsOffTheRecord()) {
++    auto session_menu =
++        std::make_unique<containers::AsteroSessionMenuModel>(
++            browser_, browser_->GetProfile(), GURL(), std::string(),
++            containers::AsteroSessionMenuModel::Mode::kNewTab);
++    AddSubMenuWithStringId(IDC_ASTERO_SESSIONS_MENU,
++                           IDS_CXMENU_OPEN_IN_CONTAINER,
++                           session_menu.get());
++    sub_menus_.push_back(std::move(session_menu));
++  }
+ 
+   AddItemWithStringIdAndVectorIcon(
+       this, IDC_NEW_WINDOW, IDS_NEW_WINDOW,
+--- a/chrome/browser/ui/views/tabs/common/BUILD.gn
++++ b/chrome/browser/ui/views/tabs/common/BUILD.gn
+@@ -102,7 +102,13 @@
+ 
+   deps = [
+     "//base:i18n",
++    "//brave/browser/containers",
++    "//brave/components/containers/content/browser",
++    "//brave/components/containers/core/browser",
++    "//brave/components/containers/core/common",
++    "//brave/components/containers/core/mojom",
+     "//cc/paint",
++    "//chrome/browser/profiles:profile",
+     "//chrome/app/theme:theme_resources",
+     "//chrome/browser/ui/helium:helium_layout_state_controller",
+     "//chrome/browser/ui/views/helium:native_frame_materials",
+--- a/chrome/browser/ui/views/tabs/common/tab_view.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_view.cc
+@@ -64,7 +64,16 @@
+ #include "components/tab_groups/tab_group_id.h"
+ #include "components/tabs/public/tab_alert.h"
+ #include "components/tabs/public/tab_collection_types.h"
++#include "brave/browser/containers/containers_service_factory.h"
++#include "brave/components/containers/content/browser/storage_partition_utils.h"
++#include "brave/components/containers/core/browser/containers_service.h"
++#include "brave/components/containers/core/common/features.h"
++#include "brave/components/containers/core/mojom/containers.mojom.h"
++#include "cc/paint/paint_flags.h"
++#include "chrome/browser/profiles/profile.h"
+ #include "components/tabs/public/tab_interface.h"
++#include "content/public/browser/web_contents.h"
++#include "ui/gfx/canvas.h"
+ #include "content/public/browser/navigation_controller.h"
+ #include "third_party/skia/include/core/SkPath.h"
+ #include "third_party/skia/include/core/SkPathBuilder.h"
+@@ -899,6 +908,35 @@
+ 
+   tab_styling()->PaintTab(canvas);
+ 
++  if (base::FeatureList::IsEnabled(containers::features::kContainers)) {
++    if (const tabs::TabInterface* ti = GetTabInterface()) {
++      if (content::WebContents* wc = ti->GetContents()) {
++        const std::string cid = containers::GetContainerIdForWebContents(wc);
++        if (!cid.empty()) {
++          if (auto* svc = ContainersServiceFactory::GetForProfile(
++                  Profile::FromBrowserContext(wc->GetBrowserContext()))) {
++            if (auto container = svc->GetRuntimeContainerById(cid)) {
++              cc::PaintFlags flags;
++              flags.setAntiAlias(true);
++              flags.setColor(container->background_color);
++              if (orientation_ == TabStripOrientation::kVertical) {
++                const float bar_h =
++                    height() > 18 ? static_cast<float>(height() - 10) : 8.0f;
++                canvas->DrawRoundRect(
++                    gfx::RectF(2.5f, 5.0f, 3.0f, bar_h), 1.5f, flags);
++              } else {
++                const float bar_w =
++                    width() > 32 ? static_cast<float>(width() - 20) : 12.0f;
++                canvas->DrawRoundRect(
++                    gfx::RectF(10.0f, 2.0f, bar_w, 2.5f), 1.25f, flags);
++              }
++            }
++          }
++        }
++      }
++    }
++  }
++
+   views::View::OnPaint(canvas);
+ }
+ 
+--- a/chrome/browser/ui/views/tabs/BUILD.gn
++++ b/chrome/browser/ui/views/tabs/BUILD.gn
+@@ -263,7 +263,14 @@
+     ":tab_strip",
+     ":tab_style_views",
+     "//base",
++    "//brave/browser/containers",
++    "//brave/components/containers/content/browser",
++    "//brave/components/containers/core/browser",
++    "//brave/components/containers/core/common",
++    "//brave/components/containers/core/mojom",
+     "//cc/paint",
++    "//chrome/browser/profiles:profile",
++    "//content/public/browser",
+     "//chrome/app:generated_resources",
+     "//chrome/browser/dictation",
+     "//chrome/browser/glic",
+--- a/chrome/browser/ui/views/tabs/tab.cc
++++ b/chrome/browser/ui/views/tabs/tab.cc
+@@ -63,7 +63,14 @@
+ #include "components/tab_groups/tab_group_id.h"
+ #include "components/tabs/public/tab_alert.h"
+ #include "components/tabs/public/tab_group.h"
++#include "brave/browser/containers/containers_service_factory.h"
++#include "brave/components/containers/content/browser/storage_partition_utils.h"
++#include "brave/components/containers/core/browser/containers_service.h"
++#include "brave/components/containers/core/common/features.h"
++#include "brave/components/containers/core/mojom/containers.mojom.h"
++#include "chrome/browser/profiles/profile.h"
+ #include "components/tabs/public/tab_interface.h"
++#include "content/public/browser/web_contents.h"
+ #include "third_party/skia/include/core/SkPath.h"
+ #include "ui/accessibility/ax_enums.mojom.h"
+ #include "ui/base/l10n/l10n_util.h"
+@@ -925,6 +932,27 @@
+ 
+ void Tab::OnPaint(gfx::Canvas* canvas) {
+   tab_style_views()->PaintTab(canvas);
++  if (base::FeatureList::IsEnabled(containers::features::kContainers)) {
++    if (tabs::TabInterface* ti = tab_handle_.Get()) {
++      if (content::WebContents* wc = ti->GetContents()) {
++        const std::string cid = containers::GetContainerIdForWebContents(wc);
++        if (!cid.empty()) {
++          if (auto* svc = ContainersServiceFactory::GetForProfile(
++                  Profile::FromBrowserContext(wc->GetBrowserContext()))) {
++            if (auto container = svc->GetRuntimeContainerById(cid)) {
++              cc::PaintFlags flags;
++              flags.setAntiAlias(true);
++              flags.setColor(container->background_color);
++              const float bar_w =
++                  width() > 36 ? static_cast<float>(width() - 24) : 12.0f;
++              canvas->DrawRoundRect(
++                  gfx::RectF(12.0f, 2.0f, bar_w, 2.5f), 1.25f, flags);
++            }
++          }
++        }
++      }
++    }
++  }
+ }
+ 
+ void Tab::AddedToWidget() {
+--- a/chrome/browser/ui/webui/new_tab_page/BUILD.gn
++++ b/chrome/browser/ui/webui/new_tab_page/BUILD.gn
+@@ -257,6 +257,7 @@
+   ]
+   deps = [
+     ":mojo_bindings",
++    "//brave/browser/ui/containers:astero_webui",
+     "//base",
+     "//chrome/app/theme:theme_resources",
+     "//chrome/browser/new_tab_page/prefs",
+--- a/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
++++ b/chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.cc
+@@ -17,6 +17,7 @@
+ #include "base/values.h"
+ #include "build/build_config.h"
+ #include "chrome/browser/new_tab_page/prefs/ntp_pref_names.h"
++#include "brave/browser/ui/containers/astero_sessions_webui_handler.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/search/background/ntp_custom_background_service.h"
+ #include "chrome/browser/search/background/ntp_custom_background_service_factory.h"
+@@ -189,6 +190,9 @@
+   OnCustomBackgroundImageUpdated();
+   OnLoad();
+ 
++  web_ui->AddMessageHandler(
++      std::make_unique<containers::AsteroSessionsWebUIHandler>(profile_));
++
+   ui::TrackedElementHandlerDocumentSingleton::Register(
+       this, NewTabPageHandler::GetTrackedElementIds());
+ }
