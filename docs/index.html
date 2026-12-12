@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASTERO — Private Space-Minimalist Browser</title>
+  <meta name="description" content="ASTERO is a native Chromium 159 browser for Windows with isolated sessions, per-session proxies, anti-fingerprinting privacy shield, and zero telemetry.">
+  <meta property="og:title" content="ASTERO Browser — Your data is as unreachable as the stars">
+  <meta property="og:description" content="Native Chromium 159 fork with isolated sessions, per-tab proxies, anti-fingerprinting noise, built-in uBlock Origin, and zero telemetry.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#06070a">
+  <style>
+    :root {
+      --bg: #06070a;
+      --surface: #0d1017;
+      --surface-2: #121622;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f5f9;
+      --muted: #8f98ab;
+      --dim: #5e6678;
+      --accent: #7da2ff;
+      --green: #34d399;
+      --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+          'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+    }
+
+    body {
+      min-height: 100vh;
+      background-image:
+        radial-gradient(1px 1px at 16% 12%, rgba(255, 255, 255, 0.55), transparent),
+        radial-gradient(1px 1px at 42% 8%, rgba(255, 255, 255, 0.45), transparent),
+        radial-gradient(1.5px 1.5px at 78% 14%, rgba(255, 255, 255, 0.50), transparent),
+        radial-gradient(1px 1px at 88% 36%, rgba(255, 255, 255, 0.35), transparent),
+        radial-gradient(900px 420px at 50% -10%, rgba(125, 162, 255, 0.09), transparent 72%);
+      background-attachment: fixed;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .wrap {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(6, 7, 10, 0.78);
+      backdrop-filter: saturate(160%) blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.12em;
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: linear-gradient(145deg, #f3f5f9 0%, #8aa8ff 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #06070a;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .lang-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+
+    .lang-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .hero {
+      padding: 96px 0 72px;
+      text-align: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    h1 {
+      margin: 0 auto;
+      max-width: 760px;
+      font-size: clamp(36px, 6vw, 62px);
+      font-weight: 680;
+      letter-spacing: -0.035em;
+      line-height: 1.06;
+    }
+
+    .subtitle {
+      margin: 22px auto 0;
+      max-width: 600px;
+      font-size: 17px;
+      color: var(--muted);
+      font-weight: 420;
+    }
+
+    .cta-row {
+      margin-top: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 13px 22px;
+      border-radius: 11px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #06070a;
+      background: #f3f5f9;
+      border: 1px solid #f3f5f9;
+      transition: transform 140ms ease, opacity 140ms ease;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 18px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 540;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+    }
+
+    .meta-note {
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: var(--dim);
+    }
+
+    .ref-banner {
+      display: none;
+      margin: 22px auto 0;
+      max-width: 520px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      color: #a7f3d0;
+      font-size: 13px;
+    }
+
+    .ref-banner.visible { display: block; }
+
+    .preview-frame {
+      margin: 54px auto 0;
+      max-width: 920px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+      text-align: left;
+    }
+
+    .preview-bar {
+      height: 38px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      font-size: 12px;
+      color: var(--dim);
+    }
+
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.14); }
+
+    .preview-body {
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      min-height: 300px;
+    }
+
+    .preview-sidebar {
+      border-right: 1px solid var(--border);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    .mock-tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+      border-left: 2.5px solid transparent;
+    }
+
+    .mock-tab.active {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+    }
+
+    .mock-tab.s1 { border-left-color: #1a73e8; }
+    .mock-tab.s2 { border-left-color: #188038; }
+    .mock-tab.s3 { border-left-color: #9334e6; }
+
+    .mock-badge {
+      margin-left: auto;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      color: #6ee7b7;
+    }
+
+    .preview-stage {
+      padding: 28px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(500px 240px at 80% 10%, rgba(125, 162, 255, 0.08), transparent 70%),
+        #07090f;
+    }
+
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .stage-clock {
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 22px;
+    }
+
+    .stage-chip {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .section {
+      padding: 68px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-kicker {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(24px, 3.6vw, 34px);
+      font-weight: 650;
+      letter-spacing: -0.025em;
+    }
+
+    .grid {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      padding: 22px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 15.5px;
+      font-weight: 620;
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .pack-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding: 28px 30px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .pack-banner p {
+      margin: 8px 0 0;
+      max-width: 560px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    footer {
+      padding: 36px 0 54px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--dim);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+      .preview-body { grid-template-columns: 1fr; }
+      .preview-sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      .nav-links .hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="./">
+        <span class="brand-mark">A</span>
+        <span>ASTERO</span>
+      </a>
+      <nav class="nav-links">
+        <a class="hide-sm" href="#features" data-i18n="navFeatures">Features</a>
+        <a href="./s/" data-i18n="navPacks">Tab Packs</a>
+        <a href="https://github.com/BarsikPG/astero-browser/releases" target="_blank" rel="noopener" data-i18n="navReleases">Releases</a>
+        <a class="hide-sm" href="https://github.com/BarsikPG/astero-browser" target="_blank" rel="noopener">GitHub</a>
+        <button type="button" class="lang-btn" id="langToggle">RU</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="pill">
+        <span class="pill-dot"></span>
+        <span id="versionPill">Native Chromium 159 · Windows x64 · v0.23.0.5</span>
+      </div>
+      <h1 data-i18n="heroTitle">Your data is as unreachable as the stars.</h1>
+      <p class="subtitle" data-i18n="heroSub">
+        A quiet, native Chromium browser built for multi-session work and real privacy —
+        isolated storage containers, per-session proxies, anti-fingerprinting noise, and zero telemetry.
+      </p>
+      <div class="cta-row">
+        <a class="btn-primary" id="downloadExeBtn"
+           href="https://github.com/BarsikPG/astero-browser/releases/download/v0.23.0.5/astero_0.23.0.5_x64-installer.exe">
+          <span data-i18n="ctaInstall">Download for Windows</span>
+        </a>
+        <a class="btn-secondary" id="downloadZipBtn"
+           href="https://github.com/BarsikPG/astero-browser/releases/download/v0.23.0.5/astero_0.23.0.5_x64-windows.zip"
+           data-i18n="ctaPortable">Portable (.zip)</a>
+        <a class="btn-secondary" href="./s/" data-i18n="ctaPacks">Share a Tab Pack</a>
+      </div>
+      <div class="meta-note" id="releaseMeta">
+        Open-source GPL-3.0 · Ed25519-signed auto-updates · Zero background telemetry
+      </div>
+      <div class="ref-banner" id="refBanner"></div>
+
+      <div class="preview-frame" aria-hidden="true">
+        <div class="preview-bar">
+          <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <span>astero://newtab</span>
+          <span>Shield Active</span>
+        </div>
+        <div class="preview-body">
+          <div class="preview-sidebar">
+            <div class="mock-tab active s1"><span>Account 1</span><span class="mock-badge">DE Proxy</span></div>
+            <div class="mock-tab s2"><span>Storefront 2</span><span class="mock-badge">NL Proxy</span></div>
+            <div class="mock-tab s3"><span>Research</span></div>
+            <div class="mock-tab"><span>Temp Session</span></div>
+          </div>
+          <div class="preview-stage">
+            <div class="stage-top">
+              <div>
+                <div style="font-size:18px;font-weight:700;letter-spacing:0.08em;">ASTERO</div>
+                <div style="font-size:12.5px;color:var(--muted);margin-top:4px;" data-i18n="mockSlogan">
+                  Isolated storage · Per-session proxy · Unique fingerprint
+                </div>
+              </div>
+              <div class="stage-clock" id="mockClock">19:30</div>
+            </div>
+            <div class="stage-chips">
+              <span class="stage-chip">Alt+S · Sessions &amp; Proxies</span>
+              <span class="stage-chip">Alt+P · Share Tab Pack</span>
+              <span class="stage-chip">Alt+A · Local AI Navigator</span>
+              <span class="stage-chip">WebRTC Leak Guard: ON</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-kicker" data-i18n="featKicker">Engineered at the C++ layer</div>
+      <h2 data-i18n="featTitle">Privacy and multi-account speed without extensions.</h2>
+      <div class="grid">
+        <article class="card">
+          <h3 data-i18n="f1Title">Isolated Sessions</h3>
+          <p data-i18n="f1Body">Each session runs in its own Chromium StoragePartition with separate cookies, localStorage, IndexedDB, cache, ServiceWorkers, and TLS tickets.</p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="f2Title">Per-Session Live Proxies</h3>
+          <p data-i18n="f2Body">Bind HTTP, HTTPS, or SOCKS5 proxies per session with automatic 407 authentication and live switching without restarting the browser.</p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="f3Title">Per-Session Anti-Fingerprinting</h3>
+          <p data-i18n="f3Body">Distinct, reload-consistent noise seeds per session for Canvas, WebAudio, hardwareConcurrency, client rects, and text metrics, plus WebRTC UDP protection.</p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="f4Title">Zero-Server Tab Packs</h3>
+          <p data-i18n="f4Body">Pack your open tabs into a single private link compressed right in your browser. Servers never see your URLs, and friends can open them anywhere.</p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="f5Title">Native Screenshot &amp; Quote Cards</h3>
+          <p data-i18n="f5Body">Right-click any page or highlighted text to copy a clean dark-framed screenshot or quote card directly to your clipboard.</p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="f6Title">Built-in Shield &amp; Optional AI</h3>
+          <p data-i18n="f6Body">Native uBlock Origin with cookie-banner &amp; tracking-URL cleanup, Hyper-Sleep memory saver, and an opt-in AI Navigator (Ollama or your own key).</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="pack-banner">
+        <div>
+          <h2 style="font-size:22px;" data-i18n="packTitle">Share collections of links without accounts or servers.</h2>
+          <p data-i18n="packSub">Create an ASTERO Tab Pack directly in your browser — everything stays encoded inside the URL fragment.</p>
+        </div>
+        <a class="btn-primary" href="./s/" data-i18n="packBtn">Open Tab Pack Studio</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>ASTERO Browser · Open-Source Chromium 159 Fork (GPL-3.0)</span>
+    <span>
+      <a href="https://github.com/BarsikPG/astero-browser" target="_blank" rel="noopener">Source</a> ·
+      <a href="https://github.com/BarsikPG/astero-browser/releases" target="_blank" rel="noopener">Releases</a> ·
+      <a href="./s/">Tab Packs</a>
+    </span>
+  </footer>
+
+  <script>
+    (function () {
+      const STRINGS = {
+        en: {
+          navFeatures: 'Features',
+          navPacks: 'Tab Packs',
+          navReleases: 'Releases',
+          heroTitle: 'Your data is as unreachable as the stars.',
+          heroSub: 'A quiet, native Chromium browser built for multi-session work and real privacy — isolated storage containers, per-session proxies, anti-fingerprinting noise, and zero telemetry.',
+          ctaInstall: 'Download for Windows',
+          ctaPortable: 'Portable (.zip)',
+          ctaPacks: 'Share a Tab Pack',
+          mockSlogan: 'Isolated storage · Per-session proxy · Unique fingerprint',
+          featKicker: 'Engineered at the C++ layer',
+          featTitle: 'Privacy and multi-account speed without extensions.',
+          f1Title: 'Isolated Sessions',
+          f1Body: 'Each session runs in its own Chromium StoragePartition with separate cookies, localStorage, IndexedDB, cache, ServiceWorkers, and TLS tickets.',
+          f2Title: 'Per-Session Live Proxies',
+          f2Body: 'Bind HTTP, HTTPS, or SOCKS5 proxies per session with automatic 407 authentication and live switching without restarting the browser.',
+          f3Title: 'Per-Session Anti-Fingerprinting',
+          f3Body: 'Distinct, reload-consistent noise seeds per session for Canvas, WebAudio, hardwareConcurrency, client rects, and text metrics, plus WebRTC UDP protection.',
+          f4Title: 'Zero-Server Tab Packs',
+          f4Body: 'Pack your open tabs into a single private link compressed right in your browser. Servers never see your URLs, and friends can open them anywhere.',
+          f5Title: 'Native Screenshot & Quote Cards',
+          f5Body: 'Right-click any page or highlighted text to copy a clean dark-framed screenshot or quote card directly to your clipboard.',
+          f6Title: 'Built-in Shield & Optional AI',
+          f6Body: 'Native uBlock Origin with cookie-banner & tracking-URL cleanup, Hyper-Sleep memory saver, and an opt-in AI Navigator (Ollama or your own key).',
+          packTitle: 'Share collections of links without accounts or servers.',
+          packSub: 'Create an ASTERO Tab Pack directly in your browser — everything stays encoded inside the URL fragment.',
+          packBtn: 'Open Tab Pack Studio',
+          refText: code => `Invited by ${code} — your referral is saved for the upcoming ASTERO Shield VPN launch (+7 free days for both).`,
+        },
+        ru: {
+          navFeatures: 'Возможности',
+          navPacks: 'Подборки вкладок',
+          navReleases: 'Релизы',
+          heroTitle: 'Твои данные так же недосягаемы, как звёзды.',
+          heroSub: 'Нативный браузер на ядре Chromium 159 для приватности и работы с несколькими аккаунтами — изолированные сессии, отдельные прокси, анти-фингерпринт и ноль телеметрии.',
+          ctaInstall: 'Скачать для Windows',
+          ctaPortable: 'Портативная (.zip)',
+          ctaPacks: 'Подборки вкладок',
+          mockSlogan: 'Изолированные куки · Свой прокси · Уникальный отпечаток',
+          featKicker: 'Сделано нативно в C++',
+          featTitle: 'Приватность и мультиаккаунтинг без костыльных расширений.',
+          f1Title: 'Изолированные Сессии',
+          f1Body: 'Каждая сессия живёт в собственном StoragePartition: отдельные cookies, localStorage, IndexedDB, кэш, ServiceWorkers и TLS-сессии.',
+          f2Title: 'Свой прокси на каждую сессию',
+          f2Body: 'Подключайте HTTP, HTTPS или SOCKS5 прокси к нужной сессии с автологином 407 и переключением на лету без перезапуска браузера.',
+          f3Title: 'Уникальный анти-фингерпринт',
+          f3Body: 'Отдельный отпечаток Canvas, WebAudio, CPU, размеров элементов и шрифтов на каждую сессию плюс защита от утечки IP через WebRTC.',
+          f4Title: 'Подборки вкладок без серверов',
+          f4Body: 'Упакуйте открытые вкладки в одну приватную ссылку — данные сжимаются локально в URL-фрагменте и никогда не попадают на сервер.',
+          f5Title: 'Красивые скриншоты и карточки цитат',
+          f5Body: 'ПКМ по странице или выделенному тексту мгновенно копирует оформленный скриншот или карточку цитаты прямо в буфер обмена.',
+          f6Title: 'Щит приватности и честный ИИ',
+          f6Body: 'Встроенный uBlock Origin с очисткой cookie-баннеров, Гиперсон ОЗУ и отключаемый в 1 клик ИИ-штурман (Ollama или свой API-ключ).',
+          packTitle: 'Делитесь подборками вкладок без аккаунтов и серверов.',
+          packSub: 'Соберите подборку ссылок ASTERO прямо в браузере — всё хранится только внутри самой ссылки.',
+          packBtn: 'Открыть конструктор подборок',
+          refText: code => `Приглашение от ${code} сохранено — при запуске единого ASTERO Shield VPN вы оба получите +7 дней бесплатно.`,
+        },
+      };
+
+      let lang = (localStorage.getItem('astero_site_lang') ||
+          ((navigator.language || 'en').toLowerCase().startsWith('ru') ? 'ru' : 'en'));
+      if (lang !== 'ru' && lang !== 'en') lang = 'en';
+
+      function applyLang() {
+        const dict = STRINGS[lang];
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+        document.getElementById('langToggle').textContent = lang === 'ru' ? 'EN' : 'RU';
+        updateRefBanner();
+      }
+
+      function updateRefBanner() {
+        const params = new URLSearchParams(window.location.search);
+        const refParam = (params.get('ref') || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24);
+        if (refParam) {
+          try { localStorage.setItem('astero_ref', refParam); } catch {}
+        }
+        let saved = refParam;
+        if (!saved) {
+          try { saved = localStorage.getItem('astero_ref') || ''; } catch {}
+        }
+        const banner = document.getElementById('refBanner');
+        if (saved) {
+          banner.textContent = STRINGS[lang].refText(saved);
+          banner.classList.add('visible');
+        }
+      }
+
+      document.getElementById('langToggle').addEventListener('click', () => {
+        lang = lang === 'ru' ? 'en' : 'ru';
+        try { localStorage.setItem('astero_site_lang', lang); } catch {}
+        applyLang();
+      });
+
+      function tickClock() {
+        const now = new Date();
+        document.getElementById('mockClock').textContent =
+          now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+      }
+      tickClock();
+      setInterval(tickClock, 30000);
+      applyLang();
+
+      // Auto-sync Download buttons with latest GitHub Release
+      fetch('https://api.github.com/repos/BarsikPG/astero-browser/releases/latest', {
+        headers: { 'Accept': 'application/vnd.github+json' }
+      })
+        .then(r => r.ok ? r.json() : null)
+        .then(rel => {
+          if (!rel || !rel.tag_name || !Array.isArray(rel.assets)) return;
+          const exe = rel.assets.find(a => /x64-installer\.exe$/i.test(a.name));
+          const zip = rel.assets.find(a => /x64-windows\.zip$/i.test(a.name));
+          document.getElementById('versionPill').textContent =
+            `Native Chromium 159 · Windows x64 · ${rel.tag_name}`;
+          if (exe && exe.browser_download_url) {
+            document.getElementById('downloadExeBtn').href = exe.browser_download_url;
+          }
+          if (zip && zip.browser_download_url) {
+            document.getElementById('downloadZipBtn').href = zip.browser_download_url;
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>
