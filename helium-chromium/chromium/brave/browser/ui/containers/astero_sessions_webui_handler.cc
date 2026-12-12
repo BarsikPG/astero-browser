@@ -376,7 +376,7 @@ void AsteroSessionsWebUIHandler::OpenUrlInSession(
   }
 }
 
-base::DictValue AsteroSessionsWebUIHandler::BuildStateDict() const {
+base::DictValue AsteroSessionsWebUIHandler::BuildStateDict() {
   base::DictValue root;
   if (!profile_) {
     return root;
