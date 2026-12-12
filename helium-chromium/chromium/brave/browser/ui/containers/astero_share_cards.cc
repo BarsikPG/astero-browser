@@ -6,6 +6,7 @@
 #include "brave/browser/ui/containers/astero_share_cards.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -87,10 +88,10 @@ void DrawAsteroBackdrop(gfx::Canvas* canvas, int width, int height) {
   cc::PaintFlags star_flags;
   star_flags.setAntiAlias(true);
   star_flags.setColor(SkColorSetARGB(0x66, 0xE6, 0xEE, 0xFF));
-  const std::pair<float, float> kStars[] = {
+  constexpr std::array<std::pair<float, float>, 8> kStars = {{
       {0.08f, 0.14f}, {0.19f, 0.08f}, {0.34f, 0.11f}, {0.67f, 0.09f},
       {0.84f, 0.16f}, {0.93f, 0.28f}, {0.11f, 0.86f}, {0.88f, 0.88f},
-  };
+  }};
   for (const auto& [fx, fy] : kStars) {
     canvas->DrawCircle(gfx::PointF(width * fx, height * fy), 1.4f, star_flags);
   }
@@ -171,18 +172,19 @@ void OnSurfaceCaptured(GURL page_url,
                   SkColorSetRGB(0x11, 0x16, 0x24));
 
   // Three subtle window dots on the left of the header bar.
-  const SkColor kDotColors[3] = {
+  constexpr std::array<SkColor, 3> kDotColors = {
       SkColorSetARGB(0x88, 0xFF, 0x5F, 0x57),
       SkColorSetARGB(0x88, 0xFE, 0xBC, 0x2E),
       SkColorSetARGB(0x88, 0x28, 0xC8, 0x40),
   };
-  for (int i = 0; i < 3; ++i) {
+  for (size_t i = 0; i < kDotColors.size(); ++i) {
     cc::PaintFlags dot_flags;
     dot_flags.setAntiAlias(true);
     dot_flags.setColor(kDotColors[i]);
     canvas.DrawCircle(
-        gfx::PointF(kPadX + 20 + i * 16, kPadTop + kBarHeight / 2.0f), 4.5f,
-        dot_flags);
+        gfx::PointF(kPadX + 20 + static_cast<int>(i) * 16,
+                    kPadTop + kBarHeight / 2.0f),
+        4.5f, dot_flags);
   }
 
   // Centered clean domain name in the chrome bar.
