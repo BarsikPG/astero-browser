@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -25,6 +26,7 @@
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/common/webui_url_constants.h"
 #include "components/prefs/pref_service.h"
+#include "components/viz/common/frame_sinks/copy_output_result.h"
 #include "content/public/browser/render_widget_host_view.h"
 #include "content/public/browser/web_contents.h"
 #include "third_party/skia/include/core/SkBitmap.h"
@@ -65,9 +67,9 @@ std::u16string FormatCleanHost(const GURL& url) {
   if (!url.is_valid()) {
     return std::u16string();
   }
-  std::string host = url.host();
+  std::string_view host = url.host();
   if (host.starts_with("www.")) {
-    host = host.substr(4);
+    host.remove_prefix(4);
   }
   return base::UTF8ToUTF16(host);
 }
@@ -235,64 +237,64 @@ std::u16string GetAsteroShareLabel(AsteroShareLabel label) {
   switch (label) {
     case AsteroShareLabel::kShareTabs:
       if (is_ru) {
-        return base::UTF8ToUTF16("Поделиться вкладками (ASTERO Pack)...");
+        return u"Поделиться вкладками (ASTERO Pack)...";
       }
       if (is_uk) {
-        return base::UTF8ToUTF16("Поділитися вкладками (ASTERO Pack)...");
+        return u"Поділитися вкладками (ASTERO Pack)...";
       }
       if (is_fi) {
-        return base::UTF8ToUTF16("Jaa välilehdet (ASTERO Pack)...");
+        return u"Jaa välilehdet (ASTERO Pack)...";
       }
       if (is_de) {
-        return base::UTF8ToUTF16("Offene Tabs als ASTERO Pack teilen...");
+        return u"Offene Tabs als ASTERO Pack teilen...";
       }
       if (is_fr) {
-        return base::UTF8ToUTF16("Partager les onglets (ASTERO Pack)...");
+        return u"Partager les onglets (ASTERO Pack)...";
       }
       if (is_es) {
-        return base::UTF8ToUTF16("Compartir pestañas (ASTERO Pack)...");
+        return u"Compartir pestañas (ASTERO Pack)...";
       }
       return u"Share Open Tabs as ASTERO Pack...";
 
     case AsteroShareLabel::kScreenshot:
       if (is_ru) {
-        return base::UTF8ToUTF16("Красивый скриншот ASTERO (в буфер)");
+        return u"Красивый скриншот ASTERO (в буфер)";
       }
       if (is_uk) {
-        return base::UTF8ToUTF16("Красивий скріншот ASTERO (у буфер)");
+        return u"Красивий скріншот ASTERO (у буфер)";
       }
       if (is_fi) {
-        return base::UTF8ToUTF16("Kaunis ASTERO-kuvakaappaus");
+        return u"Kaunis ASTERO-kuvakaappaus";
       }
       if (is_de) {
-        return base::UTF8ToUTF16("ASTERO-Screenshot aufnehmen");
+        return u"ASTERO-Screenshot aufnehmen";
       }
       if (is_fr) {
-        return base::UTF8ToUTF16("Capture ASTERO encadrée");
+        return u"Capture ASTERO encadrée";
       }
       if (is_es) {
-        return base::UTF8ToUTF16("Captura ASTERO enmarcada");
+        return u"Captura ASTERO enmarcada";
       }
       return u"Capture ASTERO Screenshot";
 
     case AsteroShareLabel::kQuoteCard:
       if (is_ru) {
-        return base::UTF8ToUTF16("Скопировать как карточку цитаты ASTERO");
+        return u"Скопировать как карточку цитаты ASTERO";
       }
       if (is_uk) {
-        return base::UTF8ToUTF16("Скопіювати як картку цитати ASTERO");
+        return u"Скопіювати як картку цитати ASTERO";
       }
       if (is_fi) {
-        return base::UTF8ToUTF16("Kopioi ASTERO-lainauskorttina");
+        return u"Kopioi ASTERO-lainauskorttina";
       }
       if (is_de) {
-        return base::UTF8ToUTF16("Als ASTERO-Zitatkarte kopieren");
+        return u"Als ASTERO-Zitatkarte kopieren";
       }
       if (is_fr) {
-        return base::UTF8ToUTF16("Copier en carte de citation ASTERO");
+        return u"Copier en carte de citation ASTERO";
       }
       if (is_es) {
-        return base::UTF8ToUTF16("Copiar como tarjeta de cita ASTERO");
+        return u"Copiar como tarjeta de cita ASTERO";
       }
       return u"Copy as ASTERO Quote Card";
   }

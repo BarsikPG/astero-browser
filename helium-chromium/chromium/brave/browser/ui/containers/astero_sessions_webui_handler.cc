@@ -483,7 +483,7 @@ base::DictValue AsteroSessionsWebUIHandler::BuildShareStateDict() {
         base::DictValue item;
         std::string title = base::UTF16ToUTF8(tab_wc->GetTitle());
         if (title.empty()) {
-          title = url.host();
+          title = std::string(url.host());
         }
         item.Set("title", title);
         item.Set("url", url.spec());
