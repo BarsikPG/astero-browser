@@ -10,7 +10,7 @@
  }
  
  :host([show-background-image_]) {
-@@ -598,14 +601,886 @@
+@@ -598,14 +601,918 @@
    display: flex;
    flex-direction: column;
    height: 100%;
@@ -288,25 +288,54 @@
 +}
 +
 +.astero-session-dot[data-color='#1a73e8'],
-+.astero-swatch[data-color='#1a73e8'] { background: #1a73e8; }
++.astero-swatch[data-color='#1a73e8'] {
++  background: #1a73e8;
++}
++
 +.astero-session-dot[data-color='#d93025'],
-+.astero-swatch[data-color='#d93025'] { background: #d93025; }
++.astero-swatch[data-color='#d93025'] {
++  background: #d93025;
++}
++
 +.astero-session-dot[data-color='#188038'],
-+.astero-swatch[data-color='#188038'] { background: #188038; }
++.astero-swatch[data-color='#188038'] {
++  background: #188038;
++}
++
 +.astero-session-dot[data-color='#9334e6'],
-+.astero-swatch[data-color='#9334e6'] { background: #9334e6; }
++.astero-swatch[data-color='#9334e6'] {
++  background: #9334e6;
++}
++
 +.astero-session-dot[data-color='#a142f4'],
-+.astero-swatch[data-color='#a142f4'] { background: #a142f4; }
++.astero-swatch[data-color='#a142f4'] {
++  background: #a142f4;
++}
++
 +.astero-session-dot[data-color='#007b83'],
-+.astero-swatch[data-color='#007b83'] { background: #007b83; }
++.astero-swatch[data-color='#007b83'] {
++  background: #007b83;
++}
++
 +.astero-session-dot[data-color='#e37400'],
-+.astero-swatch[data-color='#e37400'] { background: #e37400; }
++.astero-swatch[data-color='#e37400'] {
++  background: #e37400;
++}
++
 +.astero-session-dot[data-color='#f9ab00'],
-+.astero-swatch[data-color='#f9ab00'] { background: #f9ab00; }
++.astero-swatch[data-color='#f9ab00'] {
++  background: #f9ab00;
++}
++
 +.astero-session-dot[data-color='#d01884'],
-+.astero-swatch[data-color='#d01884'] { background: #d01884; }
++.astero-swatch[data-color='#d01884'] {
++  background: #d01884;
++}
++
 +.astero-session-dot[data-color='#5f6368'],
-+.astero-swatch[data-color='#5f6368'] { background: #5f6368; }
++.astero-swatch[data-color='#5f6368'] {
++  background: #5f6368;
++}
 +
 +#asteroSessionsDrawer {
 +  position: fixed;
@@ -566,7 +595,8 @@
 +  transform: translateX(0);
 +}
 +
-+#asteroAiHeader {
++#asteroAiHeader,
++#asteroSessionsHeader {
 +  display: flex;
 +  align-items: center;
 +  justify-content: space-between;
@@ -575,13 +605,15 @@
 +  border-bottom: 1px solid rgba(215, 228, 255, 0.10);
 +}
 +
-+#asteroAiTitle {
++#asteroAiTitle,
++#asteroSessionsTitle {
 +  font-size: 15px;
 +  font-weight: 700;
 +  letter-spacing: -0.01em;
 +}
 +
-+#asteroAiHeaderActions {
++#asteroAiHeaderActions,
++#asteroSessionsHeaderActions {
 +  display: flex;
 +  align-items: center;
 +  gap: 6px;
@@ -1095,9 +1127,9 @@
 +          </aside>
 +        ` : ''}
 +        <aside id="asteroSessionsDrawer" ?open="${this.asteroSessionsOpen_}">
-+          <div id="asteroAiHeader">
-+            <span id="asteroAiTitle">${this.asteroSessionsTitle_}</span>
-+            <div id="asteroAiHeaderActions">
++          <div id="asteroSessionsHeader">
++            <span id="asteroSessionsTitle">${this.asteroSessionsTitle_}</span>
++            <div id="asteroSessionsHeaderActions">
 +              <button type="button" class="astero-ai-mini-btn"
 +                  @click="${this.onAsteroTempSessionClick_}">+ ${this.asteroSessTemp_}</button>
 +              <button type="button" class="astero-ai-mini-btn"
@@ -1212,15 +1244,16 @@
            <cr-most-visited id="mostVisited" .theme="${this.theme_?.mostVisited || null}"
 --- a/chrome/browser/resources/new_tab_page/app.ts
 +++ b/chrome/browser/resources/new_tab_page/app.ts
-@@ -16,6 +16,7 @@
+@@ -16,6 +16,8 @@
  import {hexColorToSkColor, skColorToRgba} from 'chrome://resources/js/color_utils.js';
  import {EventTracker} from 'chrome://resources/js/event_tracker.js';
  import {FocusOutlineManager} from 'chrome://resources/js/focus_outline_manager.js';
++// eslint-disable-next-line no-restricted-imports
 +import {sendWithPromise} from 'chrome://resources/js/cr.js';
  import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
  import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
  import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
-@@ -181,6 +182,73 @@
+@@ -181,6 +183,73 @@
        // =======================================================================
  
        theme_: {type: Object},
@@ -1294,7 +1327,7 @@
        showCustomize_: {type: Boolean},
        showCustomizeChromeText_: {type: Boolean},
        showWallpaperSearch_: {type: Boolean},
-@@ -342,6 +410,77 @@
+@@ -342,6 +411,77 @@
        loadTimeData.getBoolean('searchboxShowComposebox');
  
    protected accessor theme_: Theme|null = null;
@@ -1372,7 +1405,7 @@
    protected accessor showCustomize_: boolean = false;
    protected accessor showCustomizeChromeText_: boolean = false;
    protected accessor showWallpaperSearch_: boolean = false;
-@@ -633,6 +772,56 @@
+@@ -633,6 +773,56 @@
      }
  
      this.initializeContextMenuAnimationState_();
@@ -1429,7 +1462,7 @@
    }
  
    override disconnectedCallback() {
-@@ -653,6 +842,11 @@
+@@ -653,6 +843,11 @@
          this.setActionChipsVisibilityListenerId_!);
      this.callbackRouter_.removeListener(this.footerVisibilityUpdatedListener_!);
      this.eventTracker_.removeAll();
@@ -1441,7 +1474,7 @@
    }
  
    override willUpdate(changedProperties: PropertyValues<this>) {
-@@ -1646,6 +1840,561 @@
+@@ -1646,6 +1841,561 @@
     */
    protected onUndoButtonClick_() {}
  
@@ -1662,14 +1695,14 @@
 +
 +  protected async onAsteroTempSessionClick_() {
 +    try {
-+      await sendWithPromise('asteroOpenTempSession', '');
++      await sendWithPromise<void>('asteroOpenTempSession', '');
 +    } catch {}
 +  }
 +
 +  protected async onAsteroSessionOpenClick_(e: Event) {
 +    const id = (e.currentTarget as HTMLElement|null)?.dataset['id'] || '';
 +    try {
-+      await sendWithPromise('asteroOpenSessionTab', id, '');
++      await sendWithPromise<void>('asteroOpenSessionTab', id, '');
 +    } catch {}
 +  }
 +

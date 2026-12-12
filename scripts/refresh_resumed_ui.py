@@ -233,6 +233,8 @@ def refresh_app_css(src_tree: pathlib.Path, ntp_patches: dict) -> None:
             and '.astero-dock-update' in text
             and '#asteroAiDrawer' in text
             and '#asteroSessionsDrawer' in text
+            and '#asteroSessionsHeader' in text
+            and ".astero-swatch[data-color='#1a73e8'] {\n  background: #1a73e8;" in text
             and "data-theme='nebula'" in text
             and 'padding-top: var(--ntp-one-google-bar-height);' not in text
             and 'justify-content: flex-start;' in text):
@@ -263,6 +265,7 @@ def refresh_app_html(src_tree: pathlib.Path, ntp_patches: dict) -> None:
     text = target.read_text(encoding='utf-8')
     if ('id="asteroAiDrawer"' in text
             and 'id="asteroSessionsDrawer"' in text
+            and 'id="asteroSessionsHeader"' in text
             and 'onAsteroSessionFormSubmit_' in text):
         print(f'[refresh] {rel}: already up-to-date')
         return
@@ -292,6 +295,7 @@ def refresh_app_ts(src_tree: pathlib.Path, ntp_patches: dict) -> None:
         "      target = `${searchBase}${encodeURIComponent(raw)}`;\n"
     )
     if ('onAsteroSessionFormSubmit_' in text
+            and '// eslint-disable-next-line no-restricted-imports' in text
             and "import {sendWithPromise} from 'chrome://resources/js/cr.js';" in text
             and search_replacement in text):
         print(f'[refresh] {rel}: already up-to-date')
@@ -299,6 +303,7 @@ def refresh_app_ts(src_tree: pathlib.Path, ntp_patches: dict) -> None:
 
     if 'asteroSlogan_:' in text:
         updated = text.replace(
+            '// eslint-disable-next-line no-restricted-imports\n', '').replace(
             "import {sendWithPromise} from 'chrome://resources/js/cr.js';\n", '')
         p_start = updated.find('      asteroTime_: {type: String},\n')
         p_end = updated.find('      showCustomize_: {type: Boolean},', p_start)
