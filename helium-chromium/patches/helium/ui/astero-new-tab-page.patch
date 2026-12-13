@@ -10,7 +10,7 @@
  }
  
  :host([show-background-image_]) {
-@@ -598,14 +601,986 @@
+@@ -598,14 +601,1186 @@
    display: flex;
    flex-direction: column;
    height: 100%;
@@ -272,6 +272,41 @@
 +  border-color: rgba(191, 219, 254, 0.58);
 +}
 +
++.astero-dock-vpn {
++  color: #cffafe;
++  background: linear-gradient(135deg, rgba(6, 182, 212, 0.24),
++      rgba(59, 130, 246, 0.22));
++  border-color: rgba(103, 232, 249, 0.42);
++  box-shadow: 0 2px 14px rgba(6, 182, 212, 0.20);
++}
++
++.astero-dock-vpn:hover {
++  background: linear-gradient(135deg, rgba(6, 182, 212, 0.36),
++      rgba(59, 130, 246, 0.32));
++  border-color: rgba(165, 243, 252, 0.62);
++}
++
++.astero-dock-vpn[data-connected='1'] {
++  color: #d1fae5;
++  background: linear-gradient(135deg, rgba(16, 185, 129, 0.34),
++      rgba(6, 182, 212, 0.28));
++  border-color: rgba(52, 211, 153, 0.68);
++  box-shadow: 0 2px 18px rgba(16, 185, 129, 0.32);
++}
++
++.astero-vpn-dot {
++  width: 7px;
++  height: 7px;
++  border-radius: 50%;
++  background: #94a3b8;
++  flex-shrink: 0;
++}
++
++.astero-vpn-dot[data-connected='1'] {
++  background: #34d399;
++  box-shadow: 0 0 8px #34d399;
++}
++
 +#asteroBrandRow {
 +  display: flex;
 +  align-items: center;
@@ -352,7 +387,8 @@
 +}
 +
 +#asteroSessionsDrawer,
-+#asteroShareDrawer {
++#asteroShareDrawer,
++#asteroVpnDrawer {
 +  position: fixed;
 +  inset: 0 0 0 auto;
 +  width: min(440px, 94vw);
@@ -370,18 +406,157 @@
 +}
 +
 +#asteroSessionsDrawer[open],
-+#asteroShareDrawer[open] {
++#asteroShareDrawer[open],
++#asteroVpnDrawer[open] {
 +  transform: translateX(0);
 +}
 +
 +#asteroSessionsBody,
-+#asteroShareBody {
++#asteroShareBody,
++#asteroVpnBody {
 +  flex: 1;
 +  overflow-y: auto;
 +  padding: 14px 18px 20px;
 +  display: flex;
 +  flex-direction: column;
 +  gap: 16px;
++}
++
++.astero-vpn-hero {
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++  gap: 10px;
++  padding: 18px 14px;
++  border-radius: 16px;
++  background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.14),
++      rgba(255, 255, 255, 0.03) 72%);
++  border: 0.5px solid rgba(215, 228, 255, 0.14);
++  text-align: center;
++}
++
++#asteroVpnPowerBtn {
++  width: 78px;
++  height: 78px;
++  border-radius: 50%;
++  border: 2px solid rgba(148, 163, 184, 0.45);
++  background: radial-gradient(circle at 30% 30%, rgba(51, 65, 85, 0.9),
++      rgba(15, 23, 42, 0.96));
++  color: #e2e8f0;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  cursor: pointer;
++  transition: transform 150ms ease, border-color 180ms ease,
++      box-shadow 180ms ease;
++}
++
++#asteroVpnPowerBtn:hover {
++  transform: scale(1.05);
++}
++
++#asteroVpnPowerBtn[data-status='connected'] {
++  border-color: #34d399;
++  color: #d1fae5;
++  background: radial-gradient(circle at 30% 30%, rgba(16, 185, 129, 0.92),
++      rgba(6, 95, 70, 0.96));
++  box-shadow: 0 0 28px rgba(16, 185, 129, 0.48);
++}
++
++#asteroVpnPowerBtn[data-status='connecting'] {
++  border-color: #38bdf8;
++  box-shadow: 0 0 22px rgba(56, 189, 248, 0.42);
++}
++
++#asteroVpnPowerBtn svg {
++  width: 30px;
++  height: 30px;
++}
++
++.astero-vpn-state-title {
++  font-size: 15px;
++  font-weight: 700;
++}
++
++.astero-vpn-state-sub {
++  font-size: 11.5px;
++  color: rgba(215, 228, 255, 0.68);
++}
++
++.astero-vpn-error {
++  font-size: 11.5px;
++  color: #fda4af;
++  background: rgba(244, 63, 94, 0.12);
++  border: 0.5px solid rgba(251, 113, 133, 0.30);
++  border-radius: 10px;
++  padding: 8px 10px;
++  margin: 0;
++  text-align: left;
++  width: 100%;
++  box-sizing: border-box;
++}
++
++.astero-vpn-country-grid {
++  display: flex;
++  flex-direction: column;
++  gap: 7px;
++}
++
++.astero-vpn-country-btn {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 10px;
++  padding: 9px 12px;
++  border-radius: 11px;
++  font-family: inherit;
++  font-size: 12.5px;
++  color: #f5f6f8;
++  background: rgba(255, 255, 255, 0.04);
++  border: 0.5px solid rgba(215, 228, 255, 0.12);
++  cursor: pointer;
++  text-align: left;
++}
++
++.astero-vpn-country-btn[active] {
++  background: rgba(56, 189, 248, 0.16);
++  border-color: rgba(103, 232, 249, 0.55);
++}
++
++.astero-vpn-pill {
++  font-size: 10px;
++  font-weight: 700;
++  letter-spacing: 0.04em;
++  padding: 2px 7px;
++  border-radius: 999px;
++  background: rgba(16, 185, 129, 0.18);
++  color: #6ee7b7;
++}
++
++.astero-vpn-pill[data-pro='1'] {
++  background: rgba(168, 85, 247, 0.22);
++  color: #d8b4fe;
++}
++
++.astero-vpn-card {
++  display: flex;
++  flex-direction: column;
++  gap: 8px;
++  padding: 12px;
++  border-radius: 12px;
++  background: rgba(255, 255, 255, 0.04);
++  border: 0.5px solid rgba(215, 228, 255, 0.12);
++}
++
++.astero-vpn-key-box {
++  font-family: ui-monospace, Consolas, monospace;
++  font-size: 11.5px;
++  padding: 7px 10px;
++  border-radius: 8px;
++  background: rgba(0, 0, 0, 0.26);
++  border: 0.5px solid rgba(215, 228, 255, 0.14);
++  color: #bae6fd;
++  word-break: break-all;
 +}
 +
 +.astero-share-tabs-box {
@@ -653,7 +828,8 @@
 +
 +#asteroAiHeader,
 +#asteroSessionsHeader,
-+#asteroShareHeader {
++#asteroShareHeader,
++#asteroVpnHeader {
 +  display: flex;
 +  align-items: center;
 +  justify-content: space-between;
@@ -664,7 +840,8 @@
 +
 +#asteroAiTitle,
 +#asteroSessionsTitle,
-+#asteroShareTitle {
++#asteroShareTitle,
++#asteroVpnTitle {
 +  font-size: 15px;
 +  font-weight: 700;
 +  letter-spacing: -0.01em;
@@ -672,7 +849,8 @@
 +
 +#asteroAiHeaderActions,
 +#asteroSessionsHeaderActions,
-+#asteroShareHeaderActions {
++#asteroShareHeaderActions,
++#asteroVpnHeaderActions {
 +  display: flex;
 +  align-items: center;
 +  gap: 6px;
@@ -908,10 +1086,32 @@
 +
 +  :host(:not([show-background-image_])) #asteroAiDrawer,
 +  :host(:not([show-background-image_])) #asteroSessionsDrawer,
-+  :host(:not([show-background-image_])) #asteroShareDrawer {
++  :host(:not([show-background-image_])) #asteroShareDrawer,
++  :host(:not([show-background-image_])) #asteroVpnDrawer {
 +    background: rgba(248, 249, 252, 0.94);
 +    color: #111215;
 +    border-left-color: rgba(0, 0, 0, 0.10);
++  }
++
++  :host(:not([show-background-image_])) .astero-dock-vpn {
++    color: #0e7490;
++    background: rgba(6, 182, 212, 0.12);
++    border-color: rgba(6, 182, 212, 0.34);
++    box-shadow: none;
++  }
++
++  :host(:not([show-background-image_])) .astero-vpn-hero,
++  :host(:not([show-background-image_])) .astero-vpn-card,
++  :host(:not([show-background-image_])) .astero-vpn-country-btn {
++    color: #111215;
++    background: rgba(0, 0, 0, 0.04);
++    border-color: rgba(0, 0, 0, 0.12);
++  }
++
++  :host(:not([show-background-image_])) .astero-vpn-key-box {
++    color: #0e7490;
++    background: rgba(0, 0, 0, 0.05);
++    border-color: rgba(0, 0, 0, 0.14);
 +  }
 +
 +  :host(:not([show-background-image_])) .astero-dock-sessions {
@@ -1001,7 +1201,7 @@
 +}
 --- a/chrome/browser/resources/new_tab_page/app.html
 +++ b/chrome/browser/resources/new_tab_page/app.html
-@@ -5,6 +5,399 @@
+@@ -5,6 +5,529 @@
        <slot name="backgroundImage"></slot>
      </div>
      <div id="rhsContent" @scroll="${this.onRhsContentScroll_}">
@@ -1089,6 +1289,13 @@
 +                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
 +                </svg>
 +                <span>${this.asteroDockSessions_}</span>
++              </button>
++              <button type="button" class="astero-dock-btn astero-dock-vpn"
++                  data-connected="${this.asteroVpnConnected_ ? '1' : '0'}"
++                  @click="${this.onAsteroVpnToggleClick_}">
++                <span class="astero-vpn-dot"
++                    data-connected="${this.asteroVpnConnected_ ? '1' : '0'}"></span>
++                <span>${this.asteroVpnConnected_ && this.asteroVpnActiveCountry_ ? `VPN · ${this.asteroVpnActiveCountry_}` : this.asteroDockVpn_}</span>
 +              </button>
 +              <button type="button" class="astero-dock-btn astero-dock-share"
 +                  @click="${this.onAsteroShareToggleClick_}">
@@ -1262,10 +1469,21 @@
 +                      @click="${this.onAsteroSessionColorClick_}"></button>
 +                `)}
 +              </div>
++              <select class="astero-ai-field"
++                  .value="${this.asteroSessFormProxy_.startsWith('shield://') ? this.asteroSessFormProxy_ : ''}"
++                  @change="${this.onAsteroSessionShieldSelect_}">
++                <option value="">${this.asteroSessShieldInherit_}</option>
++                <option value="shield://AUTO">ASTERO Shield VPN — Auto</option>
++                ${this.asteroVpnCountries_.map(c => html`
++                  <option value="shield://${c.countryCode}">
++                    ASTERO Shield — ${c.displayName} (${c.countryCode})
++                  </option>
++                `)}
++              </select>
 +              <input type="text" class="astero-ai-field"
 +                  .value="${this.asteroSessFormProxy_}"
 +                  @input="${this.onAsteroSessionProxyInput_}"
-+                  placeholder="http://user:pass@ip:port  |  socks5://ip:port">
++                  placeholder="shield://DE  |  http://user:pass@ip:port  |  socks5://ip:port">
 +              <p class="astero-hint">${this.asteroSessProxyHint_}</p>
 +              <div class="astero-ai-config-row">
 +                <button type="submit" class="astero-primary-btn">
@@ -1397,6 +1615,118 @@
 +            </div>
 +          </div>
 +        </aside>
++        <aside id="asteroVpnDrawer" ?open="${this.asteroVpnOpen_}">
++          <div id="asteroVpnHeader">
++            <span id="asteroVpnTitle">${this.asteroVpnTitle_}</span>
++            <div id="asteroVpnHeaderActions">
++              <button type="button" class="astero-ai-mini-btn"
++                  @click="${this.onAsteroVpnRefreshClick_}">${this.asteroShareRefresh_}</button>
++              <button type="button" class="astero-ai-mini-btn"
++                  @click="${this.onAsteroVpnToggleClick_}">×</button>
++            </div>
++          </div>
++          <div id="asteroVpnBody">
++            <div class="astero-vpn-hero">
++              <button id="asteroVpnPowerBtn" type="button"
++                  data-status="${this.asteroVpnStatus_}"
++                  @click="${this.onAsteroVpnPowerClick_}">
++                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
++                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
++                  <path d="M12 8v4"></path>
++                  <circle cx="12" cy="15" r="1"></circle>
++                </svg>
++              </button>
++              <div class="astero-vpn-state-title">
++                ${this.asteroVpnConnected_ ? this.asteroVpnStatusOn_ : (this.asteroVpnStatus_ === 'connecting' ? this.asteroVpnStatusConn_ : this.asteroVpnStatusOff_)}
++              </div>
++              <div class="astero-vpn-state-sub">
++                ${this.asteroVpnConnected_ ? `${this.asteroVpnActiveCountry_ || 'Auto'} · VLESS REALITY / Hysteria2 / CDN` : this.asteroVpnSubHint_}
++              </div>
++              ${this.asteroVpnError_ ? html`
++                <p class="astero-vpn-error">${this.asteroVpnError_}</p>
++              ` : ''}
++            </div>
++            <div>
++              <div class="astero-sec-title">${this.asteroVpnCountriesTitle_}</div>
++              <div class="astero-vpn-country-grid">
++                <button type="button" class="astero-vpn-country-btn" data-country="AUTO"
++                    ?active="${this.asteroVpnSelectedCountry_ === 'AUTO'}"
++                    @click="${this.onAsteroVpnCountryClick_}">
++                  <span>${this.asteroVpnAutoLabel_}</span>
++                  <span class="astero-vpn-pill">AUTO</span>
++                </button>
++                ${this.asteroVpnCountries_.map(node => html`
++                  <button type="button" class="astero-vpn-country-btn"
++                      data-country="${node.countryCode}"
++                      ?active="${this.asteroVpnSelectedCountry_ === node.countryCode}"
++                      @click="${this.onAsteroVpnCountryClick_}">
++                    <span>${node.displayName} ${node.latencyMs > 0 ? `· ${node.latencyMs}ms` : ''}</span>
++                    <span class="astero-vpn-pill" data-pro="${node.tier === 'pro' ? '1' : '0'}">
++                      ${node.chinaOptimized ? 'CN · ' : ''}${node.tier.toUpperCase()}
++                    </span>
++                  </button>
++                `)}
++                ${this.asteroVpnCustomUri_ ? html`
++                  <button type="button" class="astero-vpn-country-btn" data-country="CUSTOM"
++                      ?active="${this.asteroVpnSelectedCountry_ === 'CUSTOM'}"
++                      @click="${this.onAsteroVpnCountryClick_}">
++                    <span>${this.asteroVpnCustomNodeLabel_}</span>
++                    <span class="astero-vpn-pill">URI</span>
++                  </button>
++                ` : ''}
++              </div>
++            </div>
++            <div class="astero-vpn-card">
++              <div class="astero-sec-title">${this.asteroVpnAcctTitle_}</div>
++              <div class="astero-ai-config-row">
++                <span class="astero-vpn-pill" data-pro="${this.asteroVpnTier_ === 'pro' ? '1' : '0'}">
++                  ${this.asteroVpnTier_ === 'pro' ? 'ASTERO PRO' : `FREE · ${this.asteroVpnFreeMbps_} Mbps`}
++                </span>
++                <span class="astero-hint">Ref: ${this.asteroVpnRefCode_ || '—'} (${this.asteroVpnRefCount_})</span>
++              </div>
++              ${this.asteroVpnAccountKey_ ? html`
++                <div class="astero-vpn-key-box">${this.asteroVpnAccountKey_}</div>
++                <div class="astero-ai-config-row">
++                  <button type="button" class="astero-ai-mini-btn"
++                      @click="${this.onAsteroVpnCopyKeyClick_}">${this.asteroVpnKeyCopied_ ? this.asteroAiCopied_ : this.asteroVpnCopyKey_}</button>
++                  <button type="button" class="astero-primary-btn"
++                      @click="${this.onAsteroVpnUpgradeClick_}">${this.asteroVpnUpgradeBtn_}</button>
++                </div>
++              ` : html`
++                <button type="button" class="astero-primary-btn"
++                    @click="${this.onAsteroVpnRefreshClick_}">${this.asteroVpnSyncBtn_}</button>
++              `}
++              <div class="astero-ai-config-row">
++                <input type="text" class="astero-ai-field"
++                    .value="${this.asteroVpnLoginInput_}"
++                    @input="${this.onAsteroVpnLoginInput_}"
++                    placeholder="ASTERO-XXXX-XXXX-XXXX-XXXX">
++                <button type="button" class="astero-ai-mini-btn"
++                    @click="${this.onAsteroVpnLoginSubmit_}">${this.asteroVpnLoginBtn_}</button>
++              </div>
++              ${this.asteroVpnNotice_ ? html`
++                <p class="astero-share-status">${this.asteroVpnNotice_}</p>
++              ` : ''}
++            </div>
++            <div class="astero-vpn-card">
++              <div class="astero-sec-title">${this.asteroVpnAdvTitle_}</div>
++              <input type="text" class="astero-ai-field"
++                  .value="${this.asteroVpnCustomUri_}"
++                  @input="${this.onAsteroVpnCustomUriInput_}"
++                  placeholder="vless://... (REALITY/WS) or hy2://...">
++              <input type="text" class="astero-ai-field"
++                  .value="${this.asteroVpnApiOrigin_}"
++                  @input="${this.onAsteroVpnApiOriginInput_}"
++                  placeholder="https://astero-shield-api.aslahanov-barsik.workers.dev">
++              <div class="astero-ai-config-row">
++                <button type="button" class="astero-ai-mini-btn"
++                    @click="${this.onAsteroVpnSaveSettingsClick_}">${this.asteroSessSave_}</button>
++              </div>
++              <p class="astero-hint">${this.asteroVpnAdvHint_}</p>
++            </div>
++          </div>
++        </aside>
 +      </div>
        ${this.lazyRender_ ? html`
          ${this.shortcutsEnabled_ ? html`
@@ -1412,7 +1742,7 @@
  import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
  import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
  import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
-@@ -181,6 +183,97 @@
+@@ -181,6 +183,131 @@
        // =======================================================================
  
        theme_: {type: Object},
@@ -1426,6 +1756,7 @@
 +      asteroDockUpdate_: {type: String},
 +      asteroDockAi_: {type: String},
 +      asteroDockSessions_: {type: String},
++      asteroDockVpn_: {type: String},
 +      asteroDockShare_: {type: String},
 +      asteroTheme_: {type: String},
 +      asteroClock12h_: {type: Boolean},
@@ -1507,10 +1838,43 @@
 +      asteroRefSecTitle_: {type: String},
 +      asteroRefCode_: {type: String},
 +      asteroRefHint_: {type: String},
++      asteroSessShieldInherit_: {type: String},
++      asteroVpnOpen_: {type: Boolean},
++      asteroVpnTitle_: {type: String},
++      asteroVpnStatus_: {type: String},
++      asteroVpnConnected_: {type: Boolean},
++      asteroVpnStatusOn_: {type: String},
++      asteroVpnStatusConn_: {type: String},
++      asteroVpnStatusOff_: {type: String},
++      asteroVpnSubHint_: {type: String},
++      asteroVpnActiveCountry_: {type: String},
++      asteroVpnError_: {type: String},
++      asteroVpnCountriesTitle_: {type: String},
++      asteroVpnAutoLabel_: {type: String},
++      asteroVpnSelectedCountry_: {type: String},
++      asteroVpnCountries_: {type: Array},
++      asteroVpnCustomUri_: {type: String},
++      asteroVpnCustomNodeLabel_: {type: String},
++      asteroVpnAcctTitle_: {type: String},
++      asteroVpnTier_: {type: String},
++      asteroVpnFreeMbps_: {type: Number},
++      asteroVpnRefCode_: {type: String},
++      asteroVpnRefCount_: {type: Number},
++      asteroVpnAccountKey_: {type: String},
++      asteroVpnKeyCopied_: {type: Boolean},
++      asteroVpnCopyKey_: {type: String},
++      asteroVpnUpgradeBtn_: {type: String},
++      asteroVpnSyncBtn_: {type: String},
++      asteroVpnLoginInput_: {type: String},
++      asteroVpnLoginBtn_: {type: String},
++      asteroVpnNotice_: {type: String},
++      asteroVpnAdvTitle_: {type: String},
++      asteroVpnApiOrigin_: {type: String},
++      asteroVpnAdvHint_: {type: String},
        showCustomize_: {type: Boolean},
        showCustomizeChromeText_: {type: Boolean},
        showWallpaperSearch_: {type: Boolean},
-@@ -342,6 +435,108 @@
+@@ -342,6 +469,144 @@
        loadTimeData.getBoolean('searchboxShowComposebox');
  
    protected accessor theme_: Theme|null = null;
@@ -1524,6 +1888,7 @@
 +  protected accessor asteroDockUpdate_: string = '';
 +  protected accessor asteroDockAi_: string = '';
 +  protected accessor asteroDockSessions_: string = '';
++  protected accessor asteroDockVpn_: string = '';
 +  protected accessor asteroDockShare_: string = '';
 +  protected accessor asteroTheme_: string = 'space';
 +  protected accessor asteroClock12h_: boolean = false;
@@ -1605,6 +1970,41 @@
 +  protected accessor asteroRefSecTitle_: string = '';
 +  protected accessor asteroRefCode_: string = '';
 +  protected accessor asteroRefHint_: string = '';
++  protected accessor asteroSessShieldInherit_: string = '';
++  protected accessor asteroVpnOpen_: boolean = false;
++  protected accessor asteroVpnTitle_: string = '';
++  protected accessor asteroVpnStatus_: string = 'disconnected';
++  protected accessor asteroVpnConnected_: boolean = false;
++  protected accessor asteroVpnStatusOn_: string = '';
++  protected accessor asteroVpnStatusConn_: string = '';
++  protected accessor asteroVpnStatusOff_: string = '';
++  protected accessor asteroVpnSubHint_: string = '';
++  protected accessor asteroVpnActiveCountry_: string = '';
++  protected accessor asteroVpnError_: string = '';
++  protected accessor asteroVpnCountriesTitle_: string = '';
++  protected accessor asteroVpnAutoLabel_: string = '';
++  protected accessor asteroVpnSelectedCountry_: string = 'AUTO';
++  protected accessor asteroVpnCountries_: Array<{countryCode: string, displayName: string, city: string, localPort: number, chinaOptimized: boolean, latencyMs: number, tier: string}> = [];
++  protected accessor asteroVpnCustomUri_: string = '';
++  protected accessor asteroVpnCustomNodeLabel_: string = '';
++  protected accessor asteroVpnAcctTitle_: string = '';
++  protected accessor asteroVpnTier_: string = 'free';
++  protected accessor asteroVpnFreeMbps_: number = 15;
++  protected accessor asteroVpnRefCode_: string = '';
++  protected accessor asteroVpnRefCount_: number = 0;
++  protected accessor asteroVpnAccountKey_: string = '';
++  protected accessor asteroVpnKeyCopied_: boolean = false;
++  protected accessor asteroVpnCopyKey_: string = '';
++  protected accessor asteroVpnUpgradeBtn_: string = '';
++  protected accessor asteroVpnSyncBtn_: string = '';
++  protected accessor asteroVpnLoginInput_: string = '';
++  protected accessor asteroVpnLoginBtn_: string = '';
++  protected accessor asteroVpnNotice_: string = '';
++  protected accessor asteroVpnAdvTitle_: string = '';
++  protected accessor asteroVpnApiOrigin_: string = '';
++  protected accessor asteroVpnAdvHint_: string = '';
++  private asteroVpnSavedMsg_: string = '';
++  private asteroVpnAutoConnect_: boolean = false;
 +  private asteroShareSessionsCount_: number = 0;
 +  private asteroPackCopiedMsg_: string = '';
 +  private asteroPackNeedTabsMsg_: string = '';
@@ -1619,7 +2019,7 @@
    protected accessor showCustomize_: boolean = false;
    protected accessor showCustomizeChromeText_: boolean = false;
    protected accessor showWallpaperSearch_: boolean = false;
-@@ -633,6 +828,81 @@
+@@ -633,6 +898,103 @@
      }
  
      this.initializeContextMenuAnimationState_();
@@ -1632,6 +2032,7 @@
 +    this.asteroDockUpdate_ = asteroUi.upd;
 +    this.asteroDockAi_ = asteroUi.ai;
 +    this.asteroDockSessions_ = asteroUi.sess;
++    this.asteroDockVpn_ = asteroUi.vpn;
 +    this.asteroDockShare_ = asteroUi.share;
 +    this.asteroAiTitle_ = asteroUi.aiTitle;
 +    this.asteroAiClear_ = asteroUi.aiClear;
@@ -1686,13 +2087,34 @@
 +    this.asteroImportDoneMsg_ = asteroUi.impDone;
 +    this.asteroImportErrMsg_ = asteroUi.impErr;
 +    this.asteroRefSavedMsg_ = asteroUi.refSaved;
++    this.asteroSessShieldInherit_ = asteroUi.sessShieldInherit;
++    this.asteroVpnTitle_ = asteroUi.vpnTitle;
++    this.asteroVpnStatusOn_ = asteroUi.vpnOn;
++    this.asteroVpnStatusConn_ = asteroUi.vpnConn;
++    this.asteroVpnStatusOff_ = asteroUi.vpnOff;
++    this.asteroVpnSubHint_ = asteroUi.vpnSub;
++    this.asteroVpnCountriesTitle_ = asteroUi.vpnCountries;
++    this.asteroVpnAutoLabel_ = asteroUi.vpnAuto;
++    this.asteroVpnCustomNodeLabel_ = asteroUi.vpnCustomNode;
++    this.asteroVpnAcctTitle_ = asteroUi.vpnAcct;
++    this.asteroVpnCopyKey_ = asteroUi.vpnCopyKey;
++    this.asteroVpnUpgradeBtn_ = asteroUi.vpnUpgrade;
++    this.asteroVpnSyncBtn_ = asteroUi.vpnSync;
++    this.asteroVpnLoginBtn_ = asteroUi.vpnLogin;
++    this.asteroVpnAdvTitle_ = asteroUi.vpnAdv;
++    this.asteroVpnAdvHint_ = asteroUi.vpnAdvHint;
++    this.asteroVpnSavedMsg_ = asteroUi.vpnSaved;
 +    this.loadAsteroPrefs_();
 +    void this.loadAsteroSessionsState_();
++    void this.loadAsteroVpnState_();
 +    if (window.location.hash === '#sessions') {
 +      this.asteroSessionsOpen_ = true;
 +    } else if (window.location.hash === '#share') {
 +      this.asteroShareOpen_ = true;
 +      void this.loadAsteroShareState_();
++    } else if (window.location.hash === '#vpn') {
++      this.asteroVpnOpen_ = true;
++      void this.refreshAsteroVpnCloud_();
 +    }
 +    this.updateAsteroClock_();
 +    window.addEventListener('keydown', this.asteroKeydownHandler_);
@@ -1701,7 +2123,7 @@
    }
  
    override disconnectedCallback() {
-@@ -653,6 +923,11 @@
+@@ -653,6 +1015,11 @@
          this.setActionChipsVisibilityListenerId_!);
      this.callbackRouter_.removeListener(this.footerVisibilityUpdatedListener_!);
      this.eventTracker_.removeAll();
@@ -1713,7 +2135,7 @@
    }
  
    override willUpdate(changedProperties: PropertyValues<this>) {
-@@ -1646,6 +1921,853 @@
+@@ -1646,6 +2013,1069 @@
     */
    protected onUndoButtonClick_() {}
  
@@ -1722,7 +2144,7 @@
 +    const fb = {
 +      slogan: 'ASTERO — your data is as unreachable as the stars',
 +      hist: 'History', dl: 'Downloads', ext: 'Extensions',
-+      set: 'Settings', upd: 'Update ASTERO', ai: 'AI Navigator', sess: 'Sessions', share: 'Share',
++      set: 'Settings', upd: 'Update ASTERO', ai: 'AI Navigator', sess: 'Sessions', vpn: 'Shield VPN', share: 'Share',
 +      aiTitle: 'ASTERO AI Navigator', aiClear: 'Clear',
 +      aiOff: 'Turn Off', aiPh: 'Ask anything or paste text... (Enter to send)',
 +      aiSend: 'Send', aiCopy: 'Copy', aiCopied: 'Copied',
@@ -1765,13 +2187,30 @@
 +      refSec: 'ASTERO Shield VPN Invite Code (Upcoming)',
 +      refHint: 'Optional handle attached to shared Tab Packs (+7 free VPN days for both when ASTERO VPN launches).',
 +      refSaved: 'Invite code saved.',
++      sessShieldInherit: 'Inherit Global VPN / Direct',
++      vpnTitle: 'ASTERO Shield VPN',
++      vpnOn: 'Shield Protected',
++      vpnConn: 'Connecting...',
++      vpnOff: 'Disconnected',
++      vpnSub: '1-click global tunnel · VLESS REALITY + Hysteria2 + CDN',
++      vpnCountries: 'Locations & Routing',
++      vpnAuto: 'Auto (Fastest Available)',
++      vpnCustomNode: 'Custom Node (VLESS / Hysteria2)',
++      vpnAcct: 'Anonymous Account & Plan (Zero Email)',
++      vpnCopyKey: 'Copy Key',
++      vpnUpgrade: 'Upgrade Pro ($3.99/mo)',
++      vpnSync: 'Create / Sync Anonymous Account',
++      vpnLogin: 'Sync Key',
++      vpnAdv: 'Custom Node & Control Plane',
++      vpnAdvHint: 'Paste any vless:// (REALITY/WS) or hy2:// URI for instant private tunneling, or use official ASTERO Shield nodes.',
++      vpnSaved: 'VPN settings saved.',
 +    };
 +    const t: Record<string, typeof fb> = {
 +      en: fb,
 +      ru: {
 +        slogan: 'ASTERO — твои данные так же недосягаемы, как звёзды',
 +        hist: 'История', dl: 'Загрузки', ext: 'Расширения',
-+        set: 'Настройки', upd: 'Обновить ASTERO', ai: 'ИИ-штурман', sess: 'Сессии', share: 'Поделиться',
++        set: 'Настройки', upd: 'Обновить ASTERO', ai: 'ИИ-штурман', sess: 'Сессии', vpn: 'Shield VPN', share: 'Поделиться',
 +        aiTitle: 'ASTERO ИИ-штурман', aiClear: 'Очистить',
 +        aiOff: 'Выключить', aiPh: 'Спросите или вставьте текст... (Enter — отправить)',
 +        aiSend: 'Отправить', aiCopy: 'Копировать', aiCopied: 'Скопировано',
@@ -1814,6 +2253,23 @@
 +        refSec: 'Код приглашения для будущего ASTERO VPN',
 +        refHint: 'Опционально добавляется в ваши ссылки подборок (+7 дней бесплатного VPN обоим при запуске ASTERO Shield VPN).',
 +        refSaved: 'Код приглашения сохранён.',
++        sessShieldInherit: 'Как глобальный VPN / Прямой',
++        vpnTitle: 'ASTERO Shield VPN',
++        vpnOn: 'Щит включён',
++        vpnConn: 'Подключение...',
++        vpnOff: 'Отключён',
++        vpnSub: 'Единый VPN в 1 клик · VLESS REALITY + Hysteria2 + CDN',
++        vpnCountries: 'Страны и маршрутизация',
++        vpnAuto: 'Авто (самый быстрый узел)',
++        vpnCustomNode: 'Свой узел (VLESS / Hysteria2)',
++        vpnAcct: 'Анонимный ключ и тариф (без почты)',
++        vpnCopyKey: 'Копировать ключ',
++        vpnUpgrade: 'ASTERO Pro ($3.99/мес)',
++        vpnSync: 'Создать / синхронизировать ключ',
++        vpnLogin: 'Войти по ключу',
++        vpnAdv: 'Свой узел и сервер управления',
++        vpnAdvHint: 'Можно вставить любой свой vless:// (REALITY/WS) или hy2:// узел либо использовать официальную сеть ASTERO Shield.',
++        vpnSaved: 'Настройки VPN сохранены.',
 +      },
 +      uk: {
 +        ...fb,
@@ -1926,6 +2382,7 @@
 +      if (this.asteroAiOpen_) {
 +        this.asteroSessionsOpen_ = false;
 +        this.asteroShareOpen_ = false;
++        this.asteroVpnOpen_ = false;
 +      }
 +    }
 +  }
@@ -1972,6 +2429,7 @@
 +    if (this.asteroSessionsOpen_) {
 +      this.asteroAiOpen_ = false;
 +      this.asteroShareOpen_ = false;
++      this.asteroVpnOpen_ = false;
 +      void this.loadAsteroSessionsState_();
 +    }
 +  }
@@ -2005,8 +2463,181 @@
 +    if (this.asteroShareOpen_) {
 +      this.asteroAiOpen_ = false;
 +      this.asteroSessionsOpen_ = false;
++      this.asteroVpnOpen_ = false;
 +      void this.loadAsteroShareState_();
 +    }
++  }
++
++  private applyAsteroVpnPayload_(data: Record<string, unknown>) {
++    this.asteroVpnStatus_ =
++        typeof data['status'] === 'string' ? data['status'] : 'disconnected';
++    this.asteroVpnConnected_ = Boolean(data['connected']);
++    this.asteroVpnError_ =
++        typeof data['lastError'] === 'string' ? data['lastError'] : '';
++    this.asteroVpnActiveCountry_ =
++        typeof data['activeCountry'] === 'string' ? data['activeCountry'] : '';
++    this.asteroVpnFreeMbps_ = Number(data['freeSpeedLimitMbps'] ?? 15);
++    if (typeof data['apiOrigin'] === 'string') {
++      this.asteroVpnApiOrigin_ = data['apiOrigin'];
++    }
++    if (typeof data['accountKey'] === 'string') {
++      this.asteroVpnAccountKey_ = data['accountKey'];
++    }
++    if (typeof data['tier'] === 'string') {
++      this.asteroVpnTier_ = data['tier'];
++    }
++    if (typeof data['referralCode'] === 'string') {
++      this.asteroVpnRefCode_ = data['referralCode'];
++      if (data['referralCode'] && !this.asteroRefCode_) {
++        this.asteroRefCode_ = data['referralCode'];
++      }
++    }
++    this.asteroVpnRefCount_ = Number(data['referralsCount'] ?? 0);
++    if (typeof data['selectedCountry'] === 'string' && data['selectedCountry']) {
++      this.asteroVpnSelectedCountry_ = data['selectedCountry'];
++    }
++    if (typeof data['customUri'] === 'string') {
++      this.asteroVpnCustomUri_ = data['customUri'];
++    }
++    this.asteroVpnAutoConnect_ = Boolean(data['autoConnect']);
++    const rawCountries = data['countries'];
++    if (Array.isArray(rawCountries)) {
++      this.asteroVpnCountries_ = rawCountries.map(entry => {
++        const rec = entry as Record<string, unknown>;
++        return {
++          countryCode: String(rec['countryCode'] ?? ''),
++          displayName: String(rec['displayName'] ?? ''),
++          city: String(rec['city'] ?? ''),
++          localPort: Number(rec['localPort'] ?? 0),
++          chinaOptimized: Boolean(rec['chinaOptimized']),
++          latencyMs: Number(rec['latencyMs'] ?? 0),
++          tier: String(rec['tier'] ?? 'pro'),
++        };
++      });
++    }
++  }
++
++  private async loadAsteroVpnState_() {
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>('asteroVpnGetState');
++      this.applyAsteroVpnPayload_(data);
++    } catch {}
++  }
++
++  private async refreshAsteroVpnCloud_() {
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>('asteroVpnRefresh');
++      this.applyAsteroVpnPayload_(data);
++    } catch {}
++  }
++
++  protected onAsteroVpnToggleClick_() {
++    this.asteroVpnOpen_ = !this.asteroVpnOpen_;
++    if (this.asteroVpnOpen_) {
++      this.asteroAiOpen_ = false;
++      this.asteroSessionsOpen_ = false;
++      this.asteroShareOpen_ = false;
++      void this.refreshAsteroVpnCloud_();
++    }
++  }
++
++  protected onAsteroVpnRefreshClick_() {
++    this.asteroVpnNotice_ = '';
++    void this.refreshAsteroVpnCloud_();
++  }
++
++  protected async onAsteroVpnPowerClick_() {
++    this.asteroVpnNotice_ = '';
++    if (this.asteroVpnConnected_ || this.asteroVpnStatus_ === 'connecting') {
++      try {
++        const data = await sendWithPromise<Record<string, unknown>>('asteroVpnDisconnect');
++        this.applyAsteroVpnPayload_(data);
++      } catch {}
++      return;
++    }
++    this.asteroVpnStatus_ = 'connecting';
++    this.asteroVpnError_ = '';
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>(
++          'asteroVpnConnect', this.asteroVpnSelectedCountry_ || 'AUTO');
++      this.applyAsteroVpnPayload_(data);
++    } catch {}
++  }
++
++  protected async onAsteroVpnCountryClick_(e: Event) {
++    const code = (e.currentTarget as HTMLElement|null)?.dataset['country'] || 'AUTO';
++    this.asteroVpnSelectedCountry_ = code;
++    if (this.asteroVpnConnected_) {
++      this.asteroVpnStatus_ = 'connecting';
++      try {
++        const data = await sendWithPromise<Record<string, unknown>>(
++            'asteroVpnConnect', code);
++        this.applyAsteroVpnPayload_(data);
++      } catch {}
++    }
++  }
++
++  protected onAsteroVpnCopyKeyClick_() {
++    if (this.asteroVpnAccountKey_ && navigator.clipboard) {
++      void navigator.clipboard.writeText(this.asteroVpnAccountKey_);
++      this.asteroVpnKeyCopied_ = true;
++      window.setTimeout(() => { this.asteroVpnKeyCopied_ = false; }, 1600);
++    }
++  }
++
++  protected onAsteroVpnLoginInput_(e: Event) {
++    this.asteroVpnLoginInput_ = (e.currentTarget as HTMLInputElement).value;
++  }
++
++  protected async onAsteroVpnLoginSubmit_() {
++    const key = this.asteroVpnLoginInput_.trim();
++    if (!key) {
++      return;
++    }
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>('asteroVpnLoginKey', key);
++      this.applyAsteroVpnPayload_(data);
++      if (!this.asteroVpnError_) {
++        this.asteroVpnLoginInput_ = '';
++      }
++    } catch {}
++  }
++
++  protected async onAsteroVpnUpgradeClick_() {
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>(
++          'asteroVpnCheckout', 'monthly', 'card');
++      if (typeof data['error'] === 'string') {
++        this.asteroVpnNotice_ = data['error'];
++      } else {
++        const usd = String(data['amountUsd'] ?? '3.99');
++        const days = String(data['durationDays'] ?? '30');
++        this.asteroVpnNotice_ = `ASTERO Pro ($${usd} / ${days}d) · Account ID ready`;
++      }
++    } catch {}
++  }
++
++  protected onAsteroVpnCustomUriInput_(e: Event) {
++    this.asteroVpnCustomUri_ = (e.currentTarget as HTMLInputElement).value;
++  }
++
++  protected onAsteroVpnApiOriginInput_(e: Event) {
++    this.asteroVpnApiOrigin_ = (e.currentTarget as HTMLInputElement).value;
++  }
++
++  protected async onAsteroVpnSaveSettingsClick_() {
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>(
++          'asteroVpnSaveSettings', this.asteroVpnApiOrigin_.trim(),
++          this.asteroVpnCustomUri_.trim(), this.asteroVpnAutoConnect_);
++      this.applyAsteroVpnPayload_(data);
++      this.asteroVpnNotice_ = this.asteroVpnSavedMsg_;
++    } catch {}
++  }
++
++  protected onAsteroSessionShieldSelect_(e: Event) {
++    const val = (e.currentTarget as HTMLSelectElement).value;
++    this.asteroSessFormProxy_ = val;
 +  }
 +
 +  protected onAsteroShareRefreshClick_() {
@@ -2405,6 +3036,7 @@
 +      if (this.asteroAiOpen_) {
 +        this.asteroSessionsOpen_ = false;
 +        this.asteroShareOpen_ = false;
++        this.asteroVpnOpen_ = false;
 +      }
 +    } else if (e.altKey && e.key.toLowerCase() === 's') {
 +      e.preventDefault();
@@ -2412,6 +3044,9 @@
 +    } else if (e.altKey && e.key.toLowerCase() === 'p') {
 +      e.preventDefault();
 +      this.onAsteroShareToggleClick_();
++    } else if (e.altKey && e.key.toLowerCase() === 'v') {
++      e.preventDefault();
++      this.onAsteroVpnToggleClick_();
 +    } else if (e.key === 'Escape') {
 +      if (this.asteroAiOpen_) {
 +        this.asteroAiOpen_ = false;
@@ -2421,6 +3056,9 @@
 +      }
 +      if (this.asteroShareOpen_) {
 +        this.asteroShareOpen_ = false;
++      }
++      if (this.asteroVpnOpen_) {
++        this.asteroVpnOpen_ = false;
 +      }
 +    }
 +  }

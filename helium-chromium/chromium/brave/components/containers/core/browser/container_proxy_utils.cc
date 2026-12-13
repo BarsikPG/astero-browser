@@ -5,15 +5,96 @@
 
 #include "brave/components/containers/core/browser/container_proxy_utils.h"
 
+#include <utility>
+
 #include "base/containers/span.h"
+#include "base/no_destructor.h"
 #include "base/strings/escape.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
+#include "base/synchronization/lock.h"
 #include "brave/components/containers/core/browser/pref_names.h"
 #include "components/prefs/pref_service.h"
 #include "crypto/hash.h"
 
 namespace containers {
+
+namespace {
+
+struct ShieldRuntimeState {
+  base::Lock lock;
+  int global_port = 0;
+  std::string bypass_rules;
+  std::map<std::string, int> country_ports;
+};
+
+ShieldRuntimeState& GetShieldRuntimeState() {
+  static base::NoDestructor<ShieldRuntimeState> state;
+  return *state;
+}
+
+}  // namespace
+
+void SetShieldVpnRuntimePorts(int global_port,
+                              std::string bypass_rules,
+                              std::map<std::string, int> country_ports) {
+  auto& state = GetShieldRuntimeState();
+  base::AutoLock guard(state.lock);
+  state.global_port = global_port > 0 ? global_port : 0;
+  state.bypass_rules = std::move(bypass_rules);
+  state.country_ports.clear();
+  for (const auto& [code, port] : country_ports) {
+    if (port > 0) {
+      state.country_ports[base::ToUpperASCII(code)] = port;
+    }
+  }
+}
+
+void ClearShieldVpnRuntimePorts() {
+  auto& state = GetShieldRuntimeState();
+  base::AutoLock guard(state.lock);
+  state.global_port = 0;
+  state.bypass_rules.clear();
+  state.country_ports.clear();
+}
+
+bool IsShieldVpnRuntimeActive() {
+  auto& state = GetShieldRuntimeState();
+  base::AutoLock guard(state.lock);
+  return state.global_port > 0;
+}
+
+std::optional<std::string> GetActiveShieldGlobalProxyRule() {
+  auto& state = GetShieldRuntimeState();
+  base::AutoLock guard(state.lock);
+  if (state.global_port <= 0) {
+    return std::nullopt;
+  }
+  return "socks5://127.0.0.1:" + base::NumberToString(state.global_port);
+}
+
+std::string GetActiveShieldBypassRules() {
+  auto& state = GetShieldRuntimeState();
+  base::AutoLock guard(state.lock);
+  return state.bypass_rules;
+}
+
+std::optional<int> GetActiveShieldCountryPort(std::string_view country_code) {
+  auto& state = GetShieldRuntimeState();
+  base::AutoLock guard(state.lock);
+  if (state.global_port <= 0) {
+    return std::nullopt;
+  }
+  const std::string upper = base::ToUpperASCII(country_code);
+  if (upper.empty() || upper == "AUTO") {
+    return state.global_port;
+  }
+  auto it = state.country_ports.find(upper);
+  if (it != state.country_ports.end() && it->second > 0) {
+    return it->second;
+  }
+  return state.global_port;
+}
 
 std::optional<ParsedContainerProxy> ParseContainerProxyString(
     std::string_view raw) {
@@ -21,6 +102,28 @@ std::optional<ParsedContainerProxy> ParseContainerProxyString(
       raw, base::TRIM_ALL));
   if (trimmed.empty()) {
     return std::nullopt;
+  }
+
+  // Dedicated ASTERO Shield VPN per-session country route: "shield://DE",
+  // "shield://JP", "shield://AUTO".
+  if (base::StartsWith(trimmed, "shield://",
+                       base::CompareCase::INSENSITIVE_ASCII)) {
+    std::string country = base::ToUpperASCII(trimmed.substr(9));
+    if (size_t slash = country.find('/'); slash != std::string::npos) {
+      country = country.substr(0, slash);
+    }
+    if (country.empty()) {
+      country = "AUTO";
+    }
+    std::optional<int> local_port = GetActiveShieldCountryPort(country);
+    if (!local_port) {
+      return std::nullopt;
+    }
+    ParsedContainerProxy result;
+    result.proxy_rule =
+        "socks5://127.0.0.1:" + base::NumberToString(*local_port);
+    result.display_host = "ASTERO Shield (" + country + ")";
+    return result;
   }
 
   std::string scheme = "http";

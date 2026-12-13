@@ -6,7 +6,10 @@
 #ifndef BRAVE_BROWSER_UI_CONTAINERS_ASTERO_SESSIONS_WEBUI_HANDLER_H_
 #define BRAVE_BROWSER_UI_CONTAINERS_ASTERO_SESSIONS_WEBUI_HANDLER_H_
 
+#include <string>
+
 #include "base/memory/raw_ptr.h"
+#include "base/memory/weak_ptr.h"
 #include "base/values.h"
 #include "content/public/browser/web_ui_message_handler.h"
 
@@ -14,8 +17,8 @@ class Profile;
 
 namespace containers {
 
-// Native WebUI message handler powering the ASTERO Sessions & Privacy panel
-// embedded in the Start Page (chrome://new-tab-page).
+// Native WebUI message handler powering the ASTERO Sessions, Privacy, Share,
+// and Shield VPN panels embedded in the Start Page (chrome://new-tab-page).
 class AsteroSessionsWebUIHandler : public content::WebUIMessageHandler {
  public:
   explicit AsteroSessionsWebUIHandler(Profile* profile);
@@ -41,12 +44,22 @@ class AsteroSessionsWebUIHandler : public content::WebUIMessageHandler {
   void HandleOpenTabPack(const base::ListValue& args);
   void HandleSetSharePref(const base::ListValue& args);
 
+  void HandleVpnGetState(const base::ListValue& args);
+  void HandleVpnRefresh(const base::ListValue& args);
+  void HandleVpnConnect(const base::ListValue& args);
+  void HandleVpnDisconnect(const base::ListValue& args);
+  void HandleVpnLoginKey(const base::ListValue& args);
+  void HandleVpnSaveSettings(const base::ListValue& args);
+  void HandleVpnCheckout(const base::ListValue& args);
+  void ResolveVpnCallback(std::string callback_id, base::DictValue payload);
+
   base::DictValue BuildStateDict();
   base::DictValue BuildShareStateDict();
   void OpenUrlInSession(const std::string& container_id,
                         const std::string& url_str);
 
   raw_ptr<Profile> profile_;
+  base::WeakPtrFactory<AsteroSessionsWebUIHandler> weak_factory_{this};
 };
 
 }  // namespace containers

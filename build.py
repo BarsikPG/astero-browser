@@ -16,7 +16,7 @@ import argparse
 import shutil
 import time
 
-from scripts import DOWNLOAD_CACHE, OUT_DIR, SOURCE_TREE, gn, remoteexec, source
+from scripts import DOWNLOAD_CACHE, OUT_DIR, SOURCE_TREE, fetch_shield_core, gn, remoteexec, source
 from scripts.toolchain import make_tmp_paths
 from _common import USE_REGISTRY, ExtractorEnum
 
@@ -127,6 +127,9 @@ def main():
 
     if not args.ci or not (OUT_DIR / 'build.ninja').exists():
         gn.gen()
+
+    if not args.arm:
+        fetch_shield_core.ensure_shield_core(OUT_DIR)
 
     timeout = None
     if args.ci:

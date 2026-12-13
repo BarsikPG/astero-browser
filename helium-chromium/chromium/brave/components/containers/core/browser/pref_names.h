@@ -35,6 +35,21 @@ inline constexpr char kAsteroShareBadgeEnabled[] = "astero.share.badge_enabled";
 // upcoming ASTERO Shield VPN referrals).
 inline constexpr char kAsteroReferralCode[] = "astero.share.referral_code";
 
+// ASTERO Shield VPN preferences.
+inline constexpr char kAsteroVpnApiOrigin[] = "astero.vpn.api_origin";
+inline constexpr char kAsteroVpnAccountKey[] = "astero.vpn.account_key";
+inline constexpr char kAsteroVpnAccessToken[] = "astero.vpn.access_token";
+inline constexpr char kAsteroVpnTier[] = "astero.vpn.tier";
+inline constexpr char kAsteroVpnProExpiresAt[] = "astero.vpn.pro_expires_at";
+inline constexpr char kAsteroVpnReferralsCount[] =
+    "astero.vpn.referrals_count";
+inline constexpr char kAsteroVpnCountry[] = "astero.vpn.country";
+inline constexpr char kAsteroVpnCustomUri[] = "astero.vpn.custom_uri";
+inline constexpr char kAsteroVpnAutoConnect[] = "astero.vpn.auto_connect";
+// Bumped whenever runtime Shield VPN proxy state changes to notify
+// ProfileNetworkContextService immediately without circular dependencies.
+inline constexpr char kAsteroVpnRuntimeRevision[] = "astero.vpn.runtime_rev";
+
 }  // namespace containers::prefs
 
 #endif  // BRAVE_COMPONENTS_CONTAINERS_CORE_BROWSER_PREF_NAMES_H_

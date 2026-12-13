@@ -78,6 +78,8 @@ source_set("astero_webui") {
   sources = [
     "astero_sessions_webui_handler.cc",
     "astero_sessions_webui_handler.h",
+    "astero_shield_vpn_manager.cc",
+    "astero_shield_vpn_manager.h",
   ]
 
   deps = [
@@ -100,6 +102,8 @@ source_set("astero_webui") {
     "//components/prefs",
     "//components/tabs:public",
     "//content/public/browser",
+    "//net",
+    "//services/network/public/cpp",
     "//services/network/public/mojom",
     "//skia",
     "//third_party/blink/public/common",

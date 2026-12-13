@@ -299,6 +299,27 @@ std::u16string GetAsteroShareLabel(AsteroShareLabel label) {
         return u"Copiar como tarjeta de cita ASTERO";
       }
       return u"Copy as ASTERO Quote Card";
+
+    case AsteroShareLabel::kShieldVpn:
+      if (is_ru) {
+        return u"ASTERO Shield VPN (Alt+V)";
+      }
+      if (is_uk) {
+        return u"ASTERO Shield VPN (Alt+V)";
+      }
+      if (is_fi) {
+        return u"ASTERO Shield VPN (Alt+V)";
+      }
+      if (is_de) {
+        return u"ASTERO Shield VPN (Alt+V)";
+      }
+      if (is_fr) {
+        return u"ASTERO Shield VPN (Alt+V)";
+      }
+      if (is_es) {
+        return u"ASTERO Shield VPN (Alt+V)";
+      }
+      return u"ASTERO Shield VPN (Alt+V)";
   }
 }
 
@@ -310,6 +331,19 @@ void OpenShareTabsPanel(BrowserWindowInterface* browser, Profile* profile) {
     Navigate(&params);
   } else if (profile) {
     NavigateParams params(profile, share_url, ui::PAGE_TRANSITION_TYPED);
+    params.disposition = WindowOpenDisposition::kNewForegroundTab;
+    Navigate(&params);
+  }
+}
+
+void OpenShieldVpnPanel(BrowserWindowInterface* browser, Profile* profile) {
+  const GURL vpn_url(std::string(chrome::kChromeUINewTabPageURL) + "#vpn");
+  if (browser) {
+    NavigateParams params(browser, vpn_url, ui::PAGE_TRANSITION_TYPED);
+    params.disposition = WindowOpenDisposition::kNewForegroundTab;
+    Navigate(&params);
+  } else if (profile) {
+    NavigateParams params(profile, vpn_url, ui::PAGE_TRANSITION_TYPED);
     params.disposition = WindowOpenDisposition::kNewForegroundTab;
     Navigate(&params);
   }

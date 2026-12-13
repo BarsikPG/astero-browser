@@ -22,11 +22,13 @@ namespace containers {
 inline constexpr int kIdcAsteroShareTabs = 57391;
 inline constexpr int kIdcAsteroBeautifulScreenshot = 57392;
 inline constexpr int kIdcAsteroQuoteCard = 57393;
+inline constexpr int kIdcAsteroShieldVpn = 57394;
 
 enum class AsteroShareLabel {
   kShareTabs,
   kScreenshot,
   kQuoteCard,
+  kShieldVpn,
 };
 
 // Returns a localized UI menu label matching the active OS/browser locale.
@@ -34,6 +36,9 @@ std::u16string GetAsteroShareLabel(AsteroShareLabel label);
 
 // Opens the ASTERO Share & Tab Pack studio on the Start Page (#share).
 void OpenShareTabsPanel(BrowserWindowInterface* browser, Profile* profile);
+
+// Opens the ASTERO Shield VPN panel on the Start Page (#vpn).
+void OpenShieldVpnPanel(BrowserWindowInterface* browser, Profile* profile);
 
 // Captures the visible webpage into a dark cosmic framed screenshot card and
 // copies the resulting PNG directly onto the system clipboard.

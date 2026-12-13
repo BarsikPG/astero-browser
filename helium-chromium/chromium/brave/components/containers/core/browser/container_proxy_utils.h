@@ -6,6 +6,7 @@
 #ifndef BRAVE_COMPONENTS_CONTAINERS_CORE_BROWSER_CONTAINER_PROXY_UTILS_H_
 #define BRAVE_COMPONENTS_CONTAINERS_CORE_BROWSER_CONTAINER_PROXY_UTILS_H_
 
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -20,6 +21,18 @@ struct ParsedContainerProxy {
   std::string username;      // optional unescaped proxy auth username
   std::string password;      // optional unescaped proxy auth password
 };
+
+// Runtime (in-memory only) ASTERO Shield VPN local proxy registry.
+// Never persisted as Chrome's proxy pref so a browser crash can never leave
+// networking stuck behind a dead local proxy port.
+void SetShieldVpnRuntimePorts(int global_port,
+                              std::string bypass_rules,
+                              std::map<std::string, int> country_ports);
+void ClearShieldVpnRuntimePorts();
+bool IsShieldVpnRuntimeActive();
+std::optional<std::string> GetActiveShieldGlobalProxyRule();
+std::string GetActiveShieldBypassRules();
+std::optional<int> GetActiveShieldCountryPort(std::string_view country_code);
 
 // Parses a user-supplied proxy string such as:
 //   "http://user:pass@1.2.3.4:8080"

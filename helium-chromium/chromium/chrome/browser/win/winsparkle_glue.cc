@@ -132,8 +132,9 @@ void ClearStaleSystemUpdateMarker() {
 bool RunPerUserInstallerWait(const std::wstring& installer_path) {
   base::CommandLine command_line{base::FilePath(installer_path)};
   command_line.AppendSwitch("do-not-launch-chrome");
-  base::Process process =
-      base::LaunchProcess(command_line, base::LaunchOptions());
+  base::LaunchOptions options;
+  options.start_hidden = true;
+  base::Process process = base::LaunchProcess(command_line, options);
   if (!process.IsValid()) {
     LOG(ERROR) << "WinSparkle: failed to launch per-user update installer";
     return false;
@@ -145,6 +146,9 @@ bool RunPerUserInstallerWait(const std::wstring& installer_path) {
                << exit_code;
     return false;
   }
+  // Remove the downloaded temp update payload now that the new version is
+  // staged in-place next to chrome.exe.
+  base::DeleteFile(base::FilePath(installer_path));
   return true;
 }
 

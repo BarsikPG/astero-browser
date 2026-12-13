@@ -1,0 +1,221 @@
+--- a/chrome/browser/net/proxy_config_monitor.h
++++ b/chrome/browser/net/proxy_config_monitor.h
+@@ -66,6 +66,9 @@
+   // Returns the latest browser/system proxy config, or direct if pending.
+   net::ProxyConfigWithAnnotation GetLatestProxyConfig() const;
+ 
++  // Pushes updated ASTERO Shield VPN (or restored system) proxy config live.
++  void RefreshShieldVpnProxy();
++
+   // Returns true if an explicit proxy is configured (manual proxy rules, PAC
+   // URL, proxy override rules, or dynamic routing rules), false if direct (or
+   // only WPAD auto-detect), or std::nullopt if the proxy configuration is
+--- a/chrome/browser/net/proxy_config_monitor.cc
++++ b/chrome/browser/net/proxy_config_monitor.cc
+@@ -3,6 +3,9 @@
+ // found in the LICENSE file.
+ 
+ #include "chrome/browser/net/proxy_config_monitor.h"
++#include "brave/components/containers/core/browser/container_proxy_utils.h"
++#include "net/proxy_resolution/proxy_config.h"
++#include "net/traffic_annotation/network_traffic_annotation.h"
+ 
+ #include <optional>
+ #include <utility>
+@@ -35,6 +38,40 @@
+ 
+ using content::BrowserThread;
+ 
++namespace {
++
++std::optional<net::ProxyConfigWithAnnotation> BuildActiveShieldProxyConfig() {
++  auto rule = containers::GetActiveShieldGlobalProxyRule();
++  if (!rule) {
++    return std::nullopt;
++  }
++  constexpr net::NetworkTrafficAnnotationTag kAsteroShieldGlobalTag =
++      net::DefineNetworkTrafficAnnotation("astero_shield_vpn_global", R"(
++        semantics {
++          sender: "ASTERO Shield VPN"
++          description: "Routes browser traffic through local ASTERO Shield VPN tunnel."
++          trigger: "User enables ASTERO Shield VPN."
++          data: "Standard browsing traffic."
++          destination: OTHER
++        }
++        policy {
++          cookies_allowed: YES
++          setting: "Controlled by the user in ASTERO Shield VPN (Alt+V)."
++          policy_exception_justification:
++            "User-initiated built-in VPN proxy override."
++        })");
++  net::ProxyConfig config;
++  config.proxy_rules().ParseFromString(*rule);
++  const std::string bypass = containers::GetActiveShieldBypassRules();
++  if (!bypass.empty()) {
++    config.proxy_rules().bypass_rules.ParseFromString(bypass);
++  }
++  return net::ProxyConfigWithAnnotation(config, kAsteroShieldGlobalTag);
++}
++
++}  // namespace
++
++
+ ProxyConfigMonitor::ProxyConfigMonitor(Profile* profile) {
+   CHECK_CURRENTLY_ON(content::BrowserThread::UI, base::NotFatalUntil::M161);
+   CHECK(profile, base::NotFatalUntil::M161);
+@@ -113,20 +150,37 @@
+                                     .InitWithNewPipeAndPassReceiver());
+ #endif  // BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+ 
+-  net::ProxyConfigWithAnnotation proxy_config;
+-  net::ProxyConfigService::ConfigAvailability availability =
+-      proxy_config_service_->GetLatestProxyConfig(&proxy_config);
+-  if (availability != net::ProxyConfigService::CONFIG_PENDING)
+-    network_context_params->initial_proxy_config = proxy_config;
++  if (auto shield_config = BuildActiveShieldProxyConfig()) {
++    network_context_params->initial_proxy_config = *shield_config;
++  } else {
++    net::ProxyConfigWithAnnotation proxy_config;
++    net::ProxyConfigService::ConfigAvailability availability =
++        proxy_config_service_->GetLatestProxyConfig(&proxy_config);
++    if (availability != net::ProxyConfigService::CONFIG_PENDING)
++      network_context_params->initial_proxy_config = proxy_config;
++  }
+ }
+ 
+ net::ProxyConfigWithAnnotation ProxyConfigMonitor::GetLatestProxyConfig() const {
++  if (auto shield_config = BuildActiveShieldProxyConfig()) {
++    return *shield_config;
++  }
+   net::ProxyConfigWithAnnotation proxy_config;
+   if (proxy_config_service_->GetLatestProxyConfig(&proxy_config) ==
+       net::ProxyConfigService::CONFIG_VALID) {
+     return proxy_config;
+   }
+   return net::ProxyConfigWithAnnotation::CreateDirect();
++}
++
++void ProxyConfigMonitor::RefreshShieldVpnProxy() {
++  CHECK(BrowserThread::CurrentlyOn(BrowserThread::UI) ||
++            !BrowserThread::IsThreadInitialized(BrowserThread::UI),
++        base::NotFatalUntil::M161);
++  const net::ProxyConfigWithAnnotation effective = GetLatestProxyConfig();
++  for (const auto& proxy_config_client : proxy_config_client_set_) {
++    proxy_config_client->OnProxyConfigUpdated(effective);
++  }
+ }
+ 
+ std::optional<bool> ProxyConfigMonitor::IsProxyConfigured() const {
+@@ -165,6 +219,12 @@
+   CHECK(BrowserThread::CurrentlyOn(BrowserThread::UI) ||
+             !BrowserThread::IsThreadInitialized(BrowserThread::UI),
+         base::NotFatalUntil::M161);
++  if (auto shield_config = BuildActiveShieldProxyConfig()) {
++    for (const auto& proxy_config_client : proxy_config_client_set_) {
++      proxy_config_client->OnProxyConfigUpdated(*shield_config);
++    }
++    return;
++  }
+   for (const auto& proxy_config_client : proxy_config_client_set_) {
+     switch (availability) {
+       case net::ProxyConfigService::CONFIG_VALID:
+--- a/chrome/browser/net/profile_network_context_service.cc
++++ b/chrome/browser/net/profile_network_context_service.cc
+@@ -565,6 +565,11 @@
+             &ProfileNetworkContextService::UpdateContainerProxies,
+             base::Unretained(this)));
+   }
++  pref_change_registrar_.Add(
++      containers::prefs::kAsteroVpnRuntimeRevision,
++      base::BindRepeating(
++          &ProfileNetworkContextService::UpdateContainerProxies,
++          base::Unretained(this)));
+ 
+   // When any of the following CT preferences change, we schedule an update
+   // to aggregate the actual update using a |ct_policy_update_timer_|.
+@@ -1526,6 +1531,10 @@
+             *profile_->GetPrefs(), astero_container_id)) {
+       net::ProxyConfig config;
+       config.proxy_rules().ParseFromString(parsed->proxy_rule);
++      const std::string bypass = containers::GetActiveShieldBypassRules();
++      if (!bypass.empty()) {
++        config.proxy_rules().bypass_rules.ParseFromString(bypass);
++      }
+       network_context_params->initial_proxy_config =
+           net::ProxyConfigWithAnnotation(config, kAsteroSessionProxyTag);
+     } else {
+@@ -1713,6 +1722,7 @@
+   if (is_shutting_down_ || !profile_ || !proxy_config_monitor_) {
+     return;
+   }
++  proxy_config_monitor_->RefreshShieldVpnProxy();
+   constexpr net::NetworkTrafficAnnotationTag kAsteroSessionProxyTag =
+       net::DefineNetworkTrafficAnnotation("astero_session_proxy_live", R"(
+         semantics {
+@@ -1736,6 +1746,10 @@
+             *profile_->GetPrefs(), container_id)) {
+       net::ProxyConfig config;
+       config.proxy_rules().ParseFromString(parsed->proxy_rule);
++      const std::string bypass = containers::GetActiveShieldBypassRules();
++      if (!bypass.empty()) {
++        config.proxy_rules().bypass_rules.ParseFromString(bypass);
++      }
+       updated = net::ProxyConfigWithAnnotation(config, kAsteroSessionProxyTag);
+     }
+     for (const auto& client : clients) {
+--- a/chrome/browser/ui/toolbar/app_menu_model.cc
++++ b/chrome/browser/ui/toolbar/app_menu_model.cc
+@@ -1082,6 +1082,10 @@
+         password_manager::prefs::kPasswordsPrefWithNewLabelUsed, true);
+   }
+ 
++  if (command_id == containers::kIdcAsteroShieldVpn) {
++    containers::OpenShieldVpnPanel(browser_, browser_->GetProfile());
++    return;
++  }
+   if (command_id == containers::kIdcAsteroShareTabs) {
+     containers::OpenShareTabsPanel(browser_, browser_->GetProfile());
+     return;
+@@ -1860,6 +1864,7 @@
+   }
+ 
+   switch (command_id) {
++    case containers::kIdcAsteroShieldVpn:
+     case containers::kIdcAsteroShareTabs:
+     case containers::kIdcAsteroBeautifulScreenshot:
+       return true;
+@@ -1960,6 +1965,9 @@
+                            session_menu.get());
+     sub_menus_.push_back(std::move(session_menu));
+   }
++  AddItem(containers::kIdcAsteroShieldVpn,
++          containers::GetAsteroShareLabel(
++              containers::AsteroShareLabel::kShieldVpn));
+   AddItem(containers::kIdcAsteroShareTabs,
+           containers::GetAsteroShareLabel(
+               containers::AsteroShareLabel::kShareTabs));
+--- a/chrome/installer/mini_installer/chrome.release
++++ b/chrome/installer/mini_installer/chrome.release
+@@ -39,6 +39,7 @@
+ vulkan-1.dll: %(VersionDir)s\
+ v8_context_snapshot.bin: %(VersionDir)s\
+ WinSparkle.dll: %(VersionDir)s\
++astero_shield_core.exe: %(VersionDir)s\
+ #
+ # Sub directories living in the version dir
+ #
+--- a/chrome/tools/build/win/FILES.cfg
++++ b/chrome/tools/build/win/FILES.cfg
+@@ -91,6 +91,12 @@
+     'optional': ['dev', 'official'],
+   },
+   {
++    'filename': 'astero_shield_core.exe',
++    'buildtype': ['dev', 'official'],
++    'filegroup': ['default'],
++    'optional': ['dev', 'official'],
++  },
++  {
+     # Helium elevated SYSTEM-side update applier (system-level installs only).
+     'filename': 'helium_update_helper.exe',
+     'buildtype': ['dev', 'official'],

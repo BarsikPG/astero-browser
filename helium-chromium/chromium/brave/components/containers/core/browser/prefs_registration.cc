@@ -39,6 +39,18 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
   registry->RegisterDictionaryPref(prefs::kContainerProxies);
   registry->RegisterBooleanPref(prefs::kAsteroShareBadgeEnabled, true);
   registry->RegisterStringPref(prefs::kAsteroReferralCode, std::string());
+  registry->RegisterStringPref(
+      prefs::kAsteroVpnApiOrigin,
+      "https://astero-shield-api.aslahanov-barsik.workers.dev");
+  registry->RegisterStringPref(prefs::kAsteroVpnAccountKey, std::string());
+  registry->RegisterStringPref(prefs::kAsteroVpnAccessToken, std::string());
+  registry->RegisterStringPref(prefs::kAsteroVpnTier, "free");
+  registry->RegisterDoublePref(prefs::kAsteroVpnProExpiresAt, 0.0);
+  registry->RegisterIntegerPref(prefs::kAsteroVpnReferralsCount, 0);
+  registry->RegisterStringPref(prefs::kAsteroVpnCountry, "AUTO");
+  registry->RegisterStringPref(prefs::kAsteroVpnCustomUri, std::string());
+  registry->RegisterBooleanPref(prefs::kAsteroVpnAutoConnect, false);
+  registry->RegisterIntegerPref(prefs::kAsteroVpnRuntimeRevision, 0);
 }
 
 }  // namespace containers

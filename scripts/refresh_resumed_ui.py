@@ -20,6 +20,9 @@ DEFAULT_SOURCE_TREE = ROOT_DIR / 'build' / 'src'
 sys.path.insert(0, str(HELIUM_REPO / 'devutils'))
 from third_party import unidiff  # noqa: E402
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import fetch_shield_core  # noqa: E402
+
 V023_SENTINELS = {
     'chrome/browser/ui/browser_ui_prefs.cc':
         'registry->RegisterBooleanPref(prefs::kHeliumGlobalPrivacyControl, true);',
@@ -150,6 +153,21 @@ SHARE_VIRAL_SENTINELS = {
         'kIdcAsteroShareTabs',
 }
 
+SHIELD_VPN_SENTINELS = {
+    'chrome/browser/net/proxy_config_monitor.h':
+        'RefreshShieldVpnProxy();',
+    'chrome/browser/net/proxy_config_monitor.cc':
+        'BuildActiveShieldProxyConfig()',
+    'chrome/browser/net/profile_network_context_service.cc':
+        'kAsteroVpnRuntimeRevision',
+    'chrome/browser/ui/toolbar/app_menu_model.cc':
+        'kIdcAsteroShieldVpn',
+    'chrome/installer/mini_installer/chrome.release':
+        'astero_shield_core.exe: %(VersionDir)s\\',
+    'chrome/tools/build/win/FILES.cfg':
+        "'filename': 'astero_shield_core.exe',",
+}
+
 OVERLAY_CPP_FILES = (
     'components/helium_services/helium_services_helpers.cc',
     'chrome/browser/win/winsparkle_glue.cc',
@@ -162,6 +180,8 @@ OVERLAY_CPP_FILES = (
     'brave/browser/ui/containers/astero_sessions_webui_handler.cc',
     'brave/browser/ui/containers/astero_share_cards.h',
     'brave/browser/ui/containers/astero_share_cards.cc',
+    'brave/browser/ui/containers/astero_shield_vpn_manager.h',
+    'brave/browser/ui/containers/astero_shield_vpn_manager.cc',
     'brave/components/containers/core/browser/BUILD.gn',
     'brave/components/containers/core/browser/container_proxy_utils.h',
     'brave/components/containers/core/browser/container_proxy_utils.cc',
@@ -244,6 +264,8 @@ def refresh_app_css(src_tree: pathlib.Path, ntp_patches: dict) -> None:
             and '#asteroSessionsDrawer' in text
             and '#asteroSessionsHeader' in text
             and '#asteroShareDrawer' in text
+            and '#asteroVpnDrawer' in text
+            and '#asteroVpnPowerBtn' in text
             and ".astero-swatch[data-color='#1a73e8'] {\n  background: #1a73e8;" in text
             and "data-theme='nebula'" in text
             and 'padding-top: var(--ntp-one-google-bar-height);' not in text
@@ -277,6 +299,8 @@ def refresh_app_html(src_tree: pathlib.Path, ntp_patches: dict) -> None:
             and 'id="asteroSessionsDrawer"' in text
             and 'id="asteroSessionsHeader"' in text
             and 'id="asteroShareDrawer"' in text
+            and 'id="asteroVpnDrawer"' in text
+            and 'onAsteroVpnPowerClick_' in text
             and 'onAsteroCopyPackClick_' in text
             and 'onAsteroSessionFormSubmit_' in text):
         print(f'[refresh] {rel}: already up-to-date')
@@ -308,6 +332,8 @@ def refresh_app_ts(src_tree: pathlib.Path, ntp_patches: dict) -> None:
     )
     if ('onAsteroSessionFormSubmit_' in text
             and 'onAsteroCopyPackClick_' in text
+            and 'onAsteroVpnPowerClick_' in text
+            and 'asteroVpnConnect' in text
             and 'asteroB64UrlDecode_(str: string): ArrayBuffer' in text
             and '// eslint-disable-next-line no-restricted-imports' in text
             and "import {sendWithPromise} from 'chrome://resources/js/cr.js';" in text
@@ -479,6 +505,20 @@ def refresh_share_viral(src_tree: pathlib.Path, share_patches: dict) -> None:
         print(f'[refresh] {rel}: updated cleanly ({len(updated)} bytes)')
 
 
+def refresh_shield_vpn(src_tree: pathlib.Path, vpn_patches: dict) -> None:
+    for rel, sentinel in SHIELD_VPN_SENTINELS.items():
+        if rel not in vpn_patches:
+            raise RuntimeError(f'Missing {rel} in astero-shield-vpn.patch')
+        target = src_tree / rel
+        text = target.read_text(encoding='utf-8')
+        if sentinel in text:
+            print(f'[refresh] {rel}: already up-to-date')
+            continue
+        updated = apply_unidiff_file(text, vpn_patches[rel])
+        target.write_text(updated, encoding='utf-8', newline='\n')
+        print(f'[refresh] {rel}: updated cleanly ({len(updated)} bytes)')
+
+
 def copy_if_changed(src_path: pathlib.Path, dst_path: pathlib.Path, label: str) -> bool:
     if not src_path.is_file():
         raise RuntimeError(f'Missing source asset: {src_path}')
@@ -548,25 +588,39 @@ def refresh_gn_args(src_tree: pathlib.Path) -> None:
 
 
 def refresh_version(src_tree: pathlib.Path) -> None:
-    revision = (ROOT_DIR / 'revision.txt').read_text(encoding='utf-8').strip()
+    patch_rev = (HELIUM_REPO / 'revision.txt').read_text(encoding='utf-8').strip()
+    plat_rev = (ROOT_DIR / 'revision.txt').read_text(encoding='utf-8').strip()
+    desired = {
+        'HELIUM_PATCH': f'HELIUM_PATCH={patch_rev}',
+        'HELIUM_PLATFORM': f'HELIUM_PLATFORM={plat_rev}',
+    }
     version_path = src_tree / 'chrome' / 'VERSION'
-    text = version_path.read_text(encoding='utf-8')
-    target_line = f'HELIUM_PLATFORM={revision}'
-    if target_line in text.splitlines():
-        print(f'[refresh] chrome/VERSION: already at {target_line}')
-        return
-    lines = text.splitlines(keepends=True)
-    replaced = False
+    orig_text = version_path.read_text(encoding='utf-8')
+    lines = orig_text.splitlines(keepends=True)
+    seen = set()
     for idx, line in enumerate(lines):
-        if line.startswith('HELIUM_PLATFORM='):
-            ending = '\n' if line.endswith('\n') else ''
-            lines[idx] = target_line + ending
-            replaced = True
-            break
-    if not replaced:
-        lines.append(target_line + '\n')
-    version_path.write_text(''.join(lines), encoding='utf-8', newline='\n')
-    print(f'[refresh] chrome/VERSION: bumped to {target_line}')
+        for key, target_line in desired.items():
+            if line.startswith(f'{key}='):
+                ending = '\n' if line.endswith('\n') else ''
+                lines[idx] = target_line + ending
+                seen.add(key)
+    for key, target_line in desired.items():
+        if key not in seen:
+            if lines and not lines[-1].endswith('\n'):
+                lines[-1] += '\n'
+            lines.append(target_line + '\n')
+    new_text = ''.join(lines)
+    if new_text == orig_text:
+        print(
+            f'[refresh] chrome/VERSION: already at '
+            f'HELIUM_PATCH={patch_rev}, HELIUM_PLATFORM={plat_rev}'
+        )
+        return
+    version_path.write_text(new_text, encoding='utf-8', newline='\n')
+    print(
+        f'[refresh] chrome/VERSION: bumped to '
+        f'HELIUM_PATCH={patch_rev}, HELIUM_PLATFORM={plat_rev}'
+    )
 
 
 def main() -> None:
@@ -586,6 +640,8 @@ def main() -> None:
         HELIUM_REPO / 'patches' / 'helium' / 'ui' / 'astero-sessions-privacy.patch')
     share_patches = load_patch_map(
         HELIUM_REPO / 'patches' / 'helium' / 'ui' / 'astero-share-viral.patch')
+    vpn_patches = load_patch_map(
+        HELIUM_REPO / 'patches' / 'helium' / 'ui' / 'astero-shield-vpn.patch')
 
     refresh_app_css(src_tree, ntp_patches)
     refresh_app_html(src_tree, ntp_patches)
@@ -595,6 +651,7 @@ def main() -> None:
     refresh_v023_safari_ui(src_tree, v023_patches)
     gn_changed = refresh_sessions_privacy(src_tree, sp_patches)
     refresh_share_viral(src_tree, share_patches)
+    refresh_shield_vpn(src_tree, vpn_patches)
 
     for rel in OVERLAY_CPP_FILES:
         changed = copy_if_changed(
@@ -618,8 +675,10 @@ def main() -> None:
         if build_ninja.exists():
             build_ninja.unlink()
             print('[refresh] Cleared out/Default/build.ninja so gn gen picks up updated BUILD.gn targets')
+    if (src_tree / 'out' / 'Default').exists():
+        fetch_shield_core.ensure_shield_core(src_tree / 'out' / 'Default')
     refresh_version(src_tree)
-    print('[refresh] All ASTERO v0.23.0.6 files verified and refreshed.')
+    print('[refresh] All ASTERO v0.23.1.0 files verified and refreshed.')
 
 
 if __name__ == '__main__':

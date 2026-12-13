@@ -16,16 +16,20 @@ runs:
         name: astero-x86_64
         path: release-artifacts
 
-    - name: Sign installer and generate appcast.xml
+    - name: Sign silent in-place updater (mini_installer) and generate appcast.xml
       shell: bash
       env:
         WINSPARKLE_ED_PRIVATE_KEY: ${{ inputs.ed-private-key }}
       run: |
         python3 -m pip install --quiet cryptography || true
-        INSTALLER=$(ls release-artifacts/astero_*_x64-installer.exe | head -n 1)
+        MINI_INSTALLER=$(ls release-artifacts/astero_*_x64-mini-installer.exe | head -n 1)
+        if [ -z "$MINI_INSTALLER" ]; then
+          echo "ERROR: astero_*_x64-mini-installer.exe not found!" >&2
+          exit 1
+        fi
         python3 scripts/generate_appcast.py \
           --version "${{ inputs.version }}" \
-          --installer "$INSTALLER" \
+          --installer "$MINI_INSTALLER" \
           --output release-artifacts/appcast.xml \
           --repo "${GITHUB_REPOSITORY}"
 

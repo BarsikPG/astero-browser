@@ -22,6 +22,7 @@
 #include "base/uuid.h"
 #include "brave/browser/containers/container_specifier_utils.h"
 #include "brave/browser/containers/containers_service_factory.h"
+#include "brave/browser/ui/containers/astero_shield_vpn_manager.h"
 #include "brave/components/containers/content/browser/storage_partition_utils.h"
 #include "brave/components/containers/core/browser/container_proxy_utils.h"
 #include "brave/components/containers/core/browser/container_specifier.h"
@@ -153,6 +154,34 @@ void AsteroSessionsWebUIHandler::RegisterMessages() {
   web_ui()->RegisterMessageCallback(
       "asteroSetSharePref",
       base::BindRepeating(&AsteroSessionsWebUIHandler::HandleSetSharePref,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "asteroVpnGetState",
+      base::BindRepeating(&AsteroSessionsWebUIHandler::HandleVpnGetState,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "asteroVpnRefresh",
+      base::BindRepeating(&AsteroSessionsWebUIHandler::HandleVpnRefresh,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "asteroVpnConnect",
+      base::BindRepeating(&AsteroSessionsWebUIHandler::HandleVpnConnect,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "asteroVpnDisconnect",
+      base::BindRepeating(&AsteroSessionsWebUIHandler::HandleVpnDisconnect,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "asteroVpnLoginKey",
+      base::BindRepeating(&AsteroSessionsWebUIHandler::HandleVpnLoginKey,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "asteroVpnSaveSettings",
+      base::BindRepeating(&AsteroSessionsWebUIHandler::HandleVpnSaveSettings,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "asteroVpnCheckout",
+      base::BindRepeating(&AsteroSessionsWebUIHandler::HandleVpnCheckout,
                           base::Unretained(this)));
 }
 
@@ -444,6 +473,103 @@ void AsteroSessionsWebUIHandler::HandleSetSharePref(
   ResolveJavascriptCallback(args[0], base::Value(BuildShareStateDict()));
 }
 
+void AsteroSessionsWebUIHandler::ResolveVpnCallback(std::string callback_id,
+                                                    base::DictValue payload) {
+  if (!IsJavascriptAllowed()) {
+    return;
+  }
+  ResolveJavascriptCallback(base::Value(callback_id),
+                            base::Value(std::move(payload)));
+}
+
+void AsteroSessionsWebUIHandler::HandleVpnGetState(
+    const base::ListValue& args) {
+  if (args.empty() || !args[0].is_string()) {
+    return;
+  }
+  AllowJavascript();
+  ResolveJavascriptCallback(
+      args[0],
+      base::Value(AsteroShieldVpnManager::GetInstance()->BuildStateDict(
+          profile_)));
+}
+
+void AsteroSessionsWebUIHandler::HandleVpnRefresh(
+    const base::ListValue& args) {
+  if (args.empty() || !args[0].is_string()) {
+    return;
+  }
+  AllowJavascript();
+  AsteroShieldVpnManager::GetInstance()->RefreshFromCloud(
+      profile_,
+      base::BindOnce(&AsteroSessionsWebUIHandler::ResolveVpnCallback,
+                     weak_factory_.GetWeakPtr(), args[0].GetString()));
+}
+
+void AsteroSessionsWebUIHandler::HandleVpnConnect(
+    const base::ListValue& args) {
+  if (args.empty() || !args[0].is_string()) {
+    return;
+  }
+  AllowJavascript();
+  const std::string country =
+      args.size() >= 2 && args[1].is_string() ? args[1].GetString() : "AUTO";
+  AsteroShieldVpnManager::GetInstance()->Connect(
+      profile_, country,
+      base::BindOnce(&AsteroSessionsWebUIHandler::ResolveVpnCallback,
+                     weak_factory_.GetWeakPtr(), args[0].GetString()));
+}
+
+void AsteroSessionsWebUIHandler::HandleVpnDisconnect(
+    const base::ListValue& args) {
+  if (args.empty() || !args[0].is_string()) {
+    return;
+  }
+  AllowJavascript();
+  AsteroShieldVpnManager::GetInstance()->Disconnect(
+      profile_,
+      base::BindOnce(&AsteroSessionsWebUIHandler::ResolveVpnCallback,
+                     weak_factory_.GetWeakPtr(), args[0].GetString()));
+}
+
+void AsteroSessionsWebUIHandler::HandleVpnLoginKey(
+    const base::ListValue& args) {
+  if (args.size() < 2 || !args[0].is_string() || !args[1].is_string()) {
+    return;
+  }
+  AllowJavascript();
+  AsteroShieldVpnManager::GetInstance()->LoginWithAccountKey(
+      profile_, args[1].GetString(),
+      base::BindOnce(&AsteroSessionsWebUIHandler::ResolveVpnCallback,
+                     weak_factory_.GetWeakPtr(), args[0].GetString()));
+}
+
+void AsteroSessionsWebUIHandler::HandleVpnSaveSettings(
+    const base::ListValue& args) {
+  if (args.size() < 4 || !args[0].is_string() || !args[1].is_string() ||
+      !args[2].is_string() || !args[3].is_bool()) {
+    return;
+  }
+  AllowJavascript();
+  AsteroShieldVpnManager::GetInstance()->UpdateSettings(
+      profile_, args[1].GetString(), args[2].GetString(), args[3].GetBool(),
+      base::BindOnce(&AsteroSessionsWebUIHandler::ResolveVpnCallback,
+                     weak_factory_.GetWeakPtr(), args[0].GetString()));
+}
+
+void AsteroSessionsWebUIHandler::HandleVpnCheckout(
+    const base::ListValue& args) {
+  if (args.size() < 3 || !args[0].is_string() || !args[1].is_string() ||
+      !args[2].is_string()) {
+    return;
+  }
+  AllowJavascript();
+  AsteroShieldVpnManager::GetInstance()->RequestCheckout(
+      profile_, args[1].GetString(), args[2].GetString(),
+      base::BindOnce(&AsteroSessionsWebUIHandler::ResolveVpnCallback,
+                     weak_factory_.GetWeakPtr(), args[0].GetString()));
+}
+
 base::DictValue AsteroSessionsWebUIHandler::BuildShareStateDict() {
   base::DictValue root;
   if (!profile_) {
@@ -599,6 +725,19 @@ base::DictValue AsteroSessionsWebUIHandler::BuildStateDict() {
   privacy.Set("httpsFirstEnabled",
               prefs->GetBoolean(::prefs::kHttpsFirstBalancedMode));
   root.Set("privacy", std::move(privacy));
+
+  root.Set("vpnConnected", IsShieldVpnRuntimeActive());
+  base::ListValue vpn_countries;
+  for (const auto& node :
+       AsteroShieldVpnManager::GetInstance()->countries()) {
+    base::DictValue c;
+    c.Set("countryCode", node.country_code);
+    c.Set("displayName", node.display_name);
+    c.Set("city", node.city);
+    c.Set("tier", node.tier);
+    vpn_countries.Append(std::move(c));
+  }
+  root.Set("vpnCountries", std::move(vpn_countries));
 
   return root;
 }
