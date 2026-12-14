@@ -1471,7 +1471,7 @@
 +              </div>
 +              <select class="astero-ai-field"
 +                  .value="${this.asteroSessFormProxy_.startsWith('shield://') ? this.asteroSessFormProxy_ : ''}"
-+                  @change="${this.onAsteroSessionShieldSelect_}">
++                  @change="${this.onAsteroSessionShieldChange_}">
 +                <option value="">${this.asteroSessShieldInherit_}</option>
 +                <option value="shield://AUTO">ASTERO Shield VPN — Auto</option>
 +                ${this.asteroVpnCountries_.map(c => html`
@@ -1703,7 +1703,7 @@
 +                    @input="${this.onAsteroVpnLoginInput_}"
 +                    placeholder="ASTERO-XXXX-XXXX-XXXX-XXXX">
 +                <button type="button" class="astero-ai-mini-btn"
-+                    @click="${this.onAsteroVpnLoginSubmit_}">${this.asteroVpnLoginBtn_}</button>
++                    @click="${this.onAsteroVpnLoginClick_}">${this.asteroVpnLoginBtn_}</button>
 +              </div>
 +              ${this.asteroVpnNotice_ ? html`
 +                <p class="astero-share-status">${this.asteroVpnNotice_}</p>
@@ -2589,7 +2589,7 @@
 +    this.asteroVpnLoginInput_ = (e.currentTarget as HTMLInputElement).value;
 +  }
 +
-+  protected async onAsteroVpnLoginSubmit_() {
++  protected async onAsteroVpnLoginClick_() {
 +    const key = this.asteroVpnLoginInput_.trim();
 +    if (!key) {
 +      return;
@@ -2635,7 +2635,7 @@
 +    } catch {}
 +  }
 +
-+  protected onAsteroSessionShieldSelect_(e: Event) {
++  protected onAsteroSessionShieldChange_(e: Event) {
 +    const val = (e.currentTarget as HTMLSelectElement).value;
 +    this.asteroSessFormProxy_ = val;
 +  }
