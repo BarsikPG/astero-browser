@@ -51,6 +51,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
   registry->RegisterStringPref(prefs::kAsteroVpnCustomUri, std::string());
   registry->RegisterBooleanPref(prefs::kAsteroVpnAutoConnect, false);
   registry->RegisterIntegerPref(prefs::kAsteroVpnRuntimeRevision, 0);
+  registry->RegisterIntegerPref(prefs::kAsteroTotalRamSavedMb, 0);
 }
 
 }  // namespace containers

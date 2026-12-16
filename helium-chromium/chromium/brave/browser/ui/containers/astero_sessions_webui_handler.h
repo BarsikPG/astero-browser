@@ -53,8 +53,16 @@ class AsteroSessionsWebUIHandler : public content::WebUIMessageHandler {
   void HandleVpnCheckout(const base::ListValue& args);
   void ResolveVpnCallback(std::string callback_id, base::DictValue payload);
 
+  void HandleRadarGetState(const base::ListValue& args);
+  void HandleRadarSleepTab(const base::ListValue& args);
+  void HandleRadarSleepAll(const base::ListValue& args);
+  void HandleRadarActivateTab(const base::ListValue& args);
+  void HandleRadarCloseTab(const base::ListValue& args);
+  void HandleRadarSetAutoSleep(const base::ListValue& args);
+
   base::DictValue BuildStateDict();
   base::DictValue BuildShareStateDict();
+  base::DictValue BuildRadarStateDict(int last_freed_mb, int last_slept_count);
   void OpenUrlInSession(const std::string& container_id,
                         const std::string& url_str);
 

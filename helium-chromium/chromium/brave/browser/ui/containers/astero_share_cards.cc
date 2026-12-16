@@ -320,6 +320,27 @@ std::u16string GetAsteroShareLabel(AsteroShareLabel label) {
         return u"ASTERO Shield VPN (Alt+V)";
       }
       return u"ASTERO Shield VPN (Alt+V)";
+
+    case AsteroShareLabel::kRamRadar:
+      if (is_ru) {
+        return u"Гиперсон и Радар ОЗУ (Alt+R)";
+      }
+      if (is_uk) {
+        return u"Гіперсон і Радар ОЗП (Alt+R)";
+      }
+      if (is_fi) {
+        return u"Hyper-Sleep ja RAM-tutka (Alt+R)";
+      }
+      if (is_de) {
+        return u"Hyper-Sleep & RAM-Radar (Alt+R)";
+      }
+      if (is_fr) {
+        return u"Hyper-Sleep & Radar RAM (Alt+R)";
+      }
+      if (is_es) {
+        return u"Hyper-Sleep y Radar RAM (Alt+R)";
+      }
+      return u"Hyper-Sleep & RAM Radar (Alt+R)";
   }
 }
 
@@ -344,6 +365,19 @@ void OpenShieldVpnPanel(BrowserWindowInterface* browser, Profile* profile) {
     Navigate(&params);
   } else if (profile) {
     NavigateParams params(profile, vpn_url, ui::PAGE_TRANSITION_TYPED);
+    params.disposition = WindowOpenDisposition::kNewForegroundTab;
+    Navigate(&params);
+  }
+}
+
+void OpenRamRadarPanel(BrowserWindowInterface* browser, Profile* profile) {
+  const GURL radar_url(std::string(chrome::kChromeUINewTabPageURL) + "#radar");
+  if (browser) {
+    NavigateParams params(browser, radar_url, ui::PAGE_TRANSITION_TYPED);
+    params.disposition = WindowOpenDisposition::kNewForegroundTab;
+    Navigate(&params);
+  } else if (profile) {
+    NavigateParams params(profile, radar_url, ui::PAGE_TRANSITION_TYPED);
     params.disposition = WindowOpenDisposition::kNewForegroundTab;
     Navigate(&params);
   }

@@ -168,6 +168,11 @@ SHIELD_VPN_SENTINELS = {
         "'filename': 'astero_shield_core.exe',",
 }
 
+RAM_RADAR_SENTINELS = {
+    'chrome/browser/ui/toolbar/app_menu_model.cc':
+        'kIdcAsteroRamRadar',
+}
+
 OVERLAY_CPP_FILES = (
     'components/helium_services/helium_services_helpers.cc',
     'chrome/browser/win/winsparkle_glue.cc',
@@ -266,6 +271,8 @@ def refresh_app_css(src_tree: pathlib.Path, ntp_patches: dict) -> None:
             and '#asteroShareDrawer' in text
             and '#asteroVpnDrawer' in text
             and '#asteroVpnPowerBtn' in text
+            and '#asteroRadarDrawer' in text
+            and '#asteroBrandLogo' in text
             and ".astero-swatch[data-color='#1a73e8'] {\n  background: #1a73e8;" in text
             and "data-theme='nebula'" in text
             and 'padding-top: var(--ntp-one-google-bar-height);' not in text
@@ -300,6 +307,9 @@ def refresh_app_html(src_tree: pathlib.Path, ntp_patches: dict) -> None:
             and 'id="asteroSessionsHeader"' in text
             and 'id="asteroShareDrawer"' in text
             and 'id="asteroVpnDrawer"' in text
+            and 'id="asteroRadarDrawer"' in text
+            and 'id="asteroBrandLogo"' in text
+            and 'onAsteroRadarSleepAllClick_' in text
             and 'onAsteroVpnPowerClick_' in text
             and 'onAsteroCopyPackClick_' in text
             and 'onAsteroSessionFormSubmit_' in text):
@@ -334,6 +344,8 @@ def refresh_app_ts(src_tree: pathlib.Path, ntp_patches: dict) -> None:
             and 'onAsteroCopyPackClick_' in text
             and 'onAsteroVpnPowerClick_' in text
             and 'asteroVpnConnect' in text
+            and 'onAsteroRadarSleepAllClick_' in text
+            and 'asteroRadarGetState' in text
             and 'asteroB64UrlDecode_(str: string): ArrayBuffer' in text
             and '// eslint-disable-next-line no-restricted-imports' in text
             and "import {sendWithPromise} from 'chrome://resources/js/cr.js';" in text
@@ -519,6 +531,20 @@ def refresh_shield_vpn(src_tree: pathlib.Path, vpn_patches: dict) -> None:
         print(f'[refresh] {rel}: updated cleanly ({len(updated)} bytes)')
 
 
+def refresh_ram_radar(src_tree: pathlib.Path, radar_patches: dict) -> None:
+    for rel, sentinel in RAM_RADAR_SENTINELS.items():
+        if rel not in radar_patches:
+            raise RuntimeError(f'Missing {rel} in astero-ram-radar.patch')
+        target = src_tree / rel
+        text = target.read_text(encoding='utf-8')
+        if sentinel in text:
+            print(f'[refresh] {rel}: already up-to-date')
+            continue
+        updated = apply_unidiff_file(text, radar_patches[rel])
+        target.write_text(updated, encoding='utf-8', newline='\n')
+        print(f'[refresh] {rel}: updated cleanly ({len(updated)} bytes)')
+
+
 def copy_if_changed(src_path: pathlib.Path, dst_path: pathlib.Path, label: str) -> bool:
     if not src_path.is_file():
         raise RuntimeError(f'Missing source asset: {src_path}')
@@ -642,6 +668,8 @@ def main() -> None:
         HELIUM_REPO / 'patches' / 'helium' / 'ui' / 'astero-share-viral.patch')
     vpn_patches = load_patch_map(
         HELIUM_REPO / 'patches' / 'helium' / 'ui' / 'astero-shield-vpn.patch')
+    radar_patches = load_patch_map(
+        HELIUM_REPO / 'patches' / 'helium' / 'ui' / 'astero-ram-radar.patch')
 
     refresh_app_css(src_tree, ntp_patches)
     refresh_app_html(src_tree, ntp_patches)
@@ -652,6 +680,7 @@ def main() -> None:
     gn_changed = refresh_sessions_privacy(src_tree, sp_patches)
     refresh_share_viral(src_tree, share_patches)
     refresh_shield_vpn(src_tree, vpn_patches)
+    refresh_ram_radar(src_tree, radar_patches)
 
     for rel in OVERLAY_CPP_FILES:
         changed = copy_if_changed(
@@ -678,7 +707,7 @@ def main() -> None:
     if (src_tree / 'out' / 'Default').exists():
         fetch_shield_core.ensure_shield_core(src_tree / 'out' / 'Default')
     refresh_version(src_tree)
-    print('[refresh] All ASTERO v0.23.1.0 files verified and refreshed.')
+    print('[refresh] All ASTERO v0.23.2.0 files verified and refreshed.')
 
 
 if __name__ == '__main__':

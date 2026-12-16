@@ -50,6 +50,10 @@ inline constexpr char kAsteroVpnAutoConnect[] = "astero.vpn.auto_connect";
 // ProfileNetworkContextService immediately without circular dependencies.
 inline constexpr char kAsteroVpnRuntimeRevision[] = "astero.vpn.runtime_rev";
 
+// Cumulative megabytes reclaimed by ASTERO Hyper-Sleep & RAM Radar.
+inline constexpr char kAsteroTotalRamSavedMb[] =
+    "astero.radar.total_ram_saved_mb";
+
 }  // namespace containers::prefs
 
 #endif  // BRAVE_COMPONENTS_CONTAINERS_CORE_BROWSER_PREF_NAMES_H_

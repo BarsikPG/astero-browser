@@ -10,7 +10,7 @@
  }
  
  :host([show-background-image_]) {
-@@ -598,14 +601,1186 @@
+@@ -598,14 +601,1420 @@
    display: flex;
    flex-direction: column;
    height: 100%;
@@ -92,6 +92,14 @@
 +  letter-spacing: 0.08em;
 +  line-height: 1.05;
 +  color: #f5f6f8;
++}
++
++#asteroBrandLogo {
++  width: 28px;
++  height: 28px;
++  border-radius: 7px;
++  flex-shrink: 0;
++  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
 +}
 +
 +#asteroSlogan {
@@ -388,7 +396,8 @@
 +
 +#asteroSessionsDrawer,
 +#asteroShareDrawer,
-+#asteroVpnDrawer {
++#asteroVpnDrawer,
++#asteroRadarDrawer {
 +  position: fixed;
 +  inset: 0 0 0 auto;
 +  width: min(440px, 94vw);
@@ -407,19 +416,216 @@
 +
 +#asteroSessionsDrawer[open],
 +#asteroShareDrawer[open],
-+#asteroVpnDrawer[open] {
++#asteroVpnDrawer[open],
++#asteroRadarDrawer[open] {
 +  transform: translateX(0);
 +}
 +
 +#asteroSessionsBody,
 +#asteroShareBody,
-+#asteroVpnBody {
++#asteroVpnBody,
++#asteroRadarBody {
 +  flex: 1;
 +  overflow-y: auto;
 +  padding: 14px 18px 20px;
 +  display: flex;
 +  flex-direction: column;
 +  gap: 16px;
++}
++
++.astero-dock-radar {
++  color: #fde68a;
++  background: rgba(245, 158, 11, 0.13);
++  border-color: rgba(245, 158, 11, 0.32);
++}
++
++.astero-dock-radar:hover {
++  background: rgba(245, 158, 11, 0.22);
++  border-color: rgba(245, 158, 11, 0.48);
++}
++
++.astero-radar-stats {
++  display: grid;
++  grid-template-columns: repeat(3, minmax(0, 1fr));
++  gap: 8px;
++}
++
++.astero-radar-stat {
++  padding: 11px 10px;
++  border-radius: 12px;
++  background: rgba(255, 255, 255, 0.045);
++  border: 0.5px solid rgba(215, 228, 255, 0.12);
++  text-align: center;
++}
++
++.astero-radar-stat-val {
++  font-size: 17px;
++  font-weight: 720;
++  font-variant-numeric: tabular-nums;
++  color: #f5f6f8;
++}
++
++.astero-radar-stat-val[data-accent='green'] {
++  color: #6ee7b7;
++}
++
++.astero-radar-stat-lbl {
++  margin-top: 3px;
++  font-size: 10.5px;
++  color: rgba(215, 228, 255, 0.60);
++}
++
++.astero-radar-pill-row {
++  display: flex;
++  align-items: center;
++  gap: 6px;
++  flex-wrap: wrap;
++}
++
++.astero-radar-pill {
++  font-family: inherit;
++  font-size: 11px;
++  font-weight: 600;
++  padding: 5px 10px;
++  border-radius: 8px;
++  cursor: pointer;
++  color: rgba(245, 246, 248, 0.78);
++  background: rgba(255, 255, 255, 0.05);
++  border: 0.5px solid rgba(215, 228, 255, 0.14);
++}
++
++.astero-radar-pill[active] {
++  color: #d1fae5;
++  background: rgba(16, 185, 129, 0.22);
++  border-color: rgba(52, 211, 153, 0.52);
++}
++
++.astero-radar-list {
++  display: flex;
++  flex-direction: column;
++  gap: 7px;
++}
++
++.astero-radar-row {
++  display: flex;
++  flex-direction: column;
++  gap: 6px;
++  padding: 10px 12px;
++  border-radius: 12px;
++  background: rgba(255, 255, 255, 0.045);
++  border: 0.5px solid rgba(215, 228, 255, 0.12);
++}
++
++.astero-radar-row[data-sleeping='1'] {
++  opacity: 0.68;
++}
++
++.astero-radar-row-top {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 8px;
++}
++
++.astero-radar-meta {
++  display: flex;
++  align-items: center;
++  gap: 8px;
++  min-width: 0;
++  flex: 1;
++}
++
++.astero-radar-text {
++  display: flex;
++  flex-direction: column;
++  min-width: 0;
++}
++
++.astero-radar-title {
++  font-size: 12.5px;
++  font-weight: 600;
++  color: #f5f6f8;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++
++.astero-radar-host {
++  font-size: 11px;
++  color: rgba(215, 228, 255, 0.54);
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++
++.astero-radar-ram {
++  font-family: ui-monospace, Consolas, monospace;
++  font-size: 11px;
++  font-weight: 700;
++  padding: 2px 7px;
++  border-radius: 999px;
++  background: rgba(125, 162, 255, 0.16);
++  color: #c8daff;
++  flex-shrink: 0;
++}
++
++.astero-radar-ram[data-level='mid'] {
++  background: rgba(245, 158, 11, 0.18);
++  color: #fde68a;
++}
++
++.astero-radar-ram[data-level='high'] {
++  background: rgba(239, 68, 68, 0.22);
++  color: #fca5a5;
++}
++
++.astero-radar-ram[data-sleeping='1'] {
++  background: rgba(16, 185, 129, 0.18);
++  color: #6ee7b7;
++}
++
++.astero-radar-row-bottom {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 8px;
++}
++
++.astero-radar-bar {
++  flex: 1;
++  height: 4px;
++  border-radius: 999px;
++  background: rgba(255, 255, 255, 0.08);
++  overflow: hidden;
++}
++
++.astero-radar-bar-fill {
++  height: 100%;
++  width: 24%;
++  border-radius: 999px;
++  background: #60a5fa;
++}
++
++.astero-radar-bar-fill[data-level='mid'] {
++  width: 58%;
++  background: #f59e0b;
++}
++
++.astero-radar-bar-fill[data-level='high'] {
++  width: 92%;
++  background: #ef4444;
++}
++
++.astero-radar-bar-fill[data-level='sleep'] {
++  width: 6%;
++  background: #34d399;
++}
++
++.astero-radar-actions {
++  display: flex;
++  align-items: center;
++  gap: 5px;
++  flex-shrink: 0;
 +}
 +
 +.astero-vpn-hero {
@@ -829,7 +1035,8 @@
 +#asteroAiHeader,
 +#asteroSessionsHeader,
 +#asteroShareHeader,
-+#asteroVpnHeader {
++#asteroVpnHeader,
++#asteroRadarHeader {
 +  display: flex;
 +  align-items: center;
 +  justify-content: space-between;
@@ -841,7 +1048,8 @@
 +#asteroAiTitle,
 +#asteroSessionsTitle,
 +#asteroShareTitle,
-+#asteroVpnTitle {
++#asteroVpnTitle,
++#asteroRadarTitle {
 +  font-size: 15px;
 +  font-weight: 700;
 +  letter-spacing: -0.01em;
@@ -850,7 +1058,8 @@
 +#asteroAiHeaderActions,
 +#asteroSessionsHeaderActions,
 +#asteroShareHeaderActions,
-+#asteroVpnHeaderActions {
++#asteroVpnHeaderActions,
++#asteroRadarHeaderActions {
 +  display: flex;
 +  align-items: center;
 +  gap: 6px;
@@ -1087,10 +1296,35 @@
 +  :host(:not([show-background-image_])) #asteroAiDrawer,
 +  :host(:not([show-background-image_])) #asteroSessionsDrawer,
 +  :host(:not([show-background-image_])) #asteroShareDrawer,
-+  :host(:not([show-background-image_])) #asteroVpnDrawer {
++  :host(:not([show-background-image_])) #asteroVpnDrawer,
++  :host(:not([show-background-image_])) #asteroRadarDrawer {
 +    background: rgba(248, 249, 252, 0.94);
 +    color: #111215;
 +    border-left-color: rgba(0, 0, 0, 0.10);
++  }
++
++  :host(:not([show-background-image_])) .astero-dock-radar {
++    color: #92400e;
++    background: rgba(245, 158, 11, 0.14);
++    border-color: rgba(245, 158, 11, 0.34);
++  }
++
++  :host(:not([show-background-image_])) .astero-radar-stat,
++  :host(:not([show-background-image_])) .astero-radar-row,
++  :host(:not([show-background-image_])) .astero-radar-pill {
++    color: #111215;
++    background: rgba(0, 0, 0, 0.04);
++    border-color: rgba(0, 0, 0, 0.12);
++  }
++
++  :host(:not([show-background-image_])) .astero-radar-stat-val,
++  :host(:not([show-background-image_])) .astero-radar-title {
++    color: #111215;
++  }
++
++  :host(:not([show-background-image_])) .astero-radar-stat-lbl,
++  :host(:not([show-background-image_])) .astero-radar-host {
++    color: #555b66;
 +  }
 +
 +  :host(:not([show-background-image_])) .astero-dock-vpn {
@@ -1201,7 +1435,7 @@
 +}
 --- a/chrome/browser/resources/new_tab_page/app.html
 +++ b/chrome/browser/resources/new_tab_page/app.html
-@@ -5,6 +5,529 @@
+@@ -5,6 +5,659 @@
        <slot name="backgroundImage"></slot>
      </div>
      <div id="rhsContent" @scroll="${this.onRhsContentScroll_}">
@@ -1210,6 +1444,11 @@
 +        <header id="asteroHeroTop">
 +          <div id="asteroBrandBlock">
 +            <div id="asteroBrandRow">
++              <svg id="asteroBrandLogo" viewBox="0 0 256 256" aria-hidden="true">
++                <rect x="10" y="10" width="236" height="236" rx="60" fill="#0B0C0E"></rect>
++                <circle cx="128" cy="128" r="80" fill="none" stroke="#FFFFFF" stroke-width="11"></circle>
++                <polygon points="128,62 146,110 194,128 146,146 128,194 110,146 62,128 110,110" fill="#FFFFFF"></polygon>
++              </svg>
 +              <div id="asteroBrandTitle">ASTERO</div>
 +              ${this.asteroCurrentSessionName_ ? html`
 +                <span id="asteroActiveSessionPill">
@@ -1308,6 +1547,14 @@
 +                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
 +                </svg>
 +                <span>${this.asteroDockShare_}</span>
++              </button>
++              <button type="button" class="astero-dock-btn astero-dock-radar"
++                  @click="${this.onAsteroRadarToggleClick_}">
++                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
++                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
++                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
++                </svg>
++                <span>${this.asteroRadarTotalMb_ > 0 ? `${this.asteroDockRadar_} · ${this.asteroRadarTotalMb_} MB` : this.asteroDockRadar_}</span>
 +              </button>
 +            </nav>
 +          </div>
@@ -1727,6 +1974,123 @@
 +            </div>
 +          </div>
 +        </aside>
++        <aside id="asteroRadarDrawer" ?open="${this.asteroRadarOpen_}">
++          <div id="asteroRadarHeader">
++            <div id="asteroRadarTitle">${this.asteroRadarTitle_}</div>
++            <div id="asteroRadarHeaderActions">
++              <button type="button" class="astero-ai-mini-btn"
++                  @click="${this.onAsteroRadarRefreshClick_}">${this.asteroShareRefresh_}</button>
++              <button type="button" class="astero-ai-mini-btn"
++                  @click="${this.onAsteroRadarToggleClick_}">×</button>
++            </div>
++          </div>
++          <div id="asteroRadarBody">
++            <div class="astero-radar-stats">
++              <div class="astero-radar-stat">
++                <div class="astero-radar-stat-val">${this.asteroRadarTotalMb_} MB</div>
++                <div class="astero-radar-stat-lbl">${this.asteroRadarStatRam_}</div>
++              </div>
++              <div class="astero-radar-stat">
++                <div class="astero-radar-stat-val">${this.asteroRadarTabs_.length} / ${this.asteroRadarSleepingCount_}</div>
++                <div class="astero-radar-stat-lbl">${this.asteroRadarStatTabs_}</div>
++              </div>
++              <div class="astero-radar-stat">
++                <div class="astero-radar-stat-val" data-accent="green">${this.asteroRadarSavedMb_} MB</div>
++                <div class="astero-radar-stat-lbl">${this.asteroRadarStatSaved_}</div>
++              </div>
++            </div>
++            <div class="astero-vpn-card">
++              <button type="button" class="astero-primary-btn"
++                  ?disabled="${this.asteroRadarSleepableCount_ === 0}"
++                  @click="${this.onAsteroRadarSleepAllClick_}">
++                ${this.asteroRadarSleepAllBtn_} (${this.asteroRadarSleepableCount_})
++              </button>
++              ${this.asteroRadarNotice_ ? html`
++                <p class="astero-share-status">${this.asteroRadarNotice_}</p>
++              ` : html`
++                <p class="astero-hint">${this.asteroRadarGameHint_}</p>
++              `}
++            </div>
++            <div class="astero-vpn-card">
++              <div class="astero-sec-title">${this.asteroRadarAutoTitle_}</div>
++              <div class="astero-radar-pill-row">
++                <button type="button" class="astero-radar-pill"
++                    ?active="${this.asteroRadarAutoSleepOn_}"
++                    @click="${this.onAsteroRadarAutoSleepClick_}">
++                  ${this.asteroRadarAutoSleepOn_ ? this.asteroRadarAutoOn_ : this.asteroRadarAutoOff_}
++                </button>
++                <button type="button" class="astero-radar-pill" data-mins="15"
++                    ?active="${this.asteroRadarAutoMinutes_ === 15}"
++                    @click="${this.onAsteroRadarMinutesClick_}">15m</button>
++                <button type="button" class="astero-radar-pill" data-mins="30"
++                    ?active="${this.asteroRadarAutoMinutes_ === 30}"
++                    @click="${this.onAsteroRadarMinutesClick_}">30m</button>
++                <button type="button" class="astero-radar-pill" data-mins="60"
++                    ?active="${this.asteroRadarAutoMinutes_ === 60}"
++                    @click="${this.onAsteroRadarMinutesClick_}">1h</button>
++                <button type="button" class="astero-radar-pill" data-mins="120"
++                    ?active="${this.asteroRadarAutoMinutes_ === 120}"
++                    @click="${this.onAsteroRadarMinutesClick_}">2h</button>
++              </div>
++              <div class="astero-radar-pill-row">
++                <button type="button" class="astero-radar-pill" data-aggr="0"
++                    ?active="${this.asteroRadarAutoAggr_ === 0}"
++                    @click="${this.onAsteroRadarAggrClick_}">${this.asteroRadarAggrGentle_}</button>
++                <button type="button" class="astero-radar-pill" data-aggr="1"
++                    ?active="${this.asteroRadarAutoAggr_ === 1}"
++                    @click="${this.onAsteroRadarAggrClick_}">${this.asteroRadarAggrBalanced_}</button>
++                <button type="button" class="astero-radar-pill" data-aggr="2"
++                    ?active="${this.asteroRadarAutoAggr_ === 2}"
++                    @click="${this.onAsteroRadarAggrClick_}">${this.asteroRadarAggrMax_}</button>
++              </div>
++            </div>
++            <div>
++              <div class="astero-sec-title">${this.asteroRadarListTitle_}</div>
++              <div class="astero-radar-list">
++                ${this.asteroRadarTabs_.map(tab => html`
++                  <div class="astero-radar-row" data-sleeping="${tab.discarded ? '1' : '0'}">
++                    <div class="astero-radar-row-top">
++                      <div class="astero-radar-meta">
++                        ${tab.sessionColor ? html`
++                          <span class="astero-session-dot" data-color="${tab.sessionColor}"></span>
++                        ` : ''}
++                        <div class="astero-radar-text">
++                          <span class="astero-radar-title">${tab.title}</span>
++                          <span class="astero-radar-host">${tab.sessionName ? `${tab.sessionName} · ` : ''}${tab.host || tab.url}</span>
++                        </div>
++                      </div>
++                      <span class="astero-radar-ram"
++                          data-sleeping="${tab.discarded ? '1' : '0'}"
++                          data-level="${tab.ramMb >= 220 ? 'high' : (tab.ramMb >= 100 ? 'mid' : 'low')}">
++                        ${tab.discarded ? this.asteroRadarSleepingTag_ : `${tab.ramMb} MB`}
++                      </span>
++                    </div>
++                    <div class="astero-radar-row-bottom">
++                      <div class="astero-radar-bar">
++                        <div class="astero-radar-bar-fill"
++                            data-level="${tab.discarded ? 'sleep' : (tab.ramMb >= 220 ? 'high' : (tab.ramMb >= 100 ? 'mid' : 'low'))}"></div>
++                      </div>
++                      <div class="astero-radar-actions">
++                        ${tab.canSleep ? html`
++                          <button type="button" class="astero-ai-mini-btn" data-idx="${tab.index}"
++                              @click="${this.onAsteroRadarSleepTabClick_}">${this.asteroRadarSleepBtn_}</button>
++                        ` : html`
++                          <span class="astero-hint">${tab.active ? this.asteroRadarActiveTag_ : (tab.audible ? 'AUDIO' : (tab.pinned ? 'PIN' : ''))}</span>
++                        `}
++                        ${!tab.active ? html`
++                          <button type="button" class="astero-ai-mini-btn" data-idx="${tab.index}"
++                              @click="${this.onAsteroRadarFocusTabClick_}">${tab.discarded ? this.asteroRadarWakeBtn_ : this.asteroRadarGoBtn_}</button>
++                          <button type="button" class="astero-ai-mini-btn" data-idx="${tab.index}"
++                              @click="${this.onAsteroRadarCloseTabClick_}">×</button>
++                        ` : ''}
++                      </div>
++                    </div>
++                  </div>
++                `)}
++              </div>
++            </div>
++          </div>
++        </aside>
 +      </div>
        ${this.lazyRender_ ? html`
          ${this.shortcutsEnabled_ ? html`
@@ -1742,7 +2106,7 @@
  import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
  import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
  import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
-@@ -181,6 +183,131 @@
+@@ -181,6 +183,160 @@
        // =======================================================================
  
        theme_: {type: Object},
@@ -1871,10 +2235,39 @@
 +      asteroVpnAdvTitle_: {type: String},
 +      asteroVpnApiOrigin_: {type: String},
 +      asteroVpnAdvHint_: {type: String},
++      asteroDockRadar_: {type: String},
++      asteroRadarOpen_: {type: Boolean},
++      asteroRadarTitle_: {type: String},
++      asteroRadarTotalMb_: {type: Number},
++      asteroRadarSleepingCount_: {type: Number},
++      asteroRadarSleepableCount_: {type: Number},
++      asteroRadarSavedMb_: {type: Number},
++      asteroRadarAutoSleepOn_: {type: Boolean},
++      asteroRadarAutoMinutes_: {type: Number},
++      asteroRadarAutoAggr_: {type: Number},
++      asteroRadarTabs_: {type: Array},
++      asteroRadarNotice_: {type: String},
++      asteroRadarStatRam_: {type: String},
++      asteroRadarStatTabs_: {type: String},
++      asteroRadarStatSaved_: {type: String},
++      asteroRadarSleepAllBtn_: {type: String},
++      asteroRadarGameHint_: {type: String},
++      asteroRadarAutoTitle_: {type: String},
++      asteroRadarAutoOn_: {type: String},
++      asteroRadarAutoOff_: {type: String},
++      asteroRadarAggrGentle_: {type: String},
++      asteroRadarAggrBalanced_: {type: String},
++      asteroRadarAggrMax_: {type: String},
++      asteroRadarListTitle_: {type: String},
++      asteroRadarSleepingTag_: {type: String},
++      asteroRadarActiveTag_: {type: String},
++      asteroRadarSleepBtn_: {type: String},
++      asteroRadarWakeBtn_: {type: String},
++      asteroRadarGoBtn_: {type: String},
        showCustomize_: {type: Boolean},
        showCustomizeChromeText_: {type: Boolean},
        showWallpaperSearch_: {type: Boolean},
-@@ -342,6 +469,144 @@
+@@ -342,6 +498,174 @@
        loadTimeData.getBoolean('searchboxShowComposebox');
  
    protected accessor theme_: Theme|null = null;
@@ -2003,6 +2396,36 @@
 +  protected accessor asteroVpnAdvTitle_: string = '';
 +  protected accessor asteroVpnApiOrigin_: string = '';
 +  protected accessor asteroVpnAdvHint_: string = '';
++  protected accessor asteroDockRadar_: string = '';
++  protected accessor asteroRadarOpen_: boolean = false;
++  protected accessor asteroRadarTitle_: string = '';
++  protected accessor asteroRadarTotalMb_: number = 0;
++  protected accessor asteroRadarSleepingCount_: number = 0;
++  protected accessor asteroRadarSleepableCount_: number = 0;
++  protected accessor asteroRadarSavedMb_: number = 0;
++  protected accessor asteroRadarAutoSleepOn_: boolean = false;
++  protected accessor asteroRadarAutoMinutes_: number = 60;
++  protected accessor asteroRadarAutoAggr_: number = 1;
++  protected accessor asteroRadarTabs_: Array<{index: number, title: string, host: string, url: string, sessionName: string, sessionColor: string, ramMb: number, active: boolean, pinned: boolean, audible: boolean, discarded: boolean, canSleep: boolean}> = [];
++  protected accessor asteroRadarNotice_: string = '';
++  protected accessor asteroRadarStatRam_: string = '';
++  protected accessor asteroRadarStatTabs_: string = '';
++  protected accessor asteroRadarStatSaved_: string = '';
++  protected accessor asteroRadarSleepAllBtn_: string = '';
++  protected accessor asteroRadarGameHint_: string = '';
++  protected accessor asteroRadarAutoTitle_: string = '';
++  protected accessor asteroRadarAutoOn_: string = '';
++  protected accessor asteroRadarAutoOff_: string = '';
++  protected accessor asteroRadarAggrGentle_: string = '';
++  protected accessor asteroRadarAggrBalanced_: string = '';
++  protected accessor asteroRadarAggrMax_: string = '';
++  protected accessor asteroRadarListTitle_: string = '';
++  protected accessor asteroRadarSleepingTag_: string = '';
++  protected accessor asteroRadarActiveTag_: string = '';
++  protected accessor asteroRadarSleepBtn_: string = '';
++  protected accessor asteroRadarWakeBtn_: string = '';
++  protected accessor asteroRadarGoBtn_: string = '';
++  private asteroRadarFreedPrefix_: string = '';
 +  private asteroVpnSavedMsg_: string = '';
 +  private asteroVpnAutoConnect_: boolean = false;
 +  private asteroShareSessionsCount_: number = 0;
@@ -2019,7 +2442,7 @@
    protected accessor showCustomize_: boolean = false;
    protected accessor showCustomizeChromeText_: boolean = false;
    protected accessor showWallpaperSearch_: boolean = false;
-@@ -633,6 +898,103 @@
+@@ -633,6 +957,127 @@
      }
  
      this.initializeContextMenuAnimationState_();
@@ -2104,9 +2527,30 @@
 +    this.asteroVpnAdvTitle_ = asteroUi.vpnAdv;
 +    this.asteroVpnAdvHint_ = asteroUi.vpnAdvHint;
 +    this.asteroVpnSavedMsg_ = asteroUi.vpnSaved;
++    this.asteroDockRadar_ = asteroUi.radar;
++    this.asteroRadarTitle_ = asteroUi.radarTitle;
++    this.asteroRadarStatRam_ = asteroUi.radarStatRam;
++    this.asteroRadarStatTabs_ = asteroUi.radarStatTabs;
++    this.asteroRadarStatSaved_ = asteroUi.radarStatSaved;
++    this.asteroRadarSleepAllBtn_ = asteroUi.radarSleepAll;
++    this.asteroRadarGameHint_ = asteroUi.radarGameHint;
++    this.asteroRadarAutoTitle_ = asteroUi.radarAutoTitle;
++    this.asteroRadarAutoOn_ = asteroUi.radarAutoOn;
++    this.asteroRadarAutoOff_ = asteroUi.radarAutoOff;
++    this.asteroRadarAggrGentle_ = asteroUi.radarAggrGentle;
++    this.asteroRadarAggrBalanced_ = asteroUi.radarAggrBalanced;
++    this.asteroRadarAggrMax_ = asteroUi.radarAggrMax;
++    this.asteroRadarListTitle_ = asteroUi.radarListTitle;
++    this.asteroRadarSleepingTag_ = asteroUi.radarSleepingTag;
++    this.asteroRadarActiveTag_ = asteroUi.radarActiveTag;
++    this.asteroRadarSleepBtn_ = asteroUi.radarSleepBtn;
++    this.asteroRadarWakeBtn_ = asteroUi.radarWakeBtn;
++    this.asteroRadarGoBtn_ = asteroUi.radarGoBtn;
++    this.asteroRadarFreedPrefix_ = asteroUi.radarFreed;
 +    this.loadAsteroPrefs_();
 +    void this.loadAsteroSessionsState_();
 +    void this.loadAsteroVpnState_();
++    void this.loadAsteroRadarState_();
 +    if (window.location.hash === '#sessions') {
 +      this.asteroSessionsOpen_ = true;
 +    } else if (window.location.hash === '#share') {
@@ -2115,6 +2559,9 @@
 +    } else if (window.location.hash === '#vpn') {
 +      this.asteroVpnOpen_ = true;
 +      void this.refreshAsteroVpnCloud_();
++    } else if (window.location.hash === '#radar') {
++      this.asteroRadarOpen_ = true;
++      void this.loadAsteroRadarState_();
 +    }
 +    this.updateAsteroClock_();
 +    window.addEventListener('keydown', this.asteroKeydownHandler_);
@@ -2123,7 +2570,7 @@
    }
  
    override disconnectedCallback() {
-@@ -653,6 +1015,11 @@
+@@ -653,6 +1098,11 @@
          this.setActionChipsVisibilityListenerId_!);
      this.callbackRouter_.removeListener(this.footerVisibilityUpdatedListener_!);
      this.eventTracker_.removeAll();
@@ -2135,7 +2582,7 @@
    }
  
    override willUpdate(changedProperties: PropertyValues<this>) {
-@@ -1646,6 +2013,1069 @@
+@@ -1646,6 +2096,1275 @@
     */
    protected onUndoButtonClick_() {}
  
@@ -2204,6 +2651,26 @@
 +      vpnAdv: 'Custom Node & Control Plane',
 +      vpnAdvHint: 'Paste any vless:// (REALITY/WS) or hy2:// URI for instant private tunneling, or use official ASTERO Shield nodes.',
 +      vpnSaved: 'VPN settings saved.',
++      radar: 'RAM',
++      radarTitle: 'ASTERO Hyper-Sleep & RAM Radar',
++      radarStatRam: 'Window RAM',
++      radarStatTabs: 'Tabs / Asleep',
++      radarStatSaved: 'Total Freed',
++      radarSleepAll: 'Game Mode · Sleep Background Tabs',
++      radarGameHint: 'Instant 1-click Hyper-Sleep frees RAM while keeping every tab URL & history intact. Skips active, pinned, and playing audio tabs.',
++      radarAutoTitle: 'Auto-Sleep Idle Tabs (Native Memory Saver)',
++      radarAutoOn: 'Auto-Sleep: ON',
++      radarAutoOff: 'Auto-Sleep: OFF',
++      radarAggrGentle: 'Gentle',
++      radarAggrBalanced: 'Balanced',
++      radarAggrMax: 'Aggressive',
++      radarListTitle: 'Live Tabs by Memory Usage',
++      radarSleepingTag: 'ASLEEP',
++      radarActiveTag: 'ACTIVE',
++      radarSleepBtn: 'Sleep',
++      radarWakeBtn: 'Wake',
++      radarGoBtn: 'Open',
++      radarFreed: 'Hyper-Sleep freed',
 +    };
 +    const t: Record<string, typeof fb> = {
 +      en: fb,
@@ -2270,6 +2737,26 @@
 +        vpnAdv: 'Свой узел и сервер управления',
 +        vpnAdvHint: 'Можно вставить любой свой vless:// (REALITY/WS) или hy2:// узел либо использовать официальную сеть ASTERO Shield.',
 +        vpnSaved: 'Настройки VPN сохранены.',
++        radar: 'ОЗУ',
++        radarTitle: 'ASTERO Гиперсон и Радар ОЗУ',
++        radarStatRam: 'ОЗУ окна',
++        radarStatTabs: 'Вкладки / Спят',
++        radarStatSaved: 'Сэкономлено',
++        radarSleepAll: 'Режим игры · Усыпить фоновые вкладки',
++        radarGameHint: 'Гиперсон в 1 клик освобождает ОЗУ, сохраняя все вкладки и историю. Не трогает активную, закреплённые и вкладки со звуком.',
++        radarAutoTitle: 'Авто-Гиперсон неактивных вкладок',
++        radarAutoOn: 'Авто-сон: ВКЛ',
++        radarAutoOff: 'Авто-сон: ВЫКЛ',
++        radarAggrGentle: 'Мягкий',
++        radarAggrBalanced: 'Баланс',
++        radarAggrMax: 'Максимум',
++        radarListTitle: 'Живой список вкладок по ОЗУ',
++        radarSleepingTag: 'СПИТ',
++        radarActiveTag: 'АКТИВНА',
++        radarSleepBtn: 'Усыпить',
++        radarWakeBtn: 'Разбудить',
++        radarGoBtn: 'Перейти',
++        radarFreed: 'Гиперсон освободил',
 +      },
 +      uk: {
 +        ...fb,
@@ -2286,6 +2773,22 @@
 +        sessList: 'Ізольовані сесії', sessDirect: 'Пряме з’єднання',
 +        sessOpen: 'Відкрити', sessEdit: 'Проксі', sessWipe: 'Очистити',
 +        sessCreate: 'Створити сесію', sessSave: 'Зберегти', sessCancel: 'Скасувати',
++        radar: 'ОЗП',
++        radarTitle: 'ASTERO Гіперсон і Радар ОЗП',
++        radarStatRam: 'ОЗП вікна',
++        radarStatTabs: 'Вкладки / Сплять',
++        radarStatSaved: 'Звільнено',
++        radarSleepAll: 'Режим гри · Приспати фонові вкладки',
++        radarAutoTitle: 'Авто-Гіперсон неактивних вкладок',
++        radarAutoOn: 'Авто-сон: УВІМК',
++        radarAutoOff: 'Авто-сон: ВИМК',
++        radarListTitle: 'Вкладки за споживанням ОЗП',
++        radarSleepingTag: 'СПИТЬ',
++        radarActiveTag: 'АКТИВНА',
++        radarSleepBtn: 'Приспати',
++        radarWakeBtn: 'Розбудити',
++        radarGoBtn: 'Перейти',
++        radarFreed: 'Гіперсон звільнив',
 +      },
 +      fi: {
 +        ...fb,
@@ -2300,6 +2803,20 @@
 +        chips: ['Tiivistä: ', 'Käännä englanniksi: ', 'Kirjoita vastaus: ', 'Selitä lyhyesti: '],
 +        sessTitle: 'ASTERO Istunnot ja Tietosuoja', sessTemp: 'Tilapäinen',
 +        sessOpen: 'Avaa', sessEdit: 'Muokkaa', sessWipe: 'Tyhjennä',
++        radar: 'RAM',
++        radarTitle: 'ASTERO Hyper-Sleep & RAM-tutka',
++        radarStatRam: 'Ikkunan RAM',
++        radarStatTabs: 'Välilehdet / Uni',
++        radarStatSaved: 'Vapautettu',
++        radarSleepAll: 'Pelitila · Nukuta taustavälilehdet',
++        radarAutoOn: 'Automaattiuni: PÄÄLLÄ',
++        radarAutoOff: 'Automaattiuni: POIS',
++        radarSleepingTag: 'UNESSA',
++        radarActiveTag: 'AKTIIVINEN',
++        radarSleepBtn: 'Nukuta',
++        radarWakeBtn: 'Herätä',
++        radarGoBtn: 'Avaa',
++        radarFreed: 'Hyper-Sleep vapautti',
 +      },
 +      de: {...fb, slogan: 'ASTERO — deine Daten sind so unerreichbar wie die Sterne', hist: 'Verlauf', ext: 'Erweiterungen', set: 'Einstellungen', upd: 'ASTERO aktualisieren', ai: 'KI-Navigator', aiTitle: 'ASTERO KI-Navigator', aiClear: 'Leeren', aiOff: 'Deaktivieren', aiSend: 'Senden', aiCopy: 'Kopieren', aiCopied: 'Kopiert'},
 +      fr: {...fb, slogan: 'ASTERO — vos données sont aussi inaccessibles que les étoiles', hist: 'Historique', dl: 'Téléchargements', set: 'Paramètres', upd: 'Mettre à jour', ai: 'Navigateur IA', aiTitle: 'ASTERO Navigateur IA', aiClear: 'Effacer', aiOff: 'Désactiver', aiSend: 'Envoyer', aiCopy: 'Copier', aiCopied: 'Copié'},
@@ -2383,6 +2900,7 @@
 +        this.asteroSessionsOpen_ = false;
 +        this.asteroShareOpen_ = false;
 +        this.asteroVpnOpen_ = false;
++        this.asteroRadarOpen_ = false;
 +      }
 +    }
 +  }
@@ -2430,6 +2948,7 @@
 +      this.asteroAiOpen_ = false;
 +      this.asteroShareOpen_ = false;
 +      this.asteroVpnOpen_ = false;
++      this.asteroRadarOpen_ = false;
 +      void this.loadAsteroSessionsState_();
 +    }
 +  }
@@ -2464,6 +2983,7 @@
 +      this.asteroAiOpen_ = false;
 +      this.asteroSessionsOpen_ = false;
 +      this.asteroVpnOpen_ = false;
++      this.asteroRadarOpen_ = false;
 +      void this.loadAsteroShareState_();
 +    }
 +  }
@@ -2537,8 +3057,134 @@
 +      this.asteroAiOpen_ = false;
 +      this.asteroSessionsOpen_ = false;
 +      this.asteroShareOpen_ = false;
++      this.asteroRadarOpen_ = false;
 +      void this.refreshAsteroVpnCloud_();
 +    }
++  }
++
++  private applyAsteroRadarPayload_(data: Record<string, unknown>) {
++    this.asteroRadarTotalMb_ = Number(data['totalRamMb'] ?? 0);
++    this.asteroRadarSleepingCount_ = Number(data['sleepingCount'] ?? 0);
++    this.asteroRadarSleepableCount_ = Number(data['sleepableCount'] ?? 0);
++    this.asteroRadarSavedMb_ = Number(data['totalSavedMb'] ?? 0);
++    this.asteroRadarAutoSleepOn_ = Boolean(data['autoSleepEnabled']);
++    this.asteroRadarAutoMinutes_ = Number(data['autoSleepMinutes'] ?? 60);
++    this.asteroRadarAutoAggr_ = Number(data['autoSleepAggressiveness'] ?? 1);
++    const freed = Number(data['lastFreedMb'] ?? 0);
++    const slept = Number(data['lastSleptCount'] ?? 0);
++    if (slept > 0) {
++      this.asteroRadarNotice_ = `${this.asteroRadarFreedPrefix_} ${freed} MB (${slept})`;
++    }
++    const rawTabs = data['tabs'];
++    if (Array.isArray(rawTabs)) {
++      this.asteroRadarTabs_ = rawTabs.map(entry => {
++        const rec = entry as Record<string, unknown>;
++        return {
++          index: Number(rec['index'] ?? 0),
++          title: String(rec['title'] ?? ''),
++          host: String(rec['host'] ?? ''),
++          url: String(rec['url'] ?? ''),
++          sessionName: String(rec['sessionName'] ?? ''),
++          sessionColor: String(rec['sessionColor'] ?? ''),
++          ramMb: Number(rec['ramMb'] ?? 0),
++          active: Boolean(rec['active']),
++          pinned: Boolean(rec['pinned']),
++          audible: Boolean(rec['audible']),
++          discarded: Boolean(rec['discarded']),
++          canSleep: Boolean(rec['canSleep']),
++        };
++      });
++    }
++  }
++
++  private async loadAsteroRadarState_() {
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>('asteroRadarGetState');
++      this.applyAsteroRadarPayload_(data);
++    } catch {}
++  }
++
++  protected onAsteroRadarToggleClick_() {
++    this.asteroRadarOpen_ = !this.asteroRadarOpen_;
++    if (this.asteroRadarOpen_) {
++      this.asteroAiOpen_ = false;
++      this.asteroSessionsOpen_ = false;
++      this.asteroShareOpen_ = false;
++      this.asteroVpnOpen_ = false;
++      this.asteroRadarNotice_ = '';
++      void this.loadAsteroRadarState_();
++    }
++  }
++
++  protected onAsteroRadarRefreshClick_() {
++    this.asteroRadarNotice_ = '';
++    void this.loadAsteroRadarState_();
++  }
++
++  protected async onAsteroRadarSleepAllClick_() {
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>('asteroRadarSleepAll');
++      this.applyAsteroRadarPayload_(data);
++    } catch {}
++  }
++
++  protected async onAsteroRadarSleepTabClick_(e: Event) {
++    const idx = Number((e.currentTarget as HTMLElement|null)?.dataset['idx'] ?? '-1');
++    if (idx < 0) {
++      return;
++    }
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>('asteroRadarSleepTab', idx);
++      this.applyAsteroRadarPayload_(data);
++    } catch {}
++  }
++
++  protected async onAsteroRadarFocusTabClick_(e: Event) {
++    const idx = Number((e.currentTarget as HTMLElement|null)?.dataset['idx'] ?? '-1');
++    if (idx < 0) {
++      return;
++    }
++    try {
++      await sendWithPromise<Record<string, unknown>>('asteroRadarActivateTab', idx);
++    } catch {}
++  }
++
++  protected async onAsteroRadarCloseTabClick_(e: Event) {
++    const idx = Number((e.currentTarget as HTMLElement|null)?.dataset['idx'] ?? '-1');
++    if (idx < 0) {
++      return;
++    }
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>('asteroRadarCloseTab', idx);
++      this.applyAsteroRadarPayload_(data);
++    } catch {}
++  }
++
++  protected async onAsteroRadarAutoSleepClick_() {
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>(
++          'asteroRadarSetAutoSleep', !this.asteroRadarAutoSleepOn_,
++          this.asteroRadarAutoMinutes_, this.asteroRadarAutoAggr_);
++      this.applyAsteroRadarPayload_(data);
++    } catch {}
++  }
++
++  protected async onAsteroRadarMinutesClick_(e: Event) {
++    const mins = Number((e.currentTarget as HTMLElement|null)?.dataset['mins'] ?? '60');
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>(
++          'asteroRadarSetAutoSleep', true, mins, this.asteroRadarAutoAggr_);
++      this.applyAsteroRadarPayload_(data);
++    } catch {}
++  }
++
++  protected async onAsteroRadarAggrClick_(e: Event) {
++    const aggr = Number((e.currentTarget as HTMLElement|null)?.dataset['aggr'] ?? '1');
++    try {
++      const data = await sendWithPromise<Record<string, unknown>>(
++          'asteroRadarSetAutoSleep', true, this.asteroRadarAutoMinutes_, aggr);
++      this.applyAsteroRadarPayload_(data);
++    } catch {}
 +  }
 +
 +  protected onAsteroVpnRefreshClick_() {
@@ -3037,6 +3683,7 @@
 +        this.asteroSessionsOpen_ = false;
 +        this.asteroShareOpen_ = false;
 +        this.asteroVpnOpen_ = false;
++        this.asteroRadarOpen_ = false;
 +      }
 +    } else if (e.altKey && e.key.toLowerCase() === 's') {
 +      e.preventDefault();
@@ -3047,6 +3694,9 @@
 +    } else if (e.altKey && e.key.toLowerCase() === 'v') {
 +      e.preventDefault();
 +      this.onAsteroVpnToggleClick_();
++    } else if (e.altKey && e.key.toLowerCase() === 'r') {
++      e.preventDefault();
++      this.onAsteroRadarToggleClick_();
 +    } else if (e.key === 'Escape') {
 +      if (this.asteroAiOpen_) {
 +        this.asteroAiOpen_ = false;
@@ -3059,6 +3709,9 @@
 +      }
 +      if (this.asteroVpnOpen_) {
 +        this.asteroVpnOpen_ = false;
++      }
++      if (this.asteroRadarOpen_) {
++        this.asteroRadarOpen_ = false;
 +      }
 +    }
 +  }

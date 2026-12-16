@@ -1,0 +1,31 @@
+--- a/chrome/browser/ui/toolbar/app_menu_model.cc
++++ b/chrome/browser/ui/toolbar/app_menu_model.cc
+@@ -1086,6 +1086,10 @@
+     containers::OpenShieldVpnPanel(browser_, browser_->GetProfile());
+     return;
+   }
++  if (command_id == containers::kIdcAsteroRamRadar) {
++    containers::OpenRamRadarPanel(browser_, browser_->GetProfile());
++    return;
++  }
+   if (command_id == containers::kIdcAsteroShareTabs) {
+     containers::OpenShareTabsPanel(browser_, browser_->GetProfile());
+     return;
+@@ -1865,6 +1869,7 @@
+ 
+   switch (command_id) {
+     case containers::kIdcAsteroShieldVpn:
++    case containers::kIdcAsteroRamRadar:
+     case containers::kIdcAsteroShareTabs:
+     case containers::kIdcAsteroBeautifulScreenshot:
+       return true;
+@@ -1968,6 +1973,9 @@
+   AddItem(containers::kIdcAsteroShieldVpn,
+           containers::GetAsteroShareLabel(
+               containers::AsteroShareLabel::kShieldVpn));
++  AddItem(containers::kIdcAsteroRamRadar,
++          containers::GetAsteroShareLabel(
++              containers::AsteroShareLabel::kRamRadar));
+   AddItem(containers::kIdcAsteroShareTabs,
+           containers::GetAsteroShareLabel(
+               containers::AsteroShareLabel::kShareTabs));

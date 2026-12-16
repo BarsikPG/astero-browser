@@ -23,12 +23,14 @@ inline constexpr int kIdcAsteroShareTabs = 57391;
 inline constexpr int kIdcAsteroBeautifulScreenshot = 57392;
 inline constexpr int kIdcAsteroQuoteCard = 57393;
 inline constexpr int kIdcAsteroShieldVpn = 57394;
+inline constexpr int kIdcAsteroRamRadar = 57395;
 
 enum class AsteroShareLabel {
   kShareTabs,
   kScreenshot,
   kQuoteCard,
   kShieldVpn,
+  kRamRadar,
 };
 
 // Returns a localized UI menu label matching the active OS/browser locale.
@@ -39,6 +41,9 @@ void OpenShareTabsPanel(BrowserWindowInterface* browser, Profile* profile);
 
 // Opens the ASTERO Shield VPN panel on the Start Page (#vpn).
 void OpenShieldVpnPanel(BrowserWindowInterface* browser, Profile* profile);
+
+// Opens the ASTERO Hyper-Sleep & RAM Radar panel on the Start Page (#radar).
+void OpenRamRadarPanel(BrowserWindowInterface* browser, Profile* profile);
 
 // Captures the visible webpage into a dark cosmic framed screenshot card and
 // copies the resulting PNG directly onto the system clipboard.
