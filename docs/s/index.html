@@ -3,26 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ASTERO Tab Pack — Private Shared Links</title>
-  <meta name="description" content="Open or create a zero-server ASTERO Tab Pack. All links stay encoded locally inside the URL fragment.">
-  <meta name="theme-color" content="#06070a">
+  <title>ASTERO Tab Pack — Zero-Server Private Shared Links</title>
+  <meta name="description" content="Open or create a zero-server ASTERO Tab Pack. Every link stays compressed locally inside the URL fragment — servers never see your tabs.">
+  <meta name="theme-color" content="#050608">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <style>
     :root {
-      --bg: #06070a;
+      --bg: #050608;
       --surface: #0d1017;
-      --surface-2: #121622;
+      --surface-hover: #121620;
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.16);
-      --text: #f3f5f9;
-      --muted: #8f98ab;
-      --dim: #5e6678;
-      --accent: #7da2ff;
+      --text: #f4f6fa;
+      --text-secondary: #98a2b3;
+      --text-dim: #667085;
+      --accent: #82aaff;
       --green: #34d399;
-      --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
-          'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+      --green-soft: rgba(52, 211, 153, 0.12);
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+        'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'SF Mono', 'Cascadia Code', 'JetBrains Mono', ui-monospace,
+        SFMono-Regular, Menlo, Consolas, monospace;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      color-scheme: dark;
+    }
 
     html, body {
       margin: 0;
@@ -30,35 +40,46 @@
       min-height: 100vh;
       background: var(--bg);
       color: var(--text);
-      font-family: var(--font);
+      font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
-      line-height: 1.5;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.55;
     }
 
     body {
       background-image:
-        radial-gradient(1px 1px at 18% 12%, rgba(255, 255, 255, 0.50), transparent),
-        radial-gradient(1.5px 1.5px at 78% 16%, rgba(255, 255, 255, 0.45), transparent),
-        radial-gradient(860px 380px at 50% -12%, rgba(125, 162, 255, 0.09), transparent 72%);
+        radial-gradient(1px 1px at 14% 11%, rgba(255, 255, 255, 0.5), transparent),
+        radial-gradient(1.3px 1.3px at 78% 15%, rgba(255, 255, 255, 0.45), transparent),
+        radial-gradient(1px 1px at 88% 42%, rgba(255, 255, 255, 0.28), transparent),
+        radial-gradient(960px 420px at 50% -150px, rgba(130, 170, 255, 0.09), transparent 72%);
       background-attachment: fixed;
     }
 
-    a { color: inherit; text-decoration: none; }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+    }
 
     .wrap {
       width: 100%;
-      max-width: 820px;
+      max-width: 880px;
       margin: 0 auto;
-      padding: 0 20px;
+      padding: 0 22px;
     }
 
-    header {
-      border-bottom: 1px solid var(--border);
-      background: rgba(6, 7, 10, 0.80);
-      backdrop-filter: saturate(160%) blur(16px);
+    /* Header */
+    .site-header {
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
+      background: rgba(5, 6, 8, 0.8);
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      border-bottom: 1px solid var(--border);
     }
 
     .nav {
@@ -73,23 +94,16 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      font-weight: 700;
-      font-size: 14.5px;
-      letter-spacing: 0.12em;
+      font-weight: 680;
+      font-size: 14px;
+      letter-spacing: 0.14em;
     }
 
-    .brand-mark {
-      width: 22px;
-      height: 22px;
+    .brand svg {
+      width: 24px;
+      height: 24px;
       border-radius: 6px;
-      background: linear-gradient(145deg, #f3f5f9 0%, #8aa8ff 100%);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: #06070a;
-      font-weight: 800;
-      font-size: 12px;
-      letter-spacing: 0;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
     }
 
     .nav-actions {
@@ -98,32 +112,63 @@
       gap: 10px;
     }
 
+    .lang-group {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .lang-opt {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 120ms ease, background-color 120ms ease;
+    }
+
+    .lang-opt:hover {
+      color: var(--text-secondary);
+    }
+
+    .lang-opt.active {
+      background: rgba(255, 255, 255, 0.11);
+      color: var(--text);
+    }
+
     .btn, .btn-primary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
-      font-family: inherit;
       font-size: 13px;
-      font-weight: 580;
+      font-weight: 560;
       padding: 8px 14px;
       border-radius: 9px;
       cursor: pointer;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      transition: border-color 130ms ease, background-color 130ms ease, transform 130ms ease;
+      transition: border-color 130ms ease, background-color 130ms ease, transform 130ms ease, opacity 130ms ease;
     }
 
     .btn:hover {
-      background: var(--surface-2);
+      background: var(--surface-hover);
       border-color: var(--border-strong);
     }
 
     .btn-primary {
-      background: #f3f5f9;
-      color: #06070a;
-      border-color: #f3f5f9;
+      background: #f4f6fa;
+      color: #050608;
+      border-color: #f4f6fa;
       font-weight: 620;
     }
 
@@ -132,40 +177,60 @@
       transform: translateY(-1px);
     }
 
-    main {
-      padding: 40px 0 64px;
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
     }
 
-    .pack-head {
+    main {
+      padding: 46px 0 72px;
+    }
+
+    .kicker-row {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
+      align-items: center;
+      gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 20px;
+      margin-bottom: 10px;
     }
 
     .kicker {
-      font-size: 11.5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--accent);
-      margin-bottom: 6px;
+    }
+
+    .zero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      color: #a7f3d0;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
     }
 
     h1 {
       margin: 0;
-      font-size: clamp(24px, 4vw, 32px);
+      font-size: clamp(26px, 4.2vw, 36px);
       font-weight: 670;
-      letter-spacing: -0.025em;
-      line-height: 1.15;
+      letter-spacing: -0.03em;
+      line-height: 1.14;
     }
 
     .note {
-      margin: 8px 0 0;
-      font-size: 14px;
-      color: var(--muted);
+      margin: 10px 0 0;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      max-width: 680px;
     }
 
     .toolbar {
@@ -173,7 +238,18 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      margin: 18px 0;
+      margin: 22px 0 10px;
+    }
+
+    .status {
+      font-size: 12.5px;
+      color: var(--green);
+      min-height: 20px;
+      margin-bottom: 10px;
+    }
+
+    .status.warn {
+      color: #fbbf24;
     }
 
     .tab-list {
@@ -188,14 +264,14 @@
       gap: 12px;
       padding: 12px 14px;
       border-radius: 12px;
-      background: var(--surface);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.028) 0%, rgba(255, 255, 255, 0.012) 100%);
       border: 1px solid var(--border);
       transition: border-color 130ms ease, background-color 130ms ease;
     }
 
     .tab-item:hover {
       border-color: var(--border-strong);
-      background: var(--surface-2);
+      background: var(--surface-hover);
     }
 
     .tab-item input[type='checkbox'] {
@@ -207,12 +283,13 @@
     }
 
     .tab-icon {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      background: rgba(125, 162, 255, 0.14);
-      border: 1px solid rgba(125, 162, 255, 0.25);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(130, 170, 255, 0.12);
+      border: 1px solid rgba(130, 170, 255, 0.24);
       color: #dbe6ff;
+      font-family: var(--font-mono);
       font-size: 11.5px;
       font-weight: 700;
       display: inline-flex;
@@ -227,124 +304,213 @@
       flex: 1;
       display: flex;
       flex-direction: column;
+      gap: 2px;
     }
 
     .tab-title {
       font-size: 14px;
       font-weight: 560;
+      color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .tab-host {
-      font-size: 12px;
-      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-dim);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
+    .tab-ext {
+      font-size: 13px;
+      color: var(--text-dim);
+      padding: 4px 7px;
+      border-radius: 6px;
+      transition: color 120ms ease, background-color 120ms ease;
+    }
+
+    .tab-item:hover .tab-ext {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .astero-tip {
+      margin-top: 16px;
+      padding: 12px 15px;
+      border-radius: 11px;
+      background: rgba(130, 170, 255, 0.06);
+      border: 1px solid rgba(130, 170, 255, 0.2);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .astero-tip kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+    }
+
+    /* Builder Panel */
     .panel {
-      padding: 22px;
-      border-radius: 14px;
-      background: var(--surface);
+      margin-top: 22px;
+      padding: 24px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.015) 100%);
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
     .field {
       width: 100%;
       font-family: inherit;
       font-size: 13.5px;
-      padding: 10px 12px;
+      padding: 10px 13px;
       border-radius: 10px;
       color: var(--text);
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(0, 0, 0, 0.36);
       border: 1px solid var(--border);
       outline: none;
+      transition: border-color 130ms ease, background-color 130ms ease;
+    }
+
+    .field::placeholder {
+      color: var(--text-dim);
     }
 
     .field:focus {
       border-color: var(--border-strong);
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(0, 0, 0, 0.5);
     }
 
     textarea.field {
-      min-height: 150px;
+      min-height: 168px;
       resize: vertical;
-      line-height: 1.5;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    .builder-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .url-counter {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-dim);
     }
 
     .share-output {
       display: none;
       padding: 12px 14px;
       border-radius: 10px;
-      background: rgba(125, 162, 255, 0.08);
-      border: 1px solid rgba(125, 162, 255, 0.28);
-      font-size: 12.5px;
+      background: rgba(130, 170, 255, 0.08);
+      border: 1px solid rgba(130, 170, 255, 0.28);
+      font-family: var(--font-mono);
+      font-size: 12px;
       word-break: break-all;
       color: #dbe6ff;
     }
 
-    .share-output.visible { display: block; }
+    .share-output.visible {
+      display: block;
+    }
 
+    /* Native ASTERO CTA Footer */
     .cta-box {
-      margin-top: 36px;
-      padding: 22px 24px;
-      border-radius: 14px;
-      background: var(--surface);
+      margin-top: 40px;
+      padding: 24px 26px;
+      border-radius: 16px;
+      background:
+        radial-gradient(420px 180px at 100% 0%, rgba(130, 170, 255, 0.1), transparent 72%),
+        var(--surface);
       border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 18px;
+      gap: 20px;
       flex-wrap: wrap;
     }
 
     .cta-box h2 {
-      margin: 0 0 4px;
-      font-size: 16px;
-      font-weight: 620;
+      margin: 0 0 5px;
+      font-size: 17px;
+      font-weight: 640;
+      letter-spacing: -0.015em;
     }
 
     .cta-box p {
       margin: 0;
-      font-size: 13px;
-      color: var(--muted);
-      max-width: 480px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      max-width: 520px;
     }
 
     .ref-pill {
       display: none;
-      margin-top: 8px;
+      margin-top: 9px;
       font-size: 12px;
       color: #a7f3d0;
     }
 
-    .ref-pill.visible { display: block; }
-
-    .status {
-      font-size: 12.5px;
-      color: var(--green);
-      min-height: 18px;
+    .ref-pill.visible {
+      display: block;
     }
 
-    .hidden { display: none !important; }
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 640px) {
+      .field-row { grid-template-columns: 1fr; }
+      .nav-actions { gap: 6px; }
+      .lang-opt { padding: 3px 6px; }
+    }
   </style>
 </head>
 <body>
-  <header>
+  <header class="site-header">
     <div class="wrap nav">
-      <a class="brand" href="../">
-        <span class="brand-mark">A</span>
+      <a class="brand" href="../" aria-label="ASTERO Home">
+        <svg viewBox="0 0 256 256" aria-hidden="true">
+          <rect x="10" y="10" width="236" height="236" rx="60" fill="#0B0C0E"/>
+          <circle cx="128" cy="128" r="80" fill="none" stroke="#FFFFFF" stroke-width="11"/>
+          <polygon points="128,62 146,110 194,128 146,146 128,194 110,146 62,128 110,110" fill="#FFFFFF"/>
+        </svg>
         <span>ASTERO</span>
       </a>
       <div class="nav-actions">
-        <button type="button" class="btn" id="modeSwitchBtn">Create Pack</button>
-        <button type="button" class="btn" id="langToggle">RU</button>
+        <button type="button" class="btn hidden" id="modeSwitchBtn">Create Pack</button>
+        <div class="lang-group" role="group" aria-label="Language">
+          <button type="button" class="lang-opt" data-lang="en">EN</button>
+          <button type="button" class="lang-opt" data-lang="ru">RU</button>
+          <button type="button" class="lang-opt" data-lang="uk">UK</button>
+          <button type="button" class="lang-opt" data-lang="fi">FI</button>
+        </div>
       </div>
     </div>
   </header>
@@ -352,56 +518,76 @@
   <main class="wrap">
     <!-- View Mode -->
     <section id="viewSection" class="hidden">
-      <div class="pack-head">
-        <div>
-          <div class="kicker" id="viewKicker">ASTERO TAB PACK · ZERO-SERVER PRIVATE LINK</div>
-          <h1 id="packTitle">Shared Tabs</h1>
-          <p class="note" id="packNote"></p>
-        </div>
+      <div class="kicker-row">
+        <span class="kicker" id="viewKicker">ASTERO TAB PACK</span>
+        <span class="zero-pill" id="zeroPill">ZERO-SERVER · URL FRAGMENT</span>
       </div>
+      <h1 id="packTitle">Shared Tabs</h1>
+      <p class="note" id="packNote"></p>
 
       <div class="toolbar">
         <button type="button" class="btn-primary" id="openSelectedBtn">Open Selected Tabs</button>
-        <button type="button" class="btn" id="copyUrlsBtn">Copy All Links</button>
+        <button type="button" class="btn" id="toggleSelectBtn">Deselect All</button>
+        <button type="button" class="btn" id="copyUrlsBtn">Copy All URLs</button>
         <button type="button" class="btn" id="copyPackLinkBtn">Copy Pack Link</button>
       </div>
       <div class="status" id="viewStatus"></div>
       <div class="tab-list" id="tabList"></div>
+
+      <div class="astero-tip">
+        <span id="asteroTipText">Using ASTERO Browser? Copy this Pack Link and press <kbd>Alt+P</kbd> to import all tabs directly into an Isolated Session.</span>
+      </div>
     </section>
 
     <!-- Create Mode -->
     <section id="createSection" class="hidden">
-      <div class="kicker" id="createKicker">ASTERO TAB PACK STUDIO</div>
+      <div class="kicker-row">
+        <span class="kicker">ASTERO TAB PACK STUDIO</span>
+        <span class="zero-pill" id="studioZeroPill">100% LOCAL COMPRESSION</span>
+      </div>
       <h1 id="createHeading">Share a collection of tabs in one private link</h1>
       <p class="note" id="createSub">
-        Everything is compressed locally inside the URL fragment — no account, no database, and servers never see your links.
-        In ASTERO Browser, press Alt+P to pack all open tabs automatically.
+        Links are compressed right inside the URL fragment — no account, no database, and servers never see what you share.
+        In ASTERO Browser, press Alt+P to pack your open tabs automatically.
       </p>
-      <div class="panel" style="margin-top:20px;">
-        <input type="text" class="field" id="builderTitle" placeholder="Pack title (e.g. Research, PC Build, Tools)">
-        <input type="text" class="field" id="builderNote" placeholder="Short note (optional)">
-        <textarea class="field" id="builderUrls" placeholder="Paste one URL per line (https://...)"></textarea>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="btn-primary" id="generateLinkBtn">Generate &amp; Copy Link</button>
-          <span class="status" id="createStatus"></span>
+
+      <div class="panel">
+        <div class="field-row">
+          <input type="text" class="field" id="builderTitle" placeholder="Pack title (e.g. Research, PC Build, Tools)">
+          <input type="text" class="field" id="builderRef" placeholder="Referral code (optional, e.g. yourname)">
         </div>
+        <input type="text" class="field" id="builderNote" placeholder="Short note for recipients (optional)">
+        <textarea class="field" id="builderUrls" placeholder="Paste one URL per line (https://...)"></textarea>
+
+        <div class="builder-footer">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="btn-primary" id="generateLinkBtn">Generate &amp; Copy Link</button>
+            <button type="button" class="btn" id="sampleBtn">Load Sample</button>
+          </div>
+          <span class="url-counter" id="urlCounter">0 valid links</span>
+        </div>
+
+        <div class="status" id="createStatus" style="margin-bottom:0;"></div>
         <div class="share-output" id="shareOutput"></div>
       </div>
     </section>
 
-    <!-- Tasteful Native ASTERO CTA Footer -->
+    <!-- Native ASTERO CTA Footer -->
     <aside class="cta-box">
       <div>
         <h2 id="ctaTitle">Packed with ASTERO Browser</h2>
         <p id="ctaDesc">
-          Native Chromium 159 with isolated sessions, per-tab proxies, anti-fingerprinting noise, and 1-click tab packs.
+          Native Chromium 159 with built-in Shield VPN, isolated multi-account sessions, per-session anti-fingerprinting, and silent in-place updates.
         </p>
         <div class="ref-pill" id="refPill"></div>
       </div>
-      <a class="btn-primary" id="downloadBtn"
-         href="https://github.com/BarsikPG/astero-browser/releases/download/v0.23.0.5/astero_0.23.0.5_x64-installer.exe">
-        Download ASTERO
-      </a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn-primary" id="downloadBtn"
+           href="https://github.com/BarsikPG/astero-browser/releases/download/v0.23.1.0/astero_0.23.1.0_x64-installer.exe">
+          Download ASTERO
+        </a>
+        <a class="btn" href="../" id="learnMoreBtn">Learn More</a>
+      </div>
     </aside>
   </main>
 
@@ -409,51 +595,148 @@
     (function () {
       const T = {
         en: {
-          createMode: 'Create Pack',
+          createMode: 'New Pack',
           viewMode: 'Back to Pack',
-          viewKicker: n => `ASTERO TAB PACK · ${n} TABS · ZERO-SERVER PRIVATE LINK`,
-          openSelected: 'Open Selected Tabs',
-          copyUrls: 'Copy All Links',
+          viewKicker: n => `ASTERO TAB PACK · ${n} TABS`,
+          zeroPill: 'ZERO-SERVER · URL FRAGMENT',
+          studioZeroPill: '100% LOCAL COMPRESSION',
+          openSelected: n => `Open Selected (${n})`,
+          selectAll: 'Select All',
+          deselectAll: 'Deselect All',
+          copyUrls: 'Copy All URLs',
           copyPack: 'Copy Pack Link',
           copied: 'Copied to clipboard.',
-          opened: n => `Opened ${n} tabs (allow popups if your browser blocked extra tabs).`,
+          opened: n => `Opened ${n} tab(s). If your browser blocked extra tabs, allow popups for this page.`,
+          asteroTip: 'Using ASTERO Browser? Copy this Pack Link and press <kbd>Alt+P</kbd> to import all tabs straight into a new Isolated Session.',
           createHeading: 'Share a collection of tabs in one private link',
-          createSub: 'Everything is compressed locally inside the URL fragment — no account, no database, and servers never see your links. In ASTERO Browser, press Alt+P to pack all open tabs automatically.',
+          createSub: 'Links are compressed right inside the URL fragment — no account, no database, and servers never see what you share. In ASTERO Browser, press Alt+P to pack your open tabs automatically.',
+          phTitle: 'Pack title (e.g. Research, PC Build, Tools)',
+          phRef: 'Referral code (optional, e.g. yourname)',
+          phNote: 'Short note for recipients (optional)',
+          phUrls: 'Paste one URL per line (https://...)',
           genBtn: 'Generate & Copy Link',
+          sampleBtn: 'Load Sample',
+          urlCount: n => `${n} valid link${n === 1 ? '' : 's'}`,
           needUrls: 'Add at least one valid http(s):// link.',
-          linkReady: 'Pack link copied! Send it anywhere.',
+          linkReady: 'Private Tab Pack link copied — ready to send anywhere.',
           ctaTitle: 'Packed with ASTERO Browser',
-          ctaDesc: 'Native Chromium 159 with isolated sessions, per-tab proxies, anti-fingerprinting noise, and 1-click tab packs.',
+          ctaDesc: 'Native Chromium 159 with built-in Shield VPN, isolated multi-account sessions, per-session anti-fingerprinting, and silent in-place updates.',
           ctaBtn: 'Download ASTERO',
-          refMsg: code => `Invited by ${code} · Priority bonus for upcoming ASTERO Shield VPN (+7 free days).`,
-          invalidPack: 'This Tab Pack link looks incomplete or corrupted. You can create a new one below.',
+          learnMore: 'Explore ASTERO',
+          refMsg: code => `Invited by ${code} · +7 free Pro days unlocked for ASTERO Shield VPN.`,
+          invalidPack: 'This Tab Pack link looks incomplete or corrupted. Create a fresh one below.',
         },
         ru: {
-          createMode: 'Создать подборку',
+          createMode: 'Новая подборка',
           viewMode: 'К подборке',
-          viewKicker: n => `ПОДБОРКА ASTERO · ${n} ВКЛАДОК · ПРИВАТНАЯ ССЫЛКА БЕЗ СЕРВЕРА`,
-          openSelected: 'Открыть выбранные',
-          copyUrls: 'Скопировать все ссылки',
+          viewKicker: n => `ПОДБОРКА ASTERO · ${n} ВКЛАДОК`,
+          zeroPill: 'БЕЗ СЕРВЕРА · ВНУТРИ URL',
+          studioZeroPill: '100% ЛОКАЛЬНОЕ СЖАТИЕ',
+          openSelected: n => `Открыть выбранные (${n})`,
+          selectAll: 'Выбрать все',
+          deselectAll: 'Снять выделение',
+          copyUrls: 'Скопировать URL',
           copyPack: 'Скопировать ссылку подборки',
           copied: 'Скопировано в буфер обмена.',
-          opened: n => `Открыто вкладок: ${n} (если браузер заблокировал часть окон — разрешите всплывающие окна).`,
+          opened: n => `Открыто вкладок: ${n}. Если браузер заблокировал часть окон — разрешите всплывающие окна для этой страницы.`,
+          asteroTip: 'Пользуетесь ASTERO? Скопируйте ссылку подборки и нажмите <kbd>Alt+P</kbd>, чтобы открыть все вкладки сразу в новой Изолированной Сессии.',
           createHeading: 'Поделитесь подборкой вкладок одной приватной ссылкой',
-          createSub: 'Ссылки сжимаются прямо внутри URL-фрагмента — без аккаунтов и серверов, никто не видит ваши вкладки. В браузере ASTERO нажмите Alt+P, чтобы упаковать все открытые вкладки в 1 клик.',
+          createSub: 'Ссылки сжимаются прямо внутри URL-фрагмента — без аккаунтов и баз данных, сервер никогда не видит ваши вкладки. В ASTERO нажмите Alt+P, чтобы упаковать открытые вкладки автоматически.',
+          phTitle: 'Название подборки (например: Исследование, Сборка ПК)',
+          phRef: 'Реферальный код (опционально)',
+          phNote: 'Короткая заметка для получателя (опционально)',
+          phUrls: 'Вставьте по одной ссылке на строку (https://...)',
           genBtn: 'Создать и скопировать ссылку',
-          needUrls: 'Добавьте хотя бы одну ссылку http(s)://.',
-          linkReady: 'Ссылка подборки скопирована — можно отправлять!',
+          sampleBtn: 'Пример подборки',
+          urlCount: n => `Найдено ссылок: ${n}`,
+          needUrls: 'Добавьте хотя бы одну корректную ссылку http(s)://.',
+          linkReady: 'Приватная ссылка скопирована — можно отправлять!',
           ctaTitle: 'Собрано в браузере ASTERO',
-          ctaDesc: 'Нативный Chromium 159 с изолированными сессиями, прокси на каждую вкладку, анти-фингерпринтом и подборками вкладок.',
+          ctaDesc: 'Нативный Chromium 159 со встроенным Shield VPN, изолированными мультиаккаунт-сессиями, уникальным анти-фингерпринтом и тихими обновлениями.',
           ctaBtn: 'Скачать ASTERO',
-          refMsg: code => `Приглашение от ${code} · Бонус к будущему ASTERO Shield VPN (+7 дней бесплатно обоим).`,
-          invalidPack: 'Ссылка подборки повреждена или неполная. Вы можете создать новую ниже.',
+          learnMore: 'О браузере',
+          refMsg: code => `Приглашение от ${code} · +7 дней ASTERO Shield Pro обоим.`,
+          invalidPack: 'Ссылка подборки повреждена или неполная. Ниже можно создать новую.',
+        },
+        uk: {
+          createMode: 'Нова добірка',
+          viewMode: 'До добірки',
+          viewKicker: n => `ДОБІРКА ASTERO · ${n} ВКЛАДОК`,
+          zeroPill: 'БЕЗ СЕРВЕРА · УСЕPЕДИНІ URL',
+          studioZeroPill: '100% ЛОКАЛЬНЕ СТИСНЕННЯ',
+          openSelected: n => `Відкрити вибрані (${n})`,
+          selectAll: 'Вибрати всі',
+          deselectAll: 'Зняти вибір',
+          copyUrls: 'Скопіювати URL',
+          copyPack: 'Скопіювати посилання добірки',
+          copied: 'Скопійовано в буфер обміну.',
+          opened: n => `Відкрито вкладок: ${n}. Якщо браузер заблокував частину вікон — дозвольте спливаючі вікна.`,
+          asteroTip: 'Користуєтесь ASTERO? Скопіюйте посилання добірки й натисніть <kbd>Alt+P</kbd>, щоб імпортувати всі вкладки одразу в Ізольовану Сесію.',
+          createHeading: 'Поділіться добіркою вкладок одним приватним посиланням',
+          createSub: 'Посилання стискаються прямо у фрагменті URL — без акаунтів і серверів, ніхто не бачить ваші вкладки. В ASTERO натисніть Alt+P для автоматичного пакування.',
+          phTitle: 'Назва добірки (напр. Дослідження, Інструменти)',
+          phRef: 'Реферальний код (необовʼязково)',
+          phNote: 'Коротка нотатка для отримувача (необовʼязково)',
+          phUrls: 'Вставте по одному посиланню на рядок (https://...)',
+          genBtn: 'Створити й скопіювати посилання',
+          sampleBtn: 'Завантажити приклад',
+          urlCount: n => `Коректних посилань: ${n}`,
+          needUrls: 'Додайте принаймні одне посилання http(s)://.',
+          linkReady: 'Приватне посилання скопійовано — можна надсилати!',
+          ctaTitle: 'Зібрано в браузері ASTERO',
+          ctaDesc: 'Нативний Chromium 159 із вбудованим Shield VPN, ізольованими мультиакаунт-сесіями, анти-фінгерпринтом і тихими оновленнями.',
+          ctaBtn: 'Завантажити ASTERO',
+          learnMore: 'Про браузер',
+          refMsg: code => `Запрошення від ${code} · +7 днів ASTERO Shield Pro обом.`,
+          invalidPack: 'Посилання добірки пошкоджене або неповне. Нижче можна створити нове.',
+        },
+        fi: {
+          createMode: 'Uusi paketti',
+          viewMode: 'Takaisin pakettiin',
+          viewKicker: n => `ASTERO-VÄLILEHTIPAKETTI · ${n} LINKKIÄ`,
+          zeroPill: 'EI PALVELINTA · URL-FRAGMENTTI',
+          studioZeroPill: '100% PAIKALLINEN PAKKAUS',
+          openSelected: n => `Avaa valitut (${n})`,
+          selectAll: 'Valitse kaikki',
+          deselectAll: 'Poista valinnat',
+          copyUrls: 'Kopioi kaikki URL:t',
+          copyPack: 'Kopioi paketin linkki',
+          copied: 'Kopioitu leikepöydälle.',
+          opened: n => `Avattu ${n} välilehteä. Salli ponnahdusikkunat, jos selain esti ylimääräiset välilehdet.`,
+          asteroTip: 'Käytätkö ASTERO-selainta? Kopioi tämä linkki ja paina <kbd>Alt+P</kbd> tuodaksesi kaikki välilehdet uuteen eristettyyn istuntoon.',
+          createHeading: 'Jaa välilehtikokoelma yhdellä yksityisellä linkillä',
+          createSub: 'Linkit pakataan paikallisesti URL-fragmentin sisään — ei tilejä, ei tietokantaa, eivätkä palvelimet koskaan näe linkkejäsi. ASTEROssa paina Alt+P pakataksesi avoimet välilehdet.',
+          phTitle: 'Paketin otsikko (esim. Tutkimus, Työkalut)',
+          phRef: 'Suosittelukoodi (valinnainen)',
+          phNote: 'Lyhyt viesti vastaanottajalle (valinnainen)',
+          phUrls: 'Liitä yksi osoite per rivi (https://...)',
+          genBtn: 'Luo ja kopioi linkki',
+          sampleBtn: 'Lataa esimerkki',
+          urlCount: n => `${n} kelvollista linkkiä`,
+          needUrls: 'Lisää vähintään yksi kelvollinen http(s)://-linkki.',
+          linkReady: 'Yksityinen pakettiosoite kopioitu leikepöydälle.',
+          ctaTitle: 'Pakattu ASTERO-selaimella',
+          ctaDesc: 'Natiivi Chromium 159 sisäänrakennetulla Shield VPN:llä, eristetyillä istunnoilla, sormenjälkisuojalla ja hiljaisilla päivityksillä.',
+          ctaBtn: 'Lataa ASTERO',
+          learnMore: 'Tutustu ASTEROon',
+          refMsg: code => `Kutsu koodilla ${code} · +7 ilmaista ASTERO Shield Pro -päivää molemmille.`,
+          invalidPack: 'Tämä välilehtipaketti vaikuttaa puutteelliselta. Voit luoda uuden alta.',
         },
       };
 
-      let lang = (localStorage.getItem('astero_site_lang') ||
-          ((navigator.language || 'en').toLowerCase().startsWith('ru') ? 'ru' : 'en'));
-      if (lang !== 'ru' && lang !== 'en') lang = 'en';
+      function detectInitialLang() {
+        try {
+          const saved = localStorage.getItem('astero_site_lang');
+          if (saved && T[saved]) return saved;
+        } catch {}
+        const nav = (navigator.language || 'en').toLowerCase();
+        if (nav.startsWith('ru')) return 'ru';
+        if (nav.startsWith('uk')) return 'uk';
+        if (nav.startsWith('fi')) return 'fi';
+        return 'en';
+      }
 
+      let lang = detectInitialLang();
       let currentPack = null;
       let forceCreate = false;
 
@@ -464,6 +747,20 @@
         } catch {
           return false;
         }
+      }
+
+      function parseBuilderUrls() {
+        const rawLines = document.getElementById('builderUrls').value.split(/\r?\n/);
+        const urls = [];
+        for (const line of rawLines) {
+          const trimmed = line.trim();
+          if (!trimmed) continue;
+          const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+          if (isSafeUrl(candidate)) {
+            urls.push([new URL(candidate).hostname.replace(/^www\./, ''), candidate]);
+          }
+        }
+        return urls;
       }
 
       function b64urlEncode(bytes) {
@@ -532,42 +829,78 @@
         }
         if (!items.length) return null;
         return {
-          title: String(obj.t || (lang === 'ru' ? 'Подборка вкладок ASTERO' : 'ASTERO Tab Pack')),
+          title: String(obj.t || 'ASTERO Tab Pack'),
           note: String(obj.n || ''),
           ref: String(obj.r || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24),
           items,
         };
       }
 
+      function updateSelectionControls() {
+        const all = document.querySelectorAll('#tabList input[type="checkbox"]');
+        const checked = document.querySelectorAll('#tabList input[type="checkbox"]:checked');
+        const d = T[lang];
+        const openBtn = document.getElementById('openSelectedBtn');
+        openBtn.textContent = d.openSelected(checked.length);
+        openBtn.disabled = checked.length === 0;
+        document.getElementById('toggleSelectBtn').textContent =
+          (all.length > 0 && checked.length === all.length) ? d.deselectAll : d.selectAll;
+      }
+
+      function updateBuilderCounter() {
+        const count = parseBuilderUrls().length;
+        document.getElementById('urlCounter').textContent = T[lang].urlCount(count);
+      }
+
       function applyText() {
         const d = T[lang];
         document.documentElement.lang = lang;
-        document.getElementById('langToggle').textContent = lang === 'ru' ? 'EN' : 'RU';
-        document.getElementById('openSelectedBtn').textContent = d.openSelected;
+        document.querySelectorAll('.lang-opt').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.lang === lang);
+        });
+        document.getElementById('zeroPill').textContent = d.zeroPill;
+        document.getElementById('studioZeroPill').textContent = d.studioZeroPill;
         document.getElementById('copyUrlsBtn').textContent = d.copyUrls;
         document.getElementById('copyPackLinkBtn').textContent = d.copyPack;
+        document.getElementById('asteroTipText').innerHTML = d.asteroTip;
         document.getElementById('createHeading').textContent = d.createHeading;
         document.getElementById('createSub').textContent = d.createSub;
+        document.getElementById('builderTitle').placeholder = d.phTitle;
+        document.getElementById('builderRef').placeholder = d.phRef;
+        document.getElementById('builderNote').placeholder = d.phNote;
+        document.getElementById('builderUrls').placeholder = d.phUrls;
         document.getElementById('generateLinkBtn').textContent = d.genBtn;
+        document.getElementById('sampleBtn').textContent = d.sampleBtn;
         document.getElementById('ctaTitle').textContent = d.ctaTitle;
         document.getElementById('ctaDesc').textContent = d.ctaDesc;
         document.getElementById('downloadBtn').textContent = d.ctaBtn;
-        document.getElementById('modeSwitchBtn').textContent =
-          (currentPack && !forceCreate) ? d.createMode : (currentPack ? d.viewMode : d.createMode);
+        document.getElementById('learnMoreBtn').textContent = d.learnMore;
+
+        const modeBtn = document.getElementById('modeSwitchBtn');
         if (currentPack) {
+          modeBtn.classList.remove('hidden');
+          modeBtn.textContent = forceCreate ? d.viewMode : d.createMode;
           document.getElementById('viewKicker').textContent = d.viewKicker(currentPack.items.length);
+        } else {
+          modeBtn.classList.add('hidden');
         }
+        updateSelectionControls();
+        updateBuilderCounter();
         updateRef();
       }
 
       function updateRef() {
         const qsRef = (new URLSearchParams(window.location.search).get('ref') || '')
           .replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24);
-        const ref = qsRef || (currentPack && currentPack.ref) || '';
+        let saved = qsRef || (currentPack && currentPack.ref) || '';
+        if (saved) {
+          try { localStorage.setItem('astero_ref', saved); } catch {}
+        } else {
+          try { saved = localStorage.getItem('astero_ref') || ''; } catch {}
+        }
         const pill = document.getElementById('refPill');
-        if (ref) {
-          try { localStorage.setItem('astero_ref', ref); } catch {}
-          pill.textContent = T[lang].refMsg(ref);
+        if (saved) {
+          pill.textContent = T[lang].refMsg(saved);
           pill.classList.add('visible');
         } else {
           pill.classList.remove('visible');
@@ -582,7 +915,10 @@
           createSec.classList.add('hidden');
           document.title = `${currentPack.title} — ASTERO Tab Pack`;
           document.getElementById('packTitle').textContent = currentPack.title;
-          document.getElementById('packNote').textContent = currentPack.note;
+          const noteEl = document.getElementById('packNote');
+          noteEl.textContent = currentPack.note;
+          noteEl.classList.toggle('hidden', !currentPack.note);
+
           const list = document.getElementById('tabList');
           list.textContent = '';
           for (const item of currentPack.items) {
@@ -593,6 +929,7 @@
             cb.type = 'checkbox';
             cb.checked = true;
             cb.dataset.url = item.url;
+            cb.addEventListener('change', updateSelectionControls);
 
             const host = new URL(item.url).hostname.replace(/^www\./, '');
             const badge = document.createElement('span');
@@ -613,31 +950,46 @@
             hostEl.className = 'tab-host';
             hostEl.textContent = item.url;
 
+            const ext = document.createElement('a');
+            ext.className = 'tab-ext';
+            ext.href = item.url;
+            ext.target = '_blank';
+            ext.rel = 'noopener noreferrer';
+            ext.textContent = '↗';
+            ext.setAttribute('aria-label', 'Open link');
+
             link.appendChild(titleEl);
             link.appendChild(hostEl);
             row.appendChild(cb);
             row.appendChild(badge);
             row.appendChild(link);
+            row.appendChild(ext);
             list.appendChild(row);
           }
         } else {
           viewSec.classList.add('hidden');
           createSec.classList.remove('hidden');
+          document.title = 'ASTERO Tab Pack Studio — Zero-Server Private Shared Links';
         }
         applyText();
       }
 
       async function loadFromHash() {
         const hash = window.location.hash;
+        const statusEl = document.getElementById('createStatus');
+        statusEl.textContent = '';
+        statusEl.classList.remove('warn');
         if (hash && hash.length > 2) {
           try {
             currentPack = await decodePack(hash);
             if (!currentPack) {
-              document.getElementById('createStatus').textContent = T[lang].invalidPack;
+              statusEl.textContent = T[lang].invalidPack;
+              statusEl.classList.add('warn');
             }
           } catch {
             currentPack = null;
-            document.getElementById('createStatus').textContent = T[lang].invalidPack;
+            statusEl.textContent = T[lang].invalidPack;
+            statusEl.classList.add('warn');
           }
         } else {
           currentPack = null;
@@ -646,16 +998,28 @@
         renderPack();
       }
 
-      document.getElementById('langToggle').addEventListener('click', () => {
-        lang = lang === 'ru' ? 'en' : 'ru';
-        try { localStorage.setItem('astero_site_lang', lang); } catch {}
-        applyText();
+      document.querySelectorAll('.lang-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.lang;
+          if (!T[next]) return;
+          lang = next;
+          try { localStorage.setItem('astero_site_lang', lang); } catch {}
+          applyText();
+        });
       });
 
       document.getElementById('modeSwitchBtn').addEventListener('click', () => {
         if (!currentPack) return;
         forceCreate = !forceCreate;
         renderPack();
+      });
+
+      document.getElementById('toggleSelectBtn').addEventListener('click', () => {
+        const all = document.querySelectorAll('#tabList input[type="checkbox"]');
+        const checked = document.querySelectorAll('#tabList input[type="checkbox"]:checked');
+        const nextState = checked.length !== all.length;
+        all.forEach(cb => { cb.checked = nextState; });
+        updateSelectionControls();
       });
 
       document.getElementById('openSelectedBtn').addEventListener('click', () => {
@@ -683,26 +1047,36 @@
         document.getElementById('viewStatus').textContent = T[lang].copied;
       });
 
+      document.getElementById('builderUrls').addEventListener('input', updateBuilderCounter);
+
+      document.getElementById('sampleBtn').addEventListener('click', () => {
+        document.getElementById('builderTitle').value = 'ASTERO Essential Links';
+        document.getElementById('builderNote').value = 'Zero-server sample pack — encoded 100% locally in the URL.';
+        document.getElementById('builderUrls').value = [
+          'https://barsikpg.github.io/astero-browser/',
+          'https://github.com/BarsikPG/astero-browser',
+          'https://github.com/BarsikPG/astero-browser/releases',
+        ].join('\n');
+        updateBuilderCounter();
+      });
+
       document.getElementById('generateLinkBtn').addEventListener('click', async () => {
-        const rawLines = document.getElementById('builderUrls').value.split(/\r?\n/);
-        const urls = [];
-        for (const line of rawLines) {
-          const trimmed = line.trim();
-          if (!trimmed) continue;
-          const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-          if (isSafeUrl(candidate)) {
-            urls.push([new URL(candidate).hostname, candidate]);
-          }
-        }
+        const urls = parseBuilderUrls();
+        const statusEl = document.getElementById('createStatus');
+        statusEl.classList.remove('warn');
         if (!urls.length) {
-          document.getElementById('createStatus').textContent = T[lang].needUrls;
+          statusEl.textContent = T[lang].needUrls;
+          statusEl.classList.add('warn');
           return;
         }
+        const refClean = document.getElementById('builderRef').value
+          .trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24);
         const payload = {
           t: document.getElementById('builderTitle').value.trim() || 'ASTERO Tab Pack',
           n: document.getElementById('builderNote').value.trim(),
           u: urls,
         };
+        if (refClean) payload.r = refClean;
         const encoded = await encodePack(payload);
         const base = window.location.origin + window.location.pathname;
         const fullUrl = `${base}#${encoded}`;
@@ -710,7 +1084,7 @@
         out.textContent = fullUrl;
         out.classList.add('visible');
         await navigator.clipboard.writeText(fullUrl).catch(() => {});
-        document.getElementById('createStatus').textContent = T[lang].linkReady;
+        statusEl.textContent = T[lang].linkReady;
         window.location.hash = encoded;
       });
 
